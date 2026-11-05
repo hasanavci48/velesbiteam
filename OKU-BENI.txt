@@ -1,0 +1,17 @@
+VELESBITEAM - İNTERNETE YÜKLEME PAKETİ
+
+Bu klasördeki dosyaların hepsi aynı yere yüklenmeli (index.html, manifest.webmanifest, sw.js ve png dosyaları).
+
+EN KOLAY YOL (ücretsiz, hesap açmadan deneme):
+1. Tarayıcıda app.netlify.com/drop adresini aç.
+2. Bu klasörü (velesbiteam-yayin) sayfaya sürükle bırak.
+3. Sana verilen https:// ile başlayan adres uygulamanın adresidir. Üyelerine bu adresi gönderebilirsin.
+
+TELEFONA KURMAK:
+- Android (Chrome): adresi aç, sağ üstteki üç nokta menüsünden "Uygulamayı yükle" veya "Ana ekrana ekle" seç.
+  Ana ekranda VELESBITEAM logosu ikon olarak görünür.
+- iPhone (Safari): adresi aç, Paylaş butonu > "Ana Ekrana Ekle".
+- Bilgisayar (Chrome / Edge): adres çubuğunun sağındaki "Yükle" ikonuna bas.
+
+GÜNCELLEME: Dosyayı değiştirip aynı yere tekrar yüklediğinde telefondaki uygulama bir sonraki açılışta güncellenir.
+NOT: Uygulama verileri (sürüşler, hikayeler, profil) her telefonda ayrı saklanır.
