@@ -503,7 +503,7 @@ html:root[data-fan="1"] .zbs .zb.veon{background:linear-gradient(90deg,var(--ga)
  <header><button class="back" onclick="go('events')">‹</button><img class="logo s" data-lg alt=""></header>
  <h2 id="eventTitle">Etkinlik detayı</h2>
  <div class="evbanner"><span class="ci"><svg class="ic"><use href="#i-cal"/></svg></span><div><b id="eventDate">—</b><span class="pl"><svg class="ic"><use href="#i-pin"/></svg><span id="eventPlace">—</span></span></div></div>
- <div class="evdetail"><p class="muted" id="eventInfo" style="margin:0">Etkinlik programı ve katılım koşulları organizatör tarafından paylaşıldığında burada gösterilecektir.</p></div>
+ <div class="evdetail"><p class="muted" id="eventInfo" style="margin:0;white-space:pre-line">Etkinlik programı ve katılım koşulları organizatör tarafından paylaşıldığında burada gösterilecektir.</p></div>
  <div id="eventRsvpState" class="muted" style="text-align:center;margin:4px 0 12px"></div>
  <button class="btn o" id="eventRsvp" onclick="toggleRsvp()">Katılmak istiyorum</button>
  <button class="btn g" id="eventSave" style="margin-top:12px" onclick="toggleSave()">Etkinliği kaydet</button>
@@ -2008,7 +2008,7 @@ var PAST=[['1. Yenice Bisiklet Turu 2026','Yenice / Muğla',[]]];
 var NT=[["Yenice Bisiklet Festivali yaklaşıyor!","30 Temmuz'da Muğla Yenice'de pedallıyoruz. Program ve katılım bilgileri yakında bu uygulamada paylaşılacak.","Yenice Bike Festival is coming!","On 30 July we ride in Yenice, Muğla. The programme and participation details will be shared in this app soon."]];
 function tn(x){return lang==='en'?x.replace('Bisiklet Festivali','Bike Festival').replace('Bisiklet Turu','Bike Tour'):x}
 var selectedEvent=0,RSV=ld('ve_rsvp').filter(function(x){return typeof x==='string'});function evKey(){var e=EVS[selectedEvent];return e?e[0]+'|'+e[1]:''}
-function openEvent(i){selectedEvent=i;var e=EVS[i],d=new Date(e[0]+'T12:00:00');document.getElementById('eventTitle').textContent=tn(e[1]);document.getElementById('eventDate').textContent=d.toLocaleDateString(lang==='en'?'en-GB':'tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('eventPlace').textContent=e[2];document.getElementById('eventInfo').textContent=lang==='en'?'The event programme and participation details have not been added yet.':'Etkinlik programı, kayıt bağlantısı ve katılım koşulları henüz eklenmedi.';updateRsvp();updateSave();go('eventdetail')}
+function openEvent(i){selectedEvent=i;var e=EVS[i],d=new Date(e[0]+'T12:00:00');document.getElementById('eventTitle').textContent=tn(e[1]);document.getElementById('eventDate').textContent=d.toLocaleDateString(lang==='en'?'en-GB':'tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.getElementById('eventPlace').textContent=e[2];document.getElementById('eventInfo').textContent=(lang==='en'&&e[4])?e[4]:(e[3]||(lang==='en'?'The event programme and participation details have not been added yet.':'Etkinlik programı, kayıt bağlantısı ve katılım koşulları henüz eklenmedi.'));updateRsvp();updateSave();go('eventdetail')}
 function updateRsvp(){var yes=RSV.indexOf(evKey())!==-1;document.getElementById('eventRsvp').textContent=tr(yes?'Katılım isteğini kaldır':'Katılmak istiyorum');document.getElementById('eventRsvpState').textContent=tr(yes?'Katılma isteğin bu cihazda kaydedildi.':'Katılım isteği yalnızca bu cihazda saklanır; organizatöre iletilmez.')}
 function toggleRsvp(){var k=evKey(),i=RSV.indexOf(k);if(i<0)RSV.push(k);else RSV.splice(i,1);if(!sv('ve_rsvp',RSV)){if(i<0)RSV.pop();else RSV.splice(i,0,k);return}updateRsvp();toast(i<0?'Katılma isteğin kaydedildi.':'Katılma isteğin kaldırıldı.')}
 function renderEv(){var on=document.getElementById('act').checked,h='',loc=lang==='en'?'en-GB':'tr-TR',today=td();EVS.forEach(function(e,i){var future=e[0]>=today;if(future!==on)return;var d=new Date(e[0]+'T12:00:00');h+='<button class="er" onclick="openEvent('+i+')"><div class="d"><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString(loc,{weekday:'short'})+'<br>'+d.toLocaleDateString(loc,{month:'short'})+'</span></div><div class="n">'+tn(e[1])+'<small>'+esc(e[2])+'</small></div></button>'});if(!h)h='<div style="text-align:center;padding:30px 10px"><p style="margin-bottom:16px">'+(on?'Yaklaşan etkinlik bulunmuyor.':'Geçmiş etkinlik bulunmuyor.')+'</p><p style="opacity:.75;margin-bottom:20px">Geçmiş etkinlik fotoğrafları için Albüm bölümüne bakabilirsiniz.</p><button class="btn o" style="width:auto;margin:0 auto;padding:12px 30px" onclick="go(\'album\')">Albümü aç</button></div>';document.getElementById('evlist').innerHTML=h}
@@ -2063,6 +2063,54 @@ function installApp(){if(dp){dp.prompt();dp=null}else toast('Tarayıcı menüsü
    });
  }
 })();
+/* ===== events.json: etkinlik / duyuru / arşiv verisi =====
+   Sunucudaki events.json okunur; açılamazsa veya bozuksa yukarıdaki gömülü değerler (EVS, PAST, NT) kalır. */
+function evCl(x,n){return String(x==null?'':x).replace(/[<>"]/g,'').replace(/\s+/g,' ').trim().slice(0,n)}
+function evTx(x,n){return String(x==null?'':x).replace(/[<>"]/g,'').replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,n)}
+function evDate(x){return typeof x==='string'&&/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x)}
+function evPhoto(x){return typeof x==='string'&&x.length<200&&/^[A-Za-z0-9_\-\/.]+\.(jpe?g|png|webp)$/i.test(x)&&x.indexOf('..')<0&&x.charAt(0)!=='/'}
+function applyEventData(j){
+ if(!j||typeof j!=='object')return false;
+ var ch=false;
+ if(Array.isArray(j.events)){
+  var ev=[];
+  j.events.slice(0,100).forEach(function(x){
+   if(!x||!evDate(x.date))return;
+   var t=evCl(x.title,120);if(!t)return;
+   var r=[x.date,t,evCl(x.place,80)],a=evTx(x.info,1500),b=evTx(x.info_en,1500);
+   if(a||b){r.push(a);r.push(b)}
+   ev.push(r)});
+  if(ev.length||!j.events.length){
+   ev.sort(function(a,b){return a[0]<b[0]?-1:a[0]>b[0]?1:0});
+   EVS.length=0;ev.forEach(function(e){EVS.push(e)});ch=true;
+  }else console.warn('events.json: geçerli etkinlik bulunamadı, gömülü liste kullanılıyor');
+ }
+ if(Array.isArray(j.past)){
+  var ps=[];
+  j.past.slice(0,50).forEach(function(x){
+   if(!x)return;var t=evCl(x.title,120);if(!t)return;
+   var ph=Array.isArray(x.photos)?x.photos.filter(evPhoto).slice(0,60):[];
+   ps.push([t,evCl(x.place,80),ph])});
+  if(ps.length||!j.past.length){PAST.length=0;ps.forEach(function(e){PAST.push(e)});ch=true}
+ }
+ if(Array.isArray(j.news)){
+  var nt=[];
+  j.news.slice(0,30).forEach(function(x){
+   if(!x)return;var t=evCl(x.title,120),b=evTx(x.text,600);if(!t||!b)return;
+   nt.push([t,b,evCl(x.title_en,120)||t,evTx(x.text_en,600)||b])});
+  if(nt.length||!j.news.length){NT.length=0;nt.forEach(function(e){NT.push(e)});ch=true}
+ }
+ return ch;
+}
+var EVLOAD=0;
+function loadEventData(){
+ if(!window.fetch||location.protocol.indexOf('http')!==0)return;
+ var now=Date.now();if(EVLOAD&&now-EVLOAD<6e5)return;EVLOAD=now;
+ var ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},8000):0;
+ fetch('./events.json',{cache:'no-cache',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){clearTimeout(tm);if(applyEventData(j))apply()}).catch(function(err){clearTimeout(tm);EVLOAD=0;console.warn('events.json yüklenemedi, gömülü veriler kullanılıyor:',err&&err.message)});
+}
+loadEventData();
+document.addEventListener('visibilitychange',function(){if(!document.hidden)loadEventData()});
 function hideFb(){var f=document.getElementById('fb');if(f)f.classList.remove('on')}
 function floatBack(){var s=document.querySelector('.scr.on'),b=s&&s.querySelector('.back');hideFb();if(b)b.click()}
 document.getElementById('app').addEventListener('scroll',function(e){var t=e.target;if(!t.classList||!t.classList.contains('scr')||!t.classList.contains('on'))return;document.getElementById('fb').classList.toggle('on',!!t.querySelector('.back')&&t.scrollTop>140)},true);
