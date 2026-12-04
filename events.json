@@ -1,0 +1,27 @@
+{
+  "_not": "Bu dosya uygulamanın etkinlik, duyuru ve arşiv verisidir. Sadece bu dosyayı düzenleyip siteye yükleyin; index.html'e dokunmanız gerekmez. Tarih biçimi: YYYY-AA-GG. '<', '>' ve çift tırnak karakterleri kullanmayın.",
+  "events": [
+    {
+      "date": "2027-07-30",
+      "title": "Yenice Bisiklet Festivali",
+      "place": "Muğla",
+      "info": "",
+      "info_en": ""
+    }
+  ],
+  "past": [
+    {
+      "title": "1. Yenice Bisiklet Turu 2026",
+      "place": "Yenice / Muğla",
+      "photos": []
+    }
+  ],
+  "news": [
+    {
+      "title": "Yenice Bisiklet Festivali yaklaşıyor!",
+      "text": "30 Temmuz'da Muğla Yenice'de pedallıyoruz. Program ve katılım bilgileri yakında bu uygulamada paylaşılacak.",
+      "title_en": "Yenice Bike Festival is coming!",
+      "text_en": "On 30 July we ride in Yenice, Muğla. The programme and participation details will be shared in this app soon."
+    }
+  ]
+}
