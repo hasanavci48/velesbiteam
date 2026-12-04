@@ -1,41 +1,41 @@
-const CACHE_NAME = 'velesbiteam-shell-v1';
-const APP_FILES = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
-];
-
-self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES))
-  );
+/* VELESBITEAM servis çalışanı — sürümü değiştirmek eski önbelleği temizler */
+var CACHE='velesbiteam-v4';
+var CORE=['./','./index.html','./manifest.json','./events.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
+self.addEventListener('install',function(e){
   self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){})}));
+  }));
 });
-
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate',function(e){
+  e.waitUntil(caches.keys().then(function(ks){
+    return Promise.all(ks.filter(function(k){return k!==CACHE}).map(function(k){return caches.delete(k)}));
+  }).then(function(){return self.clients.claim()}));
 });
-
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-  event.respondWith(
-    caches.match(event.request).then(cached =>
-      cached || fetch(event.request).then(response => {
-        if (response && response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      })
-    )
-  );
+self.addEventListener('fetch',function(e){
+  var r=e.request;
+  if(r.method!=='GET')return;
+  var u=new URL(r.url);
+  if(u.origin!==location.origin)return;
+  if(r.mode==='navigate'){
+    /* sayfa: önce ağ (hep güncel), çevrimdışıysa önbellek */
+    e.respondWith(fetch(r).then(function(res){
+      var cp=res.clone();caches.open(CACHE).then(function(c){c.put('./index.html',cp)});return res;
+    }).catch(function(){return caches.match('./index.html').then(function(m){return m||caches.match('./')})}));
+    return;
+  }
+  if(u.pathname.slice(-12)==='/events.json'){
+    /* etkinlik verisi: önce ağ (hep güncel), çevrimdışıysa son önbellek */
+    e.respondWith(fetch(r).then(function(res){
+      if(res&&res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put('./events.json',cp)})}return res;
+    }).catch(function(){return caches.match('./events.json')}));
+    return;
+  }
+  /* diğer dosyalar: önbellekten hızlı ver, arkada güncelle */
+  e.respondWith(caches.match(r).then(function(m){
+    var net=fetch(r).then(function(res){
+      if(res&&res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(r,cp)})}return res;
+    }).catch(function(){return m});
+    return m||net;
+  }));
 });
