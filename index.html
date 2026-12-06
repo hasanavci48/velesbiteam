@@ -719,9 +719,74 @@ html:root[data-fan="1"] .zbs .zb.veon{background:linear-gradient(90deg,var(--ga)
 <nav id="nav" style="display:none">
  <button data-s="home" data-i="home" onclick="go('home')"><svg class="ic"><use href="#i-home"/></svg>Ana sayfa</button>
  <button data-s="events" data-i="cal" onclick="go('events')"><svg class="ic"><use href="#i-cal"/></svg>Etkinlikler</button>
+ <span class="nvsp" aria-hidden="true"></span>
  <button data-s="feed" data-i="comm" onclick="go('feed')"><svg class="ic"><use href="#i-comm"/></svg>Topluluk</button>
  <button data-s="profile" data-i="user" onclick="go('profile')"><svg class="ic"><use href="#i-user"/></svg>Profil</button>
 </nav>
+<style id="wheelcss">
+.nvsp{flex:0 0 66px;pointer-events:none}
+nav{padding-left:4px;padding-right:4px}
+nav button{min-width:0;flex:1 1 0;font-size:11px;white-space:nowrap}
+nav .ic{padding:5px 13px}
+header button.back,.scr:not(#register):not(#contact) header:has(.back) .back{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;font-size:0;line-height:0;color:#fff;background:var(--g);border:1px solid rgba(255,255,255,.16);box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+header button.back::before{content:'';display:block;width:11px;height:11px;border-left:3.5px solid currentColor;border-bottom:3.5px solid currentColor;border-radius:2px;transform:translateX(2.5px) rotate(45deg)}
+header button.back:active{transform:scale(.9)}
+#wov{position:absolute;inset:0;z-index:24;background:rgba(8,8,6,.66);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s}
+#wov.on{opacity:1;pointer-events:auto}
+#wmenu{position:absolute;left:0;top:0;width:0;height:0;z-index:25;pointer-events:none}
+#wmenu .wi{position:absolute;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:0;background:#1d1a15;color:var(--o);box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(245,154,27,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;transform:translate(0,0) rotate(-200deg) scale(.15);transition:transform .22s ease-in,opacity .18s;-webkit-tap-highlight-color:transparent}
+#wmenu .wi .ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#wmenu .wi span{position:absolute;top:100%;margin-top:6px;left:50%;transform:translateX(-50%);color:#fff;font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none}
+#wmenu .wi:active{filter:brightness(1.25)}
+#wmenu.on{pointer-events:auto}
+#wmenu.on .wi{opacity:1;transform:translate(var(--x),var(--y)) rotate(0) scale(1);transition:transform .5s cubic-bezier(.34,1.5,.5,1) var(--d),opacity .2s var(--d)}
+#wheel{--wg:var(--g);--wt:#161616;--ws:#9a9ea4;position:absolute;z-index:7;display:none;align-items:center;justify-content:center;padding:0;border-radius:50%;border:5px solid var(--wg);background:var(--navbg);box-shadow:0 6px 16px rgba(0,0,0,.3);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#wheel .wr{width:100%;height:100%;display:block;transition:transform .75s cubic-bezier(.16,.85,.25,1);will-change:transform}
+#wheel.on{z-index:26;box-shadow:0 0 0 4px rgba(245,154,27,.55),0 6px 18px rgba(0,0,0,.35);box-shadow:0 0 0 4px color-mix(in srgb,var(--o) 60%,transparent),0 6px 18px rgba(0,0,0,.35)}
+:root[data-t=dark] #wheel{--wg:#2f9462;--wt:#262626;--ws:#cfd3d8;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 16px rgba(47,148,98,.45),0 6px 16px rgba(0,0,0,.5)}
+:root[data-fan="1"] #wheel{--wg:var(--ga);--wt:#262626;--ws:#cfd3d8;box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 16px rgba(211,17,46,.45),0 6px 16px rgba(0,0,0,.5)}
+:root[data-t=dark] #wheel.on,:root[data-fan="1"] #wheel.on{box-shadow:0 0 0 4px color-mix(in srgb,var(--o) 60%,transparent),0 6px 18px rgba(0,0,0,.5)}
+#wheel:focus-visible{outline:3px solid var(--o);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#wheel .wr{transition:none}#wmenu .wi,#wmenu.on .wi,#wov{transition:opacity .15s}#wmenu.on .wi{transform:translate(var(--x),var(--y))}}
+</style>
+<div id="wov"></div>
+<div id="wmenu" role="menu" aria-label="Hızlı menü"></div>
+<button id="wheel" type="button" aria-label="Hızlı menü" aria-expanded="false" aria-haspopup="menu">
+ <svg class="wr" id="wrim" viewBox="0 0 100 100" aria-hidden="true">
+  <circle cx="50" cy="50" r="43.6" fill="none" stroke="var(--wt)" stroke-width="11.2"/>
+  <path d="M17 24 A38.5 38.5 0 0 1 44 11.6" fill="none" stroke="#6d6d6d" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>
+  <circle cx="50" cy="50" r="34" fill="none" stroke="#0d0d0d" stroke-width="8.4"/>
+  <circle cx="50" cy="50" r="34.2" fill="none" stroke="var(--o)" stroke-width="2.7"/>
+  <g stroke="var(--ws)" stroke-width=".8" stroke-linecap="round">
+   <line x1="50.0" y1="44.8" x2="62.3" y2="22.4"/>
+   <line x1="51.3" y1="45.0" x2="45.3" y2="20.2"/>
+   <line x1="52.6" y1="45.5" x2="74.4" y2="32.2"/>
+   <line x1="53.7" y1="46.3" x2="60.8" y2="21.8"/>
+   <line x1="54.5" y1="47.4" x2="80.0" y2="46.8"/>
+   <line x1="55.0" y1="48.7" x2="73.5" y2="31.0"/>
+   <line x1="55.2" y1="50.0" x2="77.6" y2="62.3"/>
+   <line x1="55.0" y1="51.3" x2="79.8" y2="45.3"/>
+   <line x1="54.5" y1="52.6" x2="67.8" y2="74.4"/>
+   <line x1="53.7" y1="53.7" x2="78.2" y2="60.8"/>
+   <line x1="52.6" y1="54.5" x2="53.2" y2="80.0"/>
+   <line x1="51.3" y1="55.0" x2="69.0" y2="73.5"/>
+   <line x1="50.0" y1="55.2" x2="37.7" y2="77.6"/>
+   <line x1="48.7" y1="55.0" x2="54.7" y2="79.8"/>
+   <line x1="47.4" y1="54.5" x2="25.6" y2="67.8"/>
+   <line x1="46.3" y1="53.7" x2="39.2" y2="78.2"/>
+   <line x1="45.5" y1="52.6" x2="20.0" y2="53.2"/>
+   <line x1="45.0" y1="51.3" x2="26.5" y2="69.0"/>
+   <line x1="44.8" y1="50.0" x2="22.4" y2="37.7"/>
+   <line x1="45.0" y1="48.7" x2="20.2" y2="54.7"/>
+   <line x1="45.5" y1="47.4" x2="32.2" y2="25.6"/>
+   <line x1="46.3" y1="46.3" x2="21.8" y2="39.2"/>
+   <line x1="47.4" y1="45.5" x2="46.8" y2="20.0"/>
+   <line x1="48.7" y1="45.0" x2="31.0" y2="26.5"/>
+  </g>
+  <line x1="50" y1="19.6" x2="50" y2="25.2" stroke="#d6d6d6" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="50" cy="50" r="6.2" fill="#0d0d0d"/><circle cx="50" cy="50" r="2.4" fill="#4b4b4b"/>
+ </svg>
+</button>
 <button id="up" onclick="goUp()" aria-label="Yukarı çık"><svg class="ic"><use href="#i-up"/></svg></button>
 <button id="fb" onclick="floatBack()" aria-label="Geri"><svg class="ic"><use href="#i-back"/></svg></button>
 <div id="hkv" role="dialog" aria-modal="true" aria-label="Hikaye"><div class="hkb" id="hkb"></div><div class="hkh"><span class="hkav" id="hka2"></span><b id="hkn"></b><small id="hkt"></small><button id="hkd" onclick="delStory()">Sil</button><button onclick="closeStories()" aria-label="Kapat" style="font-size:30px;line-height:1">×</button></div><div id="hkc"></div><div id="hkst"></div><p id="hkcap"></p><div class="tz l" onclick="prevSlide()"></div><div class="tz r" onclick="nextSlide()"></div></div>
@@ -2317,8 +2382,8 @@ function shareCard(){var im=new Image();im.onload=function(){var c=document.crea
   shareDataUrl(c.toDataURL('image/jpeg',.9),'velesbiteam-uye-karti.jpg')};im.src=LG}
 window.histId='login';try{history.replaceState({s:'login'},'')}catch(e){}
 window.addEventListener('popstate',function(e){var st=e.state;if(!st||!st.s)return;
- var ov=['cam','hka','hkv'].filter(function(i){return document.getElementById(i).classList.contains('on')})[0];
- if(ov){if(ov==='cam')closeCam();else if(ov==='hka')cancelStory();else closeStories();try{history.pushState({s:window.histId},'')}catch(x){}return}
+ var ov=['wov','cam','hka','hkv'].filter(function(i){return document.getElementById(i).classList.contains('on')})[0];
+ if(ov){if(ov==='wov')closeWheel();else if(ov==='cam')closeCam();else if(ov==='hka')cancelStory();else closeStories();try{history.pushState({s:window.histId},'')}catch(x){}return}
  if(st.s==='login'&&inApp){history.back();return}
  if(!inApp&&['login','register','contact'].indexOf(st.s)<0){go('login',true);return}
  go(st.s,true)});
@@ -2546,6 +2611,75 @@ function toggleTheme(){if(document.documentElement.dataset.fan==='1')toast('Tara
  setTheme(t||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'));
  lang=l||((navigator.language||'tr').toLowerCase().indexOf('tr')===0?'tr':'en');apply()})();
 
+/* ===== Tekerlek: ortadaki hızlı menü ===== */
+var closeWheel=function(){};
+(function(){
+ var app=document.getElementById('app'),nav=document.getElementById('nav'),wh=document.getElementById('wheel'),rim=document.getElementById('wrim'),mn=document.getElementById('wmenu'),ov=document.getElementById('wov');
+ if(!app||!nav||!wh||!rim||!mn||!ov)return;
+ try{EN['Bisikletim']='My bike';EN['Hızlı menü']='Quick menu'}catch(e){}
+ var rot=0,isOpen=false,ANG=[-72,-37,0,37,72];
+ var items=[
+  {t:'Sürüş',i:'i-flag',f:function(){go('rides');setTimeout(function(){var e=document.getElementById('rk');if(e&&e.scrollIntoView)e.scrollIntoView({block:'center',behavior:'smooth'})},150)}},
+  {t:'Mesaj',i:'i-chat',f:function(){go('feed');commTab(0);setTimeout(function(){var e=document.getElementById('cmi');if(e)e.focus()},350)}},
+  {t:'Hikaye',i:'i-camera',f:function(){go('home');addStory()}},
+  {t:'Bisikletim',i:'i-bike',f:function(){go('garage')}},
+  {t:'QR kodum',i:'i-qr',f:function(){go('qr')}}
+ ];
+ items.forEach(function(it){
+  var b=document.createElement('button');b.type='button';b.className='wi';b.setAttribute('role','menuitem');
+  b.innerHTML='<svg class="ic" aria-hidden="true"><use href="#'+it.i+'"/></svg><span></span>';
+  b.addEventListener('click',function(e){e.stopPropagation();closeW();it.f()});
+  mn.appendChild(b);it.el=b;it.lb=b.querySelector('span');
+ });
+ function place(){
+  var a=app.getBoundingClientRect(),n=nav.getBoundingClientRect();
+  if(!n.height)return;
+  var S=Math.round(Math.min(n.height*1.02,82));
+  var z=n.width/(nav.offsetWidth||n.width)||1,sp=nav.querySelector('.nvsp');
+  if(sp){var w=Math.max(40,(S-8)/z);if(Math.abs((parseFloat(sp.style.flexBasis)||0)-w)>1)sp.style.flex='0 0 '+w.toFixed(1)+'px'}
+  wh.style.width=wh.style.height=S+'px';
+  wh.style.left=Math.round(n.left-a.left+n.width/2-S/2)+'px';
+  wh.style.top=Math.round(n.top-a.top+n.height/2-S/2-S*0.2)+'px';
+ }
+ function layout(){
+  var a=app.getBoundingClientRect(),w=wh.getBoundingClientRect();
+  var cx=w.left-a.left+w.width/2,cy=w.top-a.top+w.height/2;
+  mn.style.left=cx+'px';mn.style.top=cy+'px';
+  var rx=Math.max(90,Math.min(176,a.width/2-44)),ry=Math.max(120,Math.min(208,cy-72));
+  items.forEach(function(it,k){
+   var r=ANG[k]*Math.PI/180,x=rx*Math.sin(r),y=-ry*Math.cos(r),d=Math.abs(k-2)*40;
+   it.lb.textContent=tr(it.t);it.el.setAttribute('aria-label',tr(it.t));
+   it.el.style.setProperty('--x',x.toFixed(1)+'px');it.el.style.setProperty('--y',y.toFixed(1)+'px');it.el.style.setProperty('--d',d+'ms');
+  });
+ }
+ function openW(){
+  if(isOpen)return;isOpen=true;place();layout();
+  rot+=540;rim.style.transform='rotate('+rot+'deg)';
+  wh.classList.add('on');ov.classList.add('on');mn.classList.add('on');
+  wh.setAttribute('aria-expanded','true');wh.setAttribute('aria-label',tr('Hızlı menü'));
+  try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}
+  try{history.pushState({s:window.histId},'')}catch(e){}
+ }
+ function closeW(){
+  if(!isOpen)return;isOpen=false;
+  rot-=360;rim.style.transform='rotate('+rot+'deg)';
+  wh.classList.remove('on');ov.classList.remove('on');mn.classList.remove('on');
+  wh.setAttribute('aria-expanded','false');
+ }
+ closeWheel=closeW;
+ wh.addEventListener('click',function(){isOpen?closeW():openW()});
+ ov.addEventListener('click',closeW);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&isOpen)closeW()});
+ function sync(){
+  var vis=getComputedStyle(nav).display!=='none';
+  wh.style.display=vis?'flex':'none';
+  if(vis)place();else if(isOpen){isOpen=false;wh.classList.remove('on');ov.classList.remove('on');mn.classList.remove('on')}
+ }
+ new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['style']});
+ if(window.ResizeObserver)new ResizeObserver(function(){place();if(isOpen)layout()}).observe(nav);
+ window.addEventListener('resize',function(){place();if(isOpen)layout()});
+ sync();
+})();
 window.__vready=1;
 </script><script>window.__vend=1;</script>
 </body></html>
