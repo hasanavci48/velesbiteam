@@ -144,6 +144,7 @@ setTimeout(check,10000);
 :root[data-t=cyber]:not([data-fan="1"]) #app{background:linear-gradient(rgba(57,255,136,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(57,255,136,.032) 1px,transparent 1px),#050a07;background-size:24px 24px}
 #cyberBg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:none;opacity:.58}
 #vfxTouch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:99;display:block}
+#app:has(#vgame.on) #vfxTouch{opacity:0;visibility:hidden}
 :root[data-t=cyber]:not([data-fan="1"]) #cyberBg{display:block}
 :root[data-t=cyber]:not([data-fan="1"]) .scr.on:not(.sw-peek){position:relative;z-index:1}
 :root[data-t=cyber]:not([data-fan="1"]) .btn:not(.o):not(.g):not(.r){background:#39ff88;color:#050a07}
@@ -188,8 +189,9 @@ setTimeout(check,10000);
 *{box-sizing:border-box;margin:0;font-family:"Trebuchet MS",Verdana,sans-serif}
 body{background:#2a2a2a;display:flex;justify-content:center;min-height:100vh;font-size:0;line-height:0;min-height:100dvh}
 #app{width:100%;max-width:430px;height:100vh;background:var(--bg);color:var(--t);position:relative;display:flex;flex-direction:column;overflow:hidden;font-size:16px;line-height:normal;height:100dvh}
-.scr{display:none;flex:1;overflow:auto;padding:16px 20px 76px;flex-direction:column}
-.scr.on{display:flex}.scr.sw-cur{position:relative;z-index:2;will-change:transform;animation:none!important}.scr.sw-peek{display:flex;position:absolute;left:0;right:0;z-index:2;pointer-events:none;will-change:transform}
+.scr{display:none;flex:1;overflow:auto;overflow-x:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none;padding:16px 20px 76px;flex-direction:column}
+.scr::-webkit-scrollbar{display:none}
+.scr.on{display:flex}.scr.sw-cur{position:relative;z-index:2;will-change:transform;animation:none!important}.scr.sw-peek{display:flex;position:absolute;left:0;right:0;z-index:2;overflow:hidden;pointer-events:none;will-change:transform}
 .logo{display:block;margin:0 auto;height:96px}
 .logo.s{height:56px}
 #events .logo.s,#feed .logo.s,#profile .logo.s{height:80px}
@@ -519,6 +521,26 @@ a.lnk,.lnk{color:var(--g);font-weight:700;background:none;border:0;font-size:15p
 .rk-step-l{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--t)}
 .rk-step-l svg{width:15px;height:15px;color:var(--o);flex-shrink:0}
 .rk-step small{color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.rk-chip.lk{opacity:.55;cursor:not-allowed}
+.rk-lock-note{font-size:11.5px;color:var(--muted);margin:6px 0 10px;display:flex;align-items:center;gap:6px;line-height:1.35}
+.rk-lock-note svg{width:14px;height:14px;color:var(--o);flex-shrink:0}
+.rk-adm-box{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--soft);border:1px solid rgba(128,128,128,.16);display:flex;flex-direction:column;gap:8px}
+.rk-adm-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--t)}
+.rk-adm-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rk-inp{box-sizing:border-box;flex:1 1 120px;min-width:0;min-height:38px;padding:8px 10px;border-radius:10px;border:1px solid rgba(128,128,128,.25);background-color:var(--card);color:var(--t);font:inherit;font-size:12.5px;outline:none}
+select.rk-inp{flex:1 1 100%;width:100%;margin-bottom:0;padding:8px 36px 8px 10px;background-repeat:no-repeat;background-position:right 12px center;background-size:15px}
+select.rk-inp option{background:var(--card);color:var(--t)}
+.rk-inp:focus{border-color:var(--o)}
+.rk-btn{border:none;border-radius:10px;padding:8px 12px;background:var(--o);color:#fff;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.rk-btn.sec{background:rgba(128,128,128,.18);color:var(--t)}
+.rk-code-out{padding:8px 10px;border-radius:10px;background:var(--card);border:1px dashed var(--o);font-size:12.5px;font-weight:800;color:var(--t);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rk-code-out code{font-family:monospace;font-size:13px;letter-spacing:.6px;color:var(--o)}
+:root[data-t=cyber]:not([data-fan="1"]) .rk-btn{background:#39ff88;color:#031208}
+:root[data-t=cyber]:not([data-fan="1"]) .rk-code-out{border-color:#39ff88}
+:root[data-t=cyber]:not([data-fan="1"]) .rk-code-out code,:root[data-t=cyber]:not([data-fan="1"]) .rk-lock-note svg{color:#39ff88}
+:root[data-fan="1"] .rk-btn{background:#fecb4e;color:#1a0d10}
+:root[data-fan="1"] .rk-code-out{border-color:#fecb4e}
+:root[data-fan="1"] .rk-code-out code,:root[data-fan="1"] .rk-lock-note svg{color:#fecb4e}
 :root[data-t=cyber]:not([data-fan="1"]) .rk-ico-lg,:root[data-t=cyber]:not([data-fan="1"]) .rk-bar i,:root[data-t=cyber]:not([data-fan="1"]) .rk-chip.on{background:#39ff88;color:#031208}
 :root[data-t=cyber]:not([data-fan="1"]) .rk-chip svg,:root[data-t=cyber]:not([data-fan="1"]) .rk-step-l svg{color:#39ff88}
 :root[data-t=cyber]:not([data-fan="1"]) .rk-chip.on svg{color:#031208}
@@ -1227,7 +1249,8 @@ nav{zoom:var(--zn,1)}nav button{font-size:12.5px;opacity:.8}nav button.on{opacit
 .cc-item .cc-f{font-size:21px;line-height:1;flex:none}
 .cc-item .cc-n{flex:1;font-weight:600}
 .cc-item .cc-d{font-size:13px;opacity:.65;font-weight:700}
-.cm-spark{font-size:19px;background:var(--soft);color:var(--o)!important;border:1px solid rgba(245,154,27,.35)!important}
+.cm-spark{padding:0;overflow:hidden;font-size:19px;background:var(--soft);color:var(--o)!important;border:1px solid rgba(245,154,27,.35)!important}
+.cm-spark-img{width:28px;height:28px;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))}
 .cm-spark.has-st{background:rgba(245,154,27,.18);border-color:var(--o)!important}
 #cmSheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center}
 #cmSheet.on{display:flex}
@@ -1765,6 +1788,12 @@ html:root[data-fan="1"] #tools.open #tltog{background:var(--o);color:#161214}
 .rad-cust{margin-top:6px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--line) 45%,transparent);display:flex;gap:6px;flex-wrap:wrap}
 .rad-cust input{flex:1;min-width:120px;padding:7px 10px;border-radius:10px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:var(--bg);color:var(--t);font:500 12px inherit}
 .rad-cust button{padding:7px 12px;border-radius:10px;border:0;background:var(--g);color:#fff;font:700 12px inherit;cursor:pointer;white-space:nowrap}
+.rad-rb-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 8px;margin-bottom:4px;border-bottom:1px dashed color-mix(in srgb,var(--line) 45%,transparent);font-size:11.5px;color:var(--t)}
+.rad-rb-bar span{opacity:.75;font-weight:600}
+.rad-rb-btn{padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--o) 45%,transparent);background:color-mix(in srgb,var(--o) 12%,transparent);color:var(--o);font:700 11px inherit;cursor:pointer;white-space:nowrap}
+.rad-rb-btn:disabled{opacity:.55;cursor:default}
+.rad-item.dead{opacity:.48}
+.rad-item.dead small{color:#e5484d;opacity:.9;font-weight:700}
 
 
 /* Kayan Yüzen Radyo Logosu (#whRadHub) + Açılır Kontrol Baloncuğu (#radPop) */
@@ -2462,7 +2491,7 @@ html:root[data-fan="1"] #tools.open #tltog{background:var(--o);color:#161214}
   <audio id="radAudio" preload="none"></audio>
   <div id="cmpinBox" style="flex:none"></div>
   <div id="cmlist"></div>
-  <div class="cmbar"><div class="cmrow"><button type="button" class="cme cm-spark" id="cmSpark" onclick="cmSheetOpen()" aria-label="Yazı stili ve emoji">✨</button><input id="cmi" maxlength="300" placeholder="Mesaj yaz..."><button class="snd" onclick="cmSend()" aria-label="Gönder"><svg class="ic"><use href="#i-send"/></svg></button></div></div>
+  <div class="cmbar"><div class="cmrow"><button type="button" class="cme cm-spark" id="cmSpark" onclick="cmSheetOpen()" aria-label="Yazı stili ve emoji"><img id="cmSparkImg" class="cm-spark-img" alt="" draggable="false"></button><input id="cmi" maxlength="300" placeholder="Mesaj yaz..."><button class="snd" onclick="cmSend()" aria-label="Gönder"><svg class="ic"><use href="#i-send"/></svg></button></div></div>
  </div>
  <div class="cpn" id="p_news"><div id="fdl"></div></div>
  <div class="cpn" id="p_top"><h4 class="mh" style="margin-top:6px">Bu hafta (son 7 gün)</h4><div class="mcard" id="toplist"></div><p class="muted" style="margin:10px 4px">Sıralama, sunucu bağlandığında tüm üyeleri gösterecek. Şimdilik sadece senin kilometren görünür.</p></div>
@@ -4029,6 +4058,7 @@ function playShiftClick(){
  }catch(e){}
 }
 function go(id,pop,noAnim){
+ if(typeof swCleanup==='function')swCleanup();
  if(inApp&&window.histId&&window.histId!==id){playShiftClick();if(typeof VIBON==='undefined'||VIBON)try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}
  var _tgt=document.getElementById(id);if(_tgt)_tgt.classList.toggle('sw-noanim',!!noAnim);
  document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
@@ -4293,12 +4323,95 @@ function openRankSheet(){
 function closeRankSheet(){
  var bg=document.getElementById('rankSheetBg');if(bg)bg.classList.remove('on');
 }
+function isRankAdmin(){try{return localStorage.getItem('v_rk_adm_ok')==='1'}catch(e){return false}}
+function rkAdmHash(pin){var s='vrk_adm|'+String(pin||'').trim();return typeof cyrb==='function'?cyrb(s):s}
+function getRkAdmStoredHash(){try{return localStorage.getItem('v_rk_adm_h')||rkAdmHash('4848')}catch(e){return rkAdmHash('4848')}}
+function unlockRankAdmin(){
+ var el=document.getElementById('rkAdmPin');
+ var pin=el?el.value.trim():'';
+ if(!pin){toast('Yönetici PIN kodunu girin.');return}
+ if(rkAdmHash(pin)!==getRkAdmStoredHash()){toast('Yönetici PIN kodu hatalı.');return}
+ try{localStorage.setItem('v_rk_adm_ok','1')}catch(e){}
+ toast('Yönetici yetkisi açıldı.');
+ renderRankSheet();
+}
+function lockRankAdmin(){
+ try{localStorage.removeItem('v_rk_adm_ok')}catch(e){}
+ toast('Yönetici kilidi kapatıldı.');
+ renderRankSheet();
+}
+function changeRkAdmPin(){
+ if(!isRankAdmin())return;
+ var el=document.getElementById('rkNewPin');
+ var pin=el?el.value.trim():'';
+ if(pin.length<4){toast('Yeni PIN en az 4 karakter olmalı.');return}
+ try{localStorage.setItem('v_rk_adm_h',rkAdmHash(pin))}catch(e){}
+ if(el)el.value='';
+ toast('Yönetici PIN güncellendi.');
+}
+function rkBadgeSig(rTag,raceTag){
+ var raw='vt48_r2026|'+rTag+'|'+(raceTag||'*');
+ var h=typeof cyrb==='function'?cyrb(raw):raw;
+ return String(h).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(-4).padStart(4,'0');
+}
+function genStaffCode(){
+ if(!isRankAdmin())return;
+ var sel=document.getElementById('rkCodeRole'),rcEl=document.getElementById('rkCodeRace'),out=document.getElementById('rkCodeOut');
+ if(!sel||!out)return;
+ var rTag=sel.value;
+ var raceRaw=(rcEl?rcEl.value.trim():'');
+ var raceTag=raceRaw?(typeof normRaceNo==='function'?normRaceNo(raceRaw):raceRaw.toUpperCase()):'*';
+ var sig=rkBadgeSig(rTag,raceTag);
+ var code='VT-'+rTag+'-'+(raceTag==='*'?'':raceTag.replace(/[^A-Z0-9]/g,'')+'-')+sig;
+ out.innerHTML='<code>'+esc(code)+'</code><button type="button" class="rk-btn sec" onclick="copyRkCode(\''+esc(code)+'\')">'+esc(tr('Kopyala'))+'</button>';
+ out.style.display='flex';
+}
+function copyRkCode(code){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(code).then(function(){toast('Kod kopyalandı.')}).catch(function(){toast(code)});
+ }else{toast(code)}
+}
+function redeemStaffCode(){
+ var el=document.getElementById('rkRedeemInp');
+ var raw=(el?el.value.trim().toUpperCase():'').replace(/\s+/g,'');
+ if(!raw){toast('Aktivasyon kodunu girin.');return}
+ var pts=raw.split('-');
+ if(pts[0]!=='VT'||(pts.length!==3&&pts.length!==4)){toast('Geçersiz rozet kodu formatı.');return}
+ var rTag=pts[1],raceTag='*',sig='';
+ if(pts.length===3){sig=pts[2]}
+ else{
+  var rNum=pts[2];
+  raceTag=rNum.indexOf('VT')===0&&rNum.length>2?'VT-'+rNum.slice(2):rNum;
+  sig=pts[3];
+ }
+ if(raceTag!=='*'){
+  var myCode=(typeof getRaceCode==='function'?getRaceCode():'').toUpperCase();
+  if(myCode!==raceTag&&myCode.replace(/[^A-Z0-9]/g,'')!==raceTag.replace(/[^A-Z0-9]/g,'')){
+   toast('Bu kod sadece #'+raceTag+' numaralı üye içindir.');return;
+  }
+ }
+ if(sig!==rkBadgeSig(rTag,raceTag)){toast('Rozet kodu doğrulanamadı.');return}
+ var newRole='';
+ if(rTag==='KM'){newRole=''}
+ else{
+  var idx=parseInt(rTag,10);
+  if(isNaN(idx)||!STAFF_ROLES[idx]){toast('Geçersiz rozet.');return}
+  newRole=STAFF_ROLES[idx].k;
+ }
+ profile.role=newRole;
+ if(saveLocalProfile()){
+  toast(newRole?('Rozet aktif edildi: '+newRole):'Otomatik KM rütbesine geçildi.');
+  renderProfHub();renderRankSheet();
+ }
+}
 function setStaffRole(roleKey){
+ if(!isRankAdmin()){toast('Bu rozetler sadece yönetici yetkisiyle değiştirilebilir.');return}
  profile.role=roleKey||'';
  if(saveLocalProfile()){renderProfHub();renderRankSheet();}
 }
 function renderRankSheet(){
  var box=document.getElementById('rankSheet');if(!box)return;
+ var adm=isRankAdmin();
  var tot=0;if(typeof RD!=='undefined')RD.forEach(function(r){tot+=Number(r.km)||0});tot=Math.round(tot*10)/10;
  var active=getActiveRank(tot),kr=getKmRank(tot);
  var pct=100,sub=tot+' km';
@@ -4310,16 +4423,38 @@ function renderRankSheet(){
  }else{
   sub=tot+' km · '+tr('En üst rütbe!');
  }
+ var lockIc='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
  var h='<div class="lnk-handle"></div><div class="lnk-hd"><h3>'+esc(tr('Profil Rütbesi'))+'</h3>'
   +'<button type="button" class="lnk-x-btn" onclick="closeRankSheet()" aria-label="'+tr('Kapat')+'">✕</button></div>';
  h+='<div class="rk-cur"><div class="rk-ico-lg">'+rankSvg(active.ic)+'</div><div class="rk-cur-txt"><b>'+esc(tr(active.name))+' · #'+esc(getRaceCode())+'</b><small>'+esc(sub)+'</small><div class="rk-bar"><i style="width:'+pct+'%"></i></div></div></div>';
- h+='<div class="rk-sec-lbl">'+esc(tr('Ekip Unvanı (Özel)'))+'</div><div class="rk-staff-grid">';
+ h+='<div class="rk-sec-lbl">'+esc(tr('Ekip Unvanı (Özel)'))+'</div>';
+ if(!adm){
+  h+='<div class="rk-lock-note">'+lockIc+'<span>'+esc(tr('Özel ekip rozetleri sadece yönetici yetkisi veya yönetici kodu ile açılır.'))+'</span></div>';
+ }
+ h+='<div class="rk-staff-grid">';
  var curRole=(profile&&profile.role||'').trim();
- h+='<button type="button" class="rk-chip'+(!curRole?' on':'')+'" onclick="setStaffRole(\'\')">'+esc(tr('Otomatik (KM)'))+'</button>';
+ h+='<button type="button" class="rk-chip'+(!curRole?' on':'')+(!adm?' lk':'')+'" onclick="setStaffRole(\'\')">'+esc(tr('Otomatik (KM)'))+'</button>';
  STAFF_ROLES.forEach(function(sr){
-  h+='<button type="button" class="rk-chip'+(curRole===sr.k?' on':'')+'" onclick="setStaffRole(\''+esc(sr.k)+'\')">'+rankSvg(sr.ic)+'<span>'+esc(tr(sr.k))+'</span></button>';
+  h+='<button type="button" class="rk-chip'+(curRole===sr.k?' on':'')+(!adm?' lk':'')+'" onclick="setStaffRole(\''+esc(sr.k)+'\')">'+rankSvg(sr.ic)+'<span>'+esc(tr(sr.k))+'</span></button>';
  });
- h+='</div><div class="rk-sec-lbl">'+esc(tr('Kilometre Rütbeleri'))+'</div><div class="rk-ladder">';
+ h+='</div>';
+ if(adm){
+  h+='<div class="rk-adm-box"><div class="rk-adm-hd"><span>🔓 '+esc(tr('Yönetici Paneli Açık'))+'</span><button type="button" class="rk-btn sec" onclick="lockRankAdmin()">'+esc(tr('Kilitle'))+'</button></div>'
+   +'<div class="rk-adm-row"><select class="rk-inp" id="rkCodeRole"><option value="KM">'+esc(tr('Otomatik (KM)'))+'</option>';
+  STAFF_ROLES.forEach(function(sr,idx){
+   var tg=(idx<10?'0'+idx:String(idx));
+   h+='<option value="'+tg+'">'+esc(tr(sr.k))+'</option>';
+  });
+  h+='</select></div><div class="rk-adm-row"><input type="text" class="rk-inp" id="rkCodeRace" placeholder="'+esc(tr('Yarış No (isteğe bağlı, ör. VT-048)'))+'"><button type="button" class="rk-btn" onclick="genStaffCode()">'+esc(tr('Kod Üret'))+'</button></div>'
+   +'<div class="rk-code-out" id="rkCodeOut" style="display:none"></div>'
+   +'<div class="rk-adm-row"><input type="password" class="rk-inp" id="rkNewPin" placeholder="'+esc(tr('Yeni Yönetici PIN (min 4)'))+'"><button type="button" class="rk-btn sec" onclick="changeRkAdmPin()">'+esc(tr('PIN Değiştir'))+'</button></div></div>';
+ }else{
+  h+='<div class="rk-adm-box"><div class="rk-adm-hd"><span>🎟️ '+esc(tr('Rozet Aktivasyon Kodu'))+'</span></div>'
+   +'<div class="rk-adm-row"><input type="text" class="rk-inp" id="rkRedeemInp" placeholder="'+esc(tr('Ör: VT-04-XXXX'))+'"><button type="button" class="rk-btn" onclick="redeemStaffCode()">'+esc(tr('Uygula'))+'</button></div>'
+   +'<div class="rk-adm-hd" style="margin-top:4px"><span>🔐 '+esc(tr('Yönetici Girişi'))+'</span></div>'
+   +'<div class="rk-adm-row"><input type="password" class="rk-inp" id="rkAdmPin" placeholder="'+esc(tr('Yönetici PIN'))+'"><button type="button" class="rk-btn sec" onclick="unlockRankAdmin()">'+esc(tr('Kilidi Aç'))+'</button></div></div>';
+ }
+ h+='<div class="rk-sec-lbl">'+esc(tr('Kilometre Rütbeleri'))+'</div><div class="rk-ladder">';
  KM_RANKS.forEach(function(rk){
   var isNow=(kr.cur.min===rk.min),isDone=(tot>=rk.min);
   h+='<div class="rk-step'+(isNow?' now':(isDone?' done':''))+'"><span class="rk-step-l">'+rankSvg(rk.ic)+'<span>'+esc(tr(rk.name))+'</span></span><small>'+rk.min.toLocaleString('tr-TR')+'+ km</small></div>';
@@ -5413,48 +5548,33 @@ function installApp(){if(dp){dp.prompt();dp=null}else toast('Tarayıcı menüsü
  }
 })();
 
-/* ===== CANLI RADYO + radio.json SENKRON LİSTE ===== */
-var RAD_STATIONS=[
+/* ===== CANLI RADYO + RADIO BROWSER API + radio.json SENKRON LİSTE ===== */
+var RAD_CORE_STATIONS=[
  {id:'trpop',name:'Fenomen Türk',tag:'Türkçe Pop',url:'https://listen.radyofenomen.com/fenomenturk/128/icecast.audio'},
  {id:'trslow',name:'JoyTürk',tag:'Türkçe Slow',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC'},
  {id:'superfm',name:'Süper FM',tag:'Türkçe Pop',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM128AAC.aac'},
  {id:'nr1slow',name:'Number1 Türk Slow',tag:'Türkçe Slow',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/NUMBER1TURK_SLOWAAC.aac'},
  {id:'nr190',name:'Number1 Türk 90\'lar',tag:'90\'lar Türkçe Pop',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/NUMBER1TURK_90LARAAC.aac'},
- {id:'trtturku',name:'TRT Türkü',tag:'Türk Halk Müziği',url:'https://radio-trtturku.live.trt.com.tr/master.m3u8'},
- {id:'turkuler',name:'Türkülerle Türkiye',tag:'Türkü & Halk Müziği',url:'https://moondigitaledge.radyotvonline.net/turkulerleturkiye/playlist.m3u8'},
- {id:'paldoga',name:'Pal Doğa',tag:'Türkü & Anadolu',url:'https://ssl4.radyotvonline.com/radyohome/paldogahome.stream_aac/playlist.m3u8'},
- {id:'trtnagme',name:'TRT Nağme',tag:'Türk Sanat Müziği',url:'https://radio-trtnagme.live.trt.com.tr/master.m3u8'},
- {id:'damarturk',name:'Damar Türk FM',tag:'Arabesk & Damar',url:'https://live.radyositesihazir.com:10997/'},
  {id:'super2',name:'Süper 2',tag:'Türkçe Pop & 90\'lar',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER2_SC'},
  {id:'powerturk',name:'PowerTürk',tag:'Türkçe Pop',url:'https://live.powerapp.com.tr/powerturk/mpeg/icecast.audio'},
- {id:'pturkslow',name:'PowerTürk Slow',tag:'Türkçe Slow',url:'https://listen.powerapp.com.tr/pturkslow/slow.smil/playlist.m3u8'},
- {id:'pturkakustik',name:'PowerTürk Akustik',tag:'Türkçe Akustik',url:'https://listen.powerapp.com.tr/pturkakustik/akustik.smil/playlist.m3u8'},
- {id:'kralfm',name:'Kral FM',tag:'Arabesk & Fantezi',url:'https://dygedge2.radyotvonline.net/kralfm/playlist.m3u8'},
- {id:'slowkaradeniz',name:'Slow Karadeniz FM',tag:'Karadeniz & Türkü',url:'https://yayin.slowkaradeniztv.com:3390/multi_web/play.m3u8'},
- {id:'maziden',name:'Maziden Bir Demet',tag:'Nostalji & Türkü',url:'https://moondigitaledge.radyotvonline.net/mazidenbirdemet/playlist.m3u8'},
- {id:'altinsarkilar',name:'Altın Şarkılar',tag:'Klasik Türkçe',url:'https://moondigitaledge.radyotvonline.net/altinsarkilar/playlist.m3u8'},
- {id:'palfm',name:'Pal FM',tag:'Türkçe Pop',url:'https://moondigitaledge.radyotvonline.net/palfm/playlist.m3u8'},
- {id:'palnostalji',name:'Pal Nostalji',tag:'Türkçe Nostalji',url:'https://moondigitaledge.radyotvonline.net/palnostalji/playlist.m3u8'},
- {id:'radyoviva',name:'Radyo Viva',tag:'Türkçe Pop & Slow',url:'https://moondigitaledge.radyotvonline.net/radyoviva/playlist.m3u8'},
- {id:'trtfm',name:'TRT FM',tag:'Türkçe Pop & Karma',url:'https://radio-trtfm.live.trt.com.tr/master.m3u8'},
  {id:'powerfm',name:'Power FM',tag:'Yabancı Hit',url:'https://powerfm.listenpowerapp.com/powerfm/mpeg/icecast.audio'},
  {id:'powerpop',name:'Power Pop',tag:'Pop & Hit',url:'https://powerpop.listenpowerapp.com/powerpop/mpeg/icecast.audio'},
- {id:'fenomenrap',name:'Radyo Fenomen Rap',tag:'Rap & Hip-Hop',url:'https://listen.radyofenomen.com/fenomenrap/128/icecast.audio'},
- {id:'nr1rap',name:'Number1 Türk Rap',tag:'Türkçe Rap',url:'https://n10101m.mediatriple.net/trrap'},
- {id:'acikradyo',name:'Açık Radyo',tag:'Kültür & Dünya',url:'https://stream.34bit.net/ar.opus'},
+ {id:'pop',name:'Radyo Fenomen',tag:'Pop & Hit',url:'https://listen.radyofenomen.com/fenomen/128/icecast.audio'},
  {id:'trakustik',name:'Fenomen Akustik',tag:'Türkçe Akustik',url:'https://listen.radyofenomen.com/fenomenakustik/128/icecast.audio'},
  {id:'trmix',name:'Fenomen Karışık',tag:'Türkçe & Yabancı',url:'https://listen.radyofenomen.com/fenomenkarisik/128/icecast.audio'},
+ {id:'fdans',name:'Fenomen Dans',tag:'Tempo & Sürüş',url:'https://listen.radyofenomen.com/fenomendans/128/icecast.audio'},
  {id:'trrap',name:'Fenomen Türkçe Rap',tag:'Türkçe Rap',url:'https://listen.radyofenomen.com/fenomenturkrap/128/icecast.audio'},
- {id:'pop',name:'Radyo Fenomen',tag:'Pop & Hit',url:'https://listen.radyofenomen.com/fenomen/128/icecast.audio'},
+ {id:'fenomenrap',name:'Radyo Fenomen Rap',tag:'Rap & Hip-Hop',url:'https://listen.radyofenomen.com/fenomenrap/128/icecast.audio'},
  {id:'metrofm',name:'Metro FM',tag:'Yabancı Hit',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC'},
  {id:'joyfm',name:'Joy FM',tag:'Chill & Yabancı Slow',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM.mp3'},
- {id:'fdans',name:'Fenomen Dans',tag:'Tempo & Sürüş',url:'https://listen.radyofenomen.com/fenomendans/128/icecast.audio'},
  {id:'groove',name:'Groove Salad',tag:'Chill & Tempo',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
  {id:'nightride',name:'Nightride FM',tag:'Gece Sürüşü',url:'https://stream.nightride.fm/nightride.mp3'},
  {id:'paradise',name:'Radio Paradise',tag:'Rock & Pop',url:'https://stream.radioparadise.com/aac-128'},
  {id:'u80s',name:'Underground 80s',tag:'Retro 80\'ler',url:'https://ice2.somafm.com/u80s-256-mp3'}
 ];
+var RAD_STATIONS=RAD_CORE_STATIONS.slice();
 var RAD_IDX=0,RAD_PLAYING=false,RAD_LOADING=false,RAD_SWITCHING=false,RAD_CUSTOM=null,RAD_HLS=null;
+var RAD_DEAD={},RAD_AUTO_TRIES=0,RAD_CONN_TM=0,RAD_RB_BUSY=false,RAD_RB_COUNT=0,RAD_RB_MIRROR='https://de1.api.radio-browser.info';
 var RAD_SYNC={title:'Velesbiteam Mix',tracks:[]},RAD_SYNC_IDX=0,RAD_PENDING_SEEK=0;
 try{
  var _rc=localStorage.getItem('v_radio_custom');
@@ -5665,19 +5785,26 @@ function radEnsureHls(cb){
  sc.addEventListener('load',function(){cb(window.Hls)},{once:true});
  sc.addEventListener('error',function(){cb(null)},{once:true});
 }
+function radClearConnTimer(){if(RAD_CONN_TM){clearTimeout(RAD_CONN_TM);RAD_CONN_TM=0}}
 function radStopMini(){
+ radClearConnTimer();
  radDestroyHls();
  var a=document.getElementById('radAudio');
  if(a){a.pause();a.removeAttribute('src');a.load()}
- RAD_PLAYING=false;RAD_LOADING=false;RAD_PENDING_SEEK=0;
+ RAD_PLAYING=false;RAD_LOADING=false;RAD_SWITCHING=false;RAD_PENDING_SEEK=0;
  radSyncUi();radMediaSession();
 }
 function radRenderDrop(){
  var d=document.getElementById('radDrop');if(!d)return;
- var h='';
+ var h='<div class="rad-rb-bar"><span>'+(RAD_RB_COUNT?('Çekirdek + '+RAD_RB_COUNT+' Canlı Rehber'):'Test Edilmiş Çekirdek Liste')+'</span><button type="button" class="rad-rb-btn"'+(RAD_RB_BUSY?' disabled':'')+' onclick="event.stopPropagation();radFetchDirectory(true)">'+(RAD_RB_BUSY?'Yükleniyor...':'Rehberi Yenile')+'</button></div>';
+ var alive=[],dead=[];
  RAD_STATIONS.forEach(function(s,idx){
-  h+='<button type="button" class="rad-item'+(idx===RAD_IDX?' on':'')+'" onclick="radSelect('+idx+')"><span>'+esc(s.name)+'</span><small>'+esc(s.tag)+'</small></button>';
+  var isDead=!!RAD_DEAD[s.id];
+  var tagTxt=isDead?'Geçici kapalı':(s.tag+(s.fromApi?' · Rehber':''));
+  var row='<button type="button" class="rad-item'+(idx===RAD_IDX?' on':'')+(isDead?' dead':'')+'" onclick="radSelect('+idx+')"><span>'+esc(s.name)+'</span><small>'+esc(tagTxt)+'</small></button>';
+  if(isDead)dead.push(row);else alive.push(row);
  });
+ h+=alive.join('')+dead.join('');
  h+='<div class="rad-cust"><input id="radCName" placeholder="İstasyon adı" maxlength="28"><input id="radCUrl" placeholder="https://... (MP3/AAC link)" inputmode="url"><button type="button" onclick="radSaveCustom()">Ekle</button></div>';
  d.innerHTML=h;
 }
@@ -5696,6 +5823,81 @@ function radSaveCustom(){
  try{localStorage.setItem('v_radio_custom',JSON.stringify(item))}catch(e){}
  radSelect(ci);
  toast(n+' eklendi.');
+}
+
+function radApplyRbStations(items){
+ if(!Array.isArray(items)||!items.length)return 0;
+ var curId=(radCur()&&radCur().id)||'';
+ var seenNames={},seenUrls={};
+ RAD_STATIONS=RAD_STATIONS.filter(function(x){return !x.fromApi});
+ RAD_STATIONS.forEach(function(x){
+  seenNames[String(x.name||'').toLowerCase().replace(/[^a-z0-9ğüşöçı]/g,'')]=true;
+  if(x.url)seenUrls[x.url]=true;
+ });
+ var added=0;
+ items.forEach(function(it){
+  if(added>=20||!it||!it.url||!it.name)return;
+  var nk=String(it.name).toLowerCase().replace(/[^a-z0-9ğüşöçı]/g,'');
+  if(!nk||seenNames[nk]||seenUrls[it.url])return;
+  seenNames[nk]=true;seenUrls[it.url]=true;
+  RAD_STATIONS.push({id:it.id,name:it.name,tag:it.tag||'Canlı',url:it.url,fromApi:true,rbUuid:it.rbUuid||''});
+  added++;
+ });
+ RAD_RB_COUNT=added;
+ if(curId){
+  var ni=RAD_STATIONS.findIndex(function(x){return x.id===curId});
+  if(ni>=0)RAD_IDX=ni;
+ }
+ if(RAD_IDX>=RAD_STATIONS.length)RAD_IDX=0;
+ radSyncUi();
+ return added;
+}
+function radFetchDirectory(manual){
+ if(RAD_RB_BUSY)return;
+ if(!navigator.onLine){if(manual)toast('İnternet bağlantısı yok.');return}
+ if(!window.fetch)return;
+ RAD_RB_BUSY=true;radRenderDrop();
+ var mirrors=['https://de1.api.radio-browser.info','https://nl1.api.radio-browser.info','https://at1.api.radio-browser.info'];
+ var qs='/json/stations/search?countrycode=TR&hidebroken=true&is_https=true&order=clickcount&reverse=true&limit=60';
+ function tryMirror(mi){
+  if(mi>=mirrors.length){
+   RAD_RB_BUSY=false;radRenderDrop();
+   if(manual)toast('Canlı rehbere şu an ulaşılamadı.');
+   return;
+  }
+  var base=mirrors[mi];
+  var ac=typeof AbortController!=='undefined'?new AbortController():null;
+  var tm=ac?setTimeout(function(){ac.abort()},5000):0;
+  fetch(base+qs,{signal:ac?ac.signal:undefined}).then(function(r){
+   clearTimeout(tm);
+   if(!r.ok)throw new Error('http '+r.status);
+   return r.json();
+  }).then(function(list){
+   if(!Array.isArray(list))throw new Error('bad');
+   var clean=[];
+   list.forEach(function(s){
+    if(!s||s.lastcheckok!==1||s.hls===1)return;
+    var u=String(s.url_resolved||s.url||'').trim();
+    if(!/^https:\/\//i.test(u)||/\.(m3u8|opus)(\?|$)/i.test(u))return;
+    var cdc=String(s.codec||'').toUpperCase();
+    if(cdc&&cdc!=='MP3'&&cdc!=='AAC'&&cdc!=='AAC+')return;
+    var nm=String(s.name||'').replace(/[<>"]/g,'').replace(/\s+/g,' ').trim().slice(0,32);
+    if(!nm)return;
+    var tg=(String(s.tags||'').split(',')[0]||'').replace(/[<>"]/g,'').trim().slice(0,22)||cdc||'Canlı';
+    var uid=String(s.stationuuid||'').replace(/[^a-zA-Z0-9\-]/g,'');
+    clean.push({id:'rb_'+(uid.slice(0,8)||clean.length),name:nm,tag:tg,url:u,rbUuid:uid});
+   });
+   RAD_RB_MIRROR=base;
+   try{localStorage.setItem('v_rad_rb_cache',JSON.stringify({ts:Date.now(),items:clean}))}catch(e){}
+   var cnt=radApplyRbStations(clean);
+   RAD_RB_BUSY=false;radRenderDrop();
+   if(manual)toast(cnt?('Canlı rehberden '+cnt+' güncel kanal eklendi.'):'Liste güncel.');
+  }).catch(function(){
+   clearTimeout(tm);
+   tryMirror(mi+1);
+  });
+ }
+ tryMirror(0);
 }
 function radMediaSession(){
  if(!('mediaSession' in navigator))return;
@@ -5720,10 +5922,54 @@ function radPlaySync(idx,offset){
  var p=a.play();
  if(p&&p.catch){p.catch(function(err){if(err&&err.name==='AbortError')return;RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();toast('Parça açılamadı; diğer istasyonu deneyebilirsin.')})}
 }
+function radArmConnTimer(expectedUrl){
+ radClearConnTimer();
+ RAD_CONN_TM=setTimeout(function(){
+  RAD_CONN_TM=0;
+  if(RAD_LOADING&&!RAD_PLAYING&&radCur().url===expectedUrl){
+   radHandleStreamFail('Zaman aşımı');
+  }
+ },6000);
+}
+function radHandleStreamFail(reason){
+ radClearConnTimer();
+ radDestroyHls();
+ var a=document.getElementById('radAudio');
+ if(a){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}}
+ var cur=radCur();
+ if(cur&&cur.id)RAD_DEAD[cur.id]=Date.now();
+ RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;RAD_PENDING_SEEK=0;
+ if(!navigator.onLine){radSyncUi();toast('İnternet bağlantısı yok.');return}
+ var nextIdx=-1;
+ if(RAD_AUTO_TRIES<4){
+  for(var step=1;step<RAD_STATIONS.length;step++){
+   var ci=(RAD_IDX+step)%RAD_STATIONS.length;
+   var cand=RAD_STATIONS[ci];
+   if(cand&&!RAD_DEAD[cand.id]&&!cand.isSync){nextIdx=ci;break}
+  }
+  if(nextIdx<0){
+   var syncIdx=RAD_STATIONS.findIndex(function(x){return x.isSync&&!RAD_DEAD[x.id]});
+   if(syncIdx>=0)nextIdx=syncIdx;
+  }
+ }
+ if(nextIdx>=0){
+  RAD_AUTO_TRIES++;
+  var nxt=RAD_STATIONS[nextIdx];
+  RAD_IDX=nextIdx;
+  try{localStorage.setItem('v_radio_idx',String(RAD_IDX))}catch(e){}
+  radSyncUi();
+  toast(cur.name+' açılmadı, '+nxt.name+' deneniyor...');
+  radPlayCurrent();
+  return;
+ }
+ radSyncUi();
+ toast(cur.name+' yayınına bağlanılamadı; başka bir istasyon seçebilirsin.');
+}
 function radPlayCurrent(){
  var a=document.getElementById('radAudio');if(!a)return;
- if(!navigator.onLine){RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();toast('İnternet bağlantısı yok — canlı radyo için çevrimiçi olmalısın.');return}
+ if(!navigator.onLine){radClearConnTimer();RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();toast('İnternet bağlantısı yok — canlı radyo için çevrimiçi olmalısın.');return}
  var s=radCur();
+ radClearConnTimer();
  radDestroyHls();
  if(s.isSync&&RAD_SYNC.tracks.length){
   var p=radCalcSyncPos();
@@ -5731,6 +5977,10 @@ function radPlayCurrent(){
  }
  RAD_SWITCHING=true;RAD_LOADING=true;RAD_PLAYING=false;RAD_PENDING_SEEK=0;radSyncUi();
  try{a.pause()}catch(e){}
+ if(s.fromApi&&s.rbUuid&&window.fetch){
+  try{fetch(RAD_RB_MIRROR+'/json/url/'+encodeURIComponent(s.rbUuid),{mode:'cors'}).catch(function(){})}catch(e){}
+ }
+ radArmConnTimer(s.url);
  var isHls=/\.m3u8(\?|$)/i.test(s.url);
  if(isHls&&!a.canPlayType('application/vnd.apple.mpegurl')){
   radEnsureHls(function(Hls){
@@ -5741,15 +5991,15 @@ function radPlayCurrent(){
     RAD_HLS.attachMedia(a);
     RAD_HLS.on(Hls.Events.MANIFEST_PARSED,function(){
      var pr=a.play();
-     if(pr&&pr.catch){pr.catch(function(err){if(err&&err.name==='AbortError')return;RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();toast(s.name+' açılamadı; başka bir istasyon deneyebilirsin.')})}
+     if(pr&&pr.catch){pr.catch(function(err){if(err&&err.name==='AbortError')return;radHandleStreamFail('Oynatma hatası')})}
     });
     RAD_HLS.on(Hls.Events.ERROR,function(ev,data){
-     if(data&&data.fatal){radDestroyHls();RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();toast(s.name+' yayınına bağlanılamadı.')}
+     if(data&&data.fatal){radHandleStreamFail('HLS hatası')}
     });
    }else{
     a.src=s.url;a.load();
     var pr2=a.play();
-    if(pr2&&pr2.catch){pr2.catch(function(err){if(err&&err.name==='AbortError')return;RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();toast(s.name+' açılamadı; başka bir istasyon deneyebilirsin.')})}
+    if(pr2&&pr2.catch){pr2.catch(function(err){if(err&&err.name==='AbortError')return;radHandleStreamFail('Oynatma hatası')})}
    }
   });
   return;
@@ -5757,20 +6007,25 @@ function radPlayCurrent(){
  a.src=s.url;
  a.load();
  var pr=a.play();
- if(pr&&pr.catch){pr.catch(function(err){if(err&&err.name==='AbortError')return;RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();toast(s.name+' açılamadı; başka bir istasyon deneyebilirsin.')})}
+ if(pr&&pr.catch){pr.catch(function(err){if(err&&err.name==='AbortError')return;radHandleStreamFail('Oynatma hatası')})}
 }
 function radToggle(){
  var a=document.getElementById('radAudio');if(!a)return;
  if(RAD_PLAYING||RAD_LOADING){
+  radClearConnTimer();
   radDestroyHls();
   a.pause();a.removeAttribute('src');a.load();
-  RAD_PLAYING=false;RAD_LOADING=false;RAD_PENDING_SEEK=0;radSyncUi();radMediaSession();
+  RAD_PLAYING=false;RAD_LOADING=false;RAD_SWITCHING=false;RAD_PENDING_SEEK=0;radSyncUi();radMediaSession();
  }else{
+  RAD_AUTO_TRIES=0;
   radPlayCurrent();
  }
 }
 function radSelect(idx){
  RAD_IDX=(idx+RAD_STATIONS.length)%RAD_STATIONS.length;
+ RAD_AUTO_TRIES=0;
+ var cur=radCur();
+ if(cur&&cur.id&&RAD_DEAD[cur.id])delete RAD_DEAD[cur.id];
  try{localStorage.setItem('v_radio_idx',String(RAD_IDX))}catch(e){}
  var w=document.getElementById('radWrap');if(w)w.classList.remove('open');
  radSyncUi();
@@ -5810,15 +6065,29 @@ function applyRadioPlaylist(j){
 (function(){
  var a=document.getElementById('radAudio');if(!a)return;
  a.addEventListener('loadedmetadata',function(){if(RAD_PENDING_SEEK>0&&a.duration&&isFinite(a.duration)){try{a.currentTime=Math.min(RAD_PENDING_SEEK,Math.max(0,a.duration-2))}catch(e){}RAD_PENDING_SEEK=0}});
- a.addEventListener('playing',function(){RAD_SWITCHING=false;RAD_PLAYING=true;RAD_LOADING=false;radSyncUi();radMediaSession()});
- a.addEventListener('pause',function(){if(RAD_SWITCHING)return;if(!a.ended){RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();radMediaSession()}});
- a.addEventListener('ended',function(){var s=radCur();if(s.isSync&&RAD_SYNC.tracks.length){radPlaySync(RAD_SYNC_IDX+1,0)}else{RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi()}});
+ a.addEventListener('playing',function(){radClearConnTimer();RAD_AUTO_TRIES=0;var cur=radCur();if(cur&&cur.id&&RAD_DEAD[cur.id])delete RAD_DEAD[cur.id];RAD_SWITCHING=false;RAD_PLAYING=true;RAD_LOADING=false;radSyncUi();radMediaSession()});
+ a.addEventListener('pause',function(){radClearConnTimer();if(RAD_SWITCHING)return;if(!a.ended){RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();radMediaSession()}});
+ a.addEventListener('ended',function(){radClearConnTimer();var s=radCur();if(s.isSync&&RAD_SYNC.tracks.length){radPlaySync(RAD_SYNC_IDX+1,0)}else{RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi()}});
  a.addEventListener('waiting',function(){if(RAD_PLAYING||RAD_LOADING){RAD_LOADING=true;radSyncUi()}});
- a.addEventListener('error',function(){if(RAD_SWITCHING||RAD_PLAYING||RAD_LOADING){RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;RAD_PENDING_SEEK=0;radSyncUi();toast(radCur().name+' yayınına bağlanılamadı.')}});
+ a.addEventListener('error',function(){if(RAD_SWITCHING||RAD_PLAYING||RAD_LOADING){radHandleStreamFail('Akış hatası')}});
  window.addEventListener('online',radSyncUi);
  window.addEventListener('offline',function(){if(RAD_PLAYING)radToggle();else radSyncUi()});
  document.addEventListener('click',function(e){var w=document.getElementById('radWrap');if(w&&!w.contains(e.target))w.classList.remove('open');var pp=document.getElementById('radPop'),hb=document.getElementById('whRadHub');if(pp&&pp.classList.contains('on')&&!pp.contains(e.target)&&(!hb||!hb.contains(e.target)))pp.classList.remove('on')});
  radSyncUi();
+ if(window.fetch){
+  var _rbApplied=false;
+  try{
+   var _rbRaw=localStorage.getItem('v_rad_rb_cache');
+   if(_rbRaw){
+    var _rbObj=JSON.parse(_rbRaw);
+    if(_rbObj&&Array.isArray(_rbObj.items)&&_rbObj.items.length){
+     if(typeof radApplyRbStations==='function')radApplyRbStations(_rbObj.items);
+     if(Date.now()-(_rbObj.ts||0)<21600000)_rbApplied=true;
+    }
+   }
+  }catch(e){}
+  if(!_rbApplied&&navigator.onLine&&typeof radFetchDirectory==='function')radFetchDirectory(false);
+ }
  if(location.protocol.indexOf('http')===0&&window.fetch){
   var ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},3500):0;
   fetch('./radio.json',{cache:'no-cache',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){clearTimeout(tm);applyRadioPlaylist(j)}).catch(function(){clearTimeout(tm)});
@@ -6269,7 +6538,7 @@ window.addEventListener('popstate',function(e){var st=e.state;if(!st||!st.s)retu
  if(!inApp&&['login','register','contact'].indexOf(st.s)<0){go('login',true);return}
  go(st.s,true)});
 
-var APPV='1.0',APPD='2026-11-05';
+var APPV='1.0',APPD='2026-11-14';
 var CALCI=0;function calcTab(i,dir){CALCI=i;document.querySelectorAll('#seg button').forEach(function(b,j){b.classList.toggle('on',j===i)});document.querySelectorAll('#calc .cp').forEach(function(p,j){p.classList.remove('sw-l','sw-r');p.classList.toggle('on',j===i);if(j===i&&dir){void p.offsetWidth;p.classList.add(dir==='l'?'sw-l':'sw-r')}})}
 function cnum(id){return parseFloat(String(document.getElementById(id).value).replace(',','.'))}
 function cfmt(n,d){return n.toLocaleString(lang==='en'?'en-GB':'tr-TR',{maximumFractionDigits:d===undefined?1:d})}
@@ -6321,7 +6590,9 @@ function cmSyncPrev(){
  var sample=(inp&&inp.value.trim())||(lang==='en'?'Sample: Ride at 08:00 tomorrow! 🚴':'Örnek: Yarın 08:00\'de sürüşteyiz! 🚴');
  pv.innerHTML='<div class="cmb own'+bcls+'"><div class="cmt'+scls+spcls+'">'+esc(sample)+'</div></div>';
 }
-function cmSheetOpen(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';c.scrollTop=0;}var q=document.getElementById('cmsQuick');if(q)q.scrollLeft=0;var e=document.getElementById('cmsEms');if(e)e.scrollLeft=0;var mImg=document.querySelector('#velesbit-actor .mv-n');if(mImg&&mImg.src){['cmsMascHd','cmsMascEm'].forEach(function(id){var el=document.getElementById(id);if(el&&!el.src)el.src=mImg.src;});}cmSyncPrev();s.classList.add('on')}
+function syncMascotIcons(){var mImg=document.querySelector('#velesbit-actor .mv-n');if(mImg&&mImg.src){['cmSparkImg','cmsMascHd','cmsMascEm'].forEach(function(id){var el=document.getElementById(id);if(el&&!el.src)el.src=mImg.src;});}}
+syncMascotIcons();
+function cmSheetOpen(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';c.scrollTop=0;}var q=document.getElementById('cmsQuick');if(q)q.scrollLeft=0;var e=document.getElementById('cmsEms');if(e)e.scrollLeft=0;syncMascotIcons();cmSyncPrev();s.classList.add('on')}
 function cmSheetClose(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';}s.classList.remove('on')}
 (function(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card'),y0=null,dy=0;
  if(!c)return;
@@ -6581,8 +6852,8 @@ function swCleanup(){
  if(SWTMR){clearTimeout(SWTMR);SWTMR=null}
  if(!SWLIVE)return;
  var c=SWLIVE.cur,n=SWLIVE.nbr;
- if(c){c.classList.remove('sw-cur');c.style.transform='';c.style.transition=''}
- if(n){n.classList.remove('sw-peek');n.style.transform='';n.style.transition='';n.style.top='';n.style.height=''}
+ if(c){c.classList.remove('sw-cur','sw-noanim');c.style.transform='';c.style.transition=''}
+ if(n){n.classList.remove('sw-peek','sw-noanim');n.style.transform='';n.style.transition='';n.style.top='';n.style.height=''}
  SWLIVE=null;
 }
 function swStart(e){
@@ -6598,8 +6869,8 @@ function swMove(e){
  if(!SWOK)return;
  var p=e.touches?e.touches[0]:e,dx=p.clientX-SWX,dy=p.clientY-SWY;
  if(SWLOCK===0){
-  if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
-  if(Math.abs(dy)*1.15>Math.abs(dx)){SWLOCK=-1;SWOK=false;return}
+  if(Math.abs(dx)<14&&Math.abs(dy)<10)return;
+  if(Math.abs(dx)<14||Math.abs(dy)*1.35>Math.abs(dx)){SWLOCK=-1;SWOK=false;return}
   SWLOCK=1;
  }
  if(SWLOCK!==1)return;
@@ -6610,10 +6881,11 @@ function swMove(e){
  var i=TABORDER.indexOf(scr.id);if(i<0)return;
  var dir=dx<0?1:-1,ni=i+dir;
  var app=document.getElementById('app'),W=app?app.clientWidth:window.innerWidth;
+ var z=parseFloat(getComputedStyle(scr).zoom)||1,Wz=W/z,dxz=dx/z;
  if(ni<0||ni>=TABORDER.length){
   scr.classList.add('sw-cur','sw-noanim');scr.style.transition='none';
-  scr.style.transform='translate3d('+(dx*0.22).toFixed(1)+'px,0,0)';
-  if(!SWLIVE)SWLIVE={cur:scr,nbr:null,dir:dir,W:W};
+  scr.style.transform='translate3d('+(dxz*0.22).toFixed(1)+'px,0,0)';
+  if(!SWLIVE)SWLIVE={cur:scr,nbr:null,dir:dir,W:W,Wz:Wz};
   return;
  }
  if(e.cancelable)e.preventDefault();
@@ -6623,30 +6895,31 @@ function swMove(e){
   if(nbr.id==='feed'){renderComm();commOpen()}
   scr.classList.add('sw-cur','sw-noanim');
   nbr.classList.add('sw-peek','sw-noanim');
-  nbr.style.top=scr.offsetTop+'px';
-  nbr.style.height=scr.offsetHeight+'px';
-  SWLIVE={cur:scr,nbr:nbr,dir:dir,W:W,id:TABORDER[ni]};
+  var sr=scr.getBoundingClientRect(),ar=app?app.getBoundingClientRect():{top:0};
+  nbr.style.top=((sr.top-ar.top)/z).toFixed(1)+'px';
+  nbr.style.height=(sr.height/z).toFixed(1)+'px';
+  SWLIVE={cur:scr,nbr:nbr,dir:dir,W:W,Wz:Wz,id:TABORDER[ni]};
  }
  scr.style.transition='none';nbr.style.transition='none';
- scr.style.transform='translate3d('+dx.toFixed(1)+'px,0,0)';
- nbr.style.transform='translate3d('+(dir*W+dx).toFixed(1)+'px,0,0)';
+ scr.style.transform='translate3d('+dxz.toFixed(1)+'px,0,0)';
+ nbr.style.transform='translate3d('+(dir*Wz+dxz).toFixed(1)+'px,0,0)';
 }
 function swEnd(e){
  if(!SWOK)return;SWOK=false;
  var p=e.changedTouches?e.changedTouches[0]:e,dx=p.clientX-SWX,dy=p.clientY-SWY,dt=Date.now()-SWT;
  var scr=document.querySelector('.scr.on');
  if(SWLIVE){
-  var L=SWLIVE,commit=!!(L.nbr&&(Math.abs(dx)>L.W*0.24||(dt<260&&Math.abs(dx)>42)));
+  var L=SWLIVE,wz=L.Wz||L.W,commit=!!(L.nbr&&(Math.abs(dx)>L.W*0.24||(dt<260&&Math.abs(dx)>42)));
   var tr='transform .32s cubic-bezier(.22,.9,.32,1)';
   L.cur.style.transition=tr;if(L.nbr)L.nbr.style.transition=tr;
   if(commit){
-   L.cur.style.transform='translate3d('+(-L.dir*L.W)+'px,0,0)';
+   L.cur.style.transform='translate3d('+(-L.dir*wz).toFixed(1)+'px,0,0)';
    L.nbr.style.transform='translate3d(0,0,0)';
    var tid=L.id;
    SWTMR=setTimeout(function(){SWTMR=null;swCleanup();go(tid,false,true)},330);
   }else{
    L.cur.style.transform='translate3d(0,0,0)';
-   if(L.nbr)L.nbr.style.transform='translate3d('+(L.dir*L.W)+'px,0,0)';
+   if(L.nbr)L.nbr.style.transform='translate3d('+(L.dir*wz).toFixed(1)+'px,0,0)';
    SWTMR=setTimeout(function(){SWTMR=null;swCleanup()},280);
   }
   return;
@@ -7535,6 +7808,7 @@ function openWheelieGame(mode){
  VG.on=true;VG.run=false;VG.hold=false;
  vgResetState();
  g.classList.add('on');
+ if(typeof window.vfxClear==='function')window.vfxClear();
  vgResize();
  vgSyncModeUi();
  if(ov)ov.classList.add('on');
@@ -7610,6 +7884,7 @@ function vgOpenSecretSnake(){
  if(!g)return;
  VG.on=true;VG.mode='snake';
  g.classList.add('on');
+ if(typeof window.vfxClear==='function')window.vfxClear();
  vgResize();
  vgSyncModeUi();
  vgStart();
@@ -8728,6 +9003,8 @@ function setVfxHol(h){
  if(typeof LG!=='undefined')logoImg.src=LG;
  var parts=[],rings=[],wheels=[],stamps=[],trail=[],raf=0,dpr=1,w=390,h=800,lastMove=0,lx=0,ly=0,logoDist=0,hold=null,holdTick=0;
  var redM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function isVfxPaused(){if(!VFX_ON||redM)return true;var vg=document.getElementById('vgame');return !!(vg&&vg.classList.contains('on'))}
+ window.vfxClear=function(){parts.length=0;rings.length=0;wheels.length=0;stamps.length=0;trail.length=0;hold=null;if(raf){cancelAnimationFrame(raf);raf=0}ctx.clearRect(0,0,w,h)};
  function resize(){
   var r=app.getBoundingClientRect();if(!r.width||!r.height)return;
   dpr=Math.min(window.devicePixelRatio||1,2);
@@ -8795,7 +9072,7 @@ function setVfxHol(h){
   stamps.push({kind:kind,x:x,y:y,s:sz,vs:vr,a:0.9,c1:c1,c2:c2,lt:lt});
  }
  function burst(x,y,count,withRing,nitro){
-  if(!VFX_ON||redM)return;
+  if(isVfxPaused())return;
   var hol=activeVfxHol(),pal=palette();
   if(hol==='nov10'){
    if(withRing&&rings.length<10){
@@ -8835,7 +9112,7 @@ function setVfxHol(h){
   if(!raf)raf=requestAnimationFrame(tick);
  }
  function addGather(x,y){
-  if(!VFX_ON||redM||activeVfxHol()==='nov10')return;
+  if(isVfxPaused()||activeVfxHol()==='nov10')return;
   var pal=palette();
   for(var i=0;i<2;i++){
    if(parts.length>90)parts.shift();
@@ -8845,9 +9122,10 @@ function setVfxHol(h){
   if(!raf)raf=requestAnimationFrame(tick);
  }
  function tick(){
+  if(isVfxPaused()){window.vfxClear();return}
   ctx.clearRect(0,0,w,h);
   var hol=activeVfxHol();
-  if(hold&&!hold.dragged&&VFX_ON&&!redM&&hol!=='nov10'){
+  if(hold&&!hold.dragged&&!isVfxPaused()&&hol!=='nov10'){
    var el=performance.now()-hold.t;
    if(el>240){
     hold.charged=true;
@@ -8961,11 +9239,12 @@ function setVfxHol(h){
   else raf=0;
  }
  app.addEventListener('pointerdown',function(e){
+  if(isVfxPaused())return;
   var r=app.getBoundingClientRect();
   lx=e.clientX-r.left;ly=e.clientY-r.top;logoDist=0;
   hold={x:lx,y:ly,t:performance.now(),dragged:false,charged:false};holdTick=0;
   var hol=activeVfxHol();
-  if((useRibbon()||hol==='nov10')&&VFX_ON&&!redM){
+  if((useRibbon()||hol==='nov10')&&!isVfxPaused()){
    var pal=palette();
    if(trail.length>32)trail.shift();
    trail.push({x:lx,y:ly,a:0.9,c:pal[0],c2:(hol==='tr'||hol==='fan')?pal[1]:'#fff',lt:pal[2],soft:hol==='nov10',brk:true});
@@ -8973,7 +9252,7 @@ function setVfxHol(h){
   burst(lx,ly,useSpark()?9:0,true,false);
  },{passive:true});
  app.addEventListener('pointermove',function(e){
-  if(!VFX_ON||redM)return;
+  if(isVfxPaused())return;
   if(e.pointerType==='mouse'&&!(e.buttons&1))return;
   var now=performance.now();if(now-lastMove<16)return;
   var r=app.getBoundingClientRect();
@@ -8997,7 +9276,7 @@ function setVfxHol(h){
  },{passive:true});
  function endHold(){
   if(!hold)return;
-  if(hold.charged&&!hold.dragged&&VFX_ON&&!redM&&activeVfxHol()!=='nov10'){
+  if(hold.charged&&!hold.dragged&&!isVfxPaused()&&activeVfxHol()!=='nov10'){
    burst(hold.x,hold.y,18,true,true);
   }
   hold=null;
