@@ -3262,6 +3262,39 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
   </div>
  </div>
 </section>
+<section class="scr" id="admin">
+ <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
+ <h2>Yönetici Paneli</h2>
+ <p class="muted" style="text-align:center;margin:0 6px 18px">Yaptığın her değişiklik tüm üyelerin telefonunda anında güncellenir.</p>
+
+ <div class="mcard" style="padding:14px;margin-bottom:16px">
+  <h4 style="margin:0 0 10px">Etkinlik Ekle</h4>
+  <div class="fld full"><label>Tarih</label><input id="admEvDate" type="date"></div>
+  <div class="fld full"><label>Etkinlik Adı</label><input id="admEvTitle" placeholder="Örn: Akyaka Sabah Sürüşü"></div>
+  <div class="fld full"><label>Yer</label><input id="admEvPlace" placeholder="Örn: Muğla / Akyaka"></div>
+  <div class="fld full"><label>Açıklama / Detay (isteğe bağlı)</label><textarea id="admEvDesc" rows="2" placeholder="Buluşma saati, parkur, detaylar..."></textarea></div>
+  <button type="button" class="btn g" onclick="admAddEvent()">Etkinlik Ekle</button>
+  <div id="admEvList" style="margin-top:12px"></div>
+ </div>
+
+ <div class="mcard" style="padding:14px;margin-bottom:16px">
+  <h4 style="margin:0 0 10px">Duyuru / Bildirim Yayınla</h4>
+  <div class="fld full"><label>Başlık</label><input id="admNtTitle" placeholder="Örn: Pazar Sürüşü Buluşması"></div>
+  <div class="fld full"><label>Mesaj</label><textarea id="admNtBody" rows="2" placeholder="Tüm üyelere görünecek duyuru metni..."></textarea></div>
+  <button type="button" class="btn g" onclick="admAddNotif()">Duyuru Yayınla</button>
+  <div id="admNtList" style="margin-top:12px"></div>
+ </div>
+
+ <div class="mcard" style="padding:14px;margin-bottom:16px">
+  <h4 style="margin:0 0 10px">Sohbet Sabit Mesajı ve WhatsApp</h4>
+  <div class="fld full"><label>Sabit Duyuru Metni</label><textarea id="admPinTxt" rows="3" placeholder="Topluluk sohbetinin en üstünde görünecek mesaj..."></textarea></div>
+  <div class="fld full"><label>WhatsApp Grup Bağlantısı</label><input id="admWaUrl" type="url" placeholder="https://chat.whatsapp.com/..."></div>
+  <button type="button" class="btn o" onclick="admSaveClubCfg()">Kaydet</button>
+ </div>
+
+ <p class="muted" style="text-align:center;margin:0 8px 24px">Yönetici olarak sohbet ve rotalar ekranından istediğin herhangi bir mesajı veya rotayı doğrudan silebilirsin.</p>
+</section>
+
 <section class="scr" id="about">
  <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
  <div class="abl"><img data-lg alt=""><h2>VELESBITEAM</h2><p class="muted" id="ver"></p></div>
@@ -11814,38 +11847,7 @@ function openBioPinSetup(){
 </div>
 
 
-<section class="scr" id="admin">
- <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
- <h2>Yönetici Paneli</h2>
- <p class="muted" style="text-align:center;margin:0 6px 18px">Yaptığın her değişiklik tüm üyelerin telefonunda anında güncellenir.</p>
 
- <div class="mcard" style="padding:14px;margin-bottom:16px">
-  <h4 style="margin:0 0 10px">Etkinlik Ekle</h4>
-  <div class="fld full"><label>Tarih</label><input id="admEvDate" type="date"></div>
-  <div class="fld full"><label>Etkinlik Adı</label><input id="admEvTitle" placeholder="Örn: Akyaka Sabah Sürüşü"></div>
-  <div class="fld full"><label>Yer</label><input id="admEvPlace" placeholder="Örn: Muğla / Akyaka"></div>
-  <div class="fld full"><label>Açıklama / Detay (isteğe bağlı)</label><textarea id="admEvDesc" rows="2" placeholder="Buluşma saati, parkur, detaylar..."></textarea></div>
-  <button type="button" class="btn g" onclick="admAddEvent()">Etkinlik Ekle</button>
-  <div id="admEvList" style="margin-top:12px"></div>
- </div>
-
- <div class="mcard" style="padding:14px;margin-bottom:16px">
-  <h4 style="margin:0 0 10px">Duyuru / Bildirim Yayınla</h4>
-  <div class="fld full"><label>Başlık</label><input id="admNtTitle" placeholder="Örn: Pazar Sürüşü Buluşması"></div>
-  <div class="fld full"><label>Mesaj</label><textarea id="admNtBody" rows="2" placeholder="Tüm üyelere görünecek duyuru metni..."></textarea></div>
-  <button type="button" class="btn g" onclick="admAddNotif()">Duyuru Yayınla</button>
-  <div id="admNtList" style="margin-top:12px"></div>
- </div>
-
- <div class="mcard" style="padding:14px;margin-bottom:16px">
-  <h4 style="margin:0 0 10px">Sohbet Sabit Mesajı ve WhatsApp</h4>
-  <div class="fld full"><label>Sabit Duyuru Metni</label><textarea id="admPinTxt" rows="3" placeholder="Topluluk sohbetinin en üstünde görünecek mesaj..."></textarea></div>
-  <div class="fld full"><label>WhatsApp Grup Bağlantısı</label><input id="admWaUrl" type="url" placeholder="https://chat.whatsapp.com/..."></div>
-  <button type="button" class="btn o" onclick="admSaveClubCfg()">Kaydet</button>
- </div>
-
- <p class="muted" style="text-align:center;margin:0 8px 24px">Yönetici olarak sohbet ve rotalar ekranından istediğin herhangi bir mesajı veya rotayı doğrudan silebilirsin.</p>
-</section>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
