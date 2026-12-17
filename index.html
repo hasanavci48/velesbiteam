@@ -2726,9 +2726,10 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
 <section class="scr on" id="login">
  <img class="logo" data-lg alt="VELESBITEAM" style="height:170px">
  <p class="slog"><span>Birlikte</span> <b>pedallıyoruz</b></p>
- <div class="fld full"><label>Adınız Soyadınız</label><input id="loginName" autocomplete="name"></div>
- <div class="fld full" id="loginPwW" style="display:none"><label>Şifre</label><input id="loginPw" type="password" autocomplete="current-password"></div>
- <button class="lnk" id="forgot" style="display:none;margin:-4px auto 12px" onclick="forgotPw()">Şifremi unuttum</button>
+ <input id="loginName" type="hidden">
+ <div class="fld full"><label>E-posta</label><input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com"></div>
+ <div class="fld full" id="loginPwW" style="display:block"><label>Şifre</label><input id="loginPw" type="password" autocomplete="current-password"></div>
+ <button class="lnk" id="forgot" style="display:block;margin:-4px auto 12px" onclick="forgotPw()">Şifremi unuttum</button>
  <button class="btn g" onclick="login()">Devam et</button>
  <button class="lnk" id="loginBioBtn" style="display:none;margin:10px auto 0" onclick="openBioLock('unlock')">Parmak izi / Hızlı kilit ile aç</button>
  <div class="row" style="justify-content:center;gap:10px;margin-top:20px">Üye değil misin? <button class="lnk" onclick="go('register')">Üye ol</button></div>
@@ -2743,9 +2744,10 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <p class="muted" style="text-align:center;margin:0 6px 22px">Takım uygulamasına hoş geldin. Kısa bir profil yeterli.</p>
  <div class="fld full"><label>Ad Soyad</label><input id="regName" autocomplete="name"></div>
  <div class="fld full"><label>Yarış / Üye Numarası</label><div class="ph-row"><span class="cc-btn" style="pointer-events:none;font-weight:800;letter-spacing:.3px">VT-</span><input id="regRace" readonly value="Otomatik atanır" aria-label="Yarış / Üye Numarası" style="opacity:.8;cursor:default"></div></div>
- <div class="fld full"><label>E-posta (isteğe bağlı)</label><input id="regEmail" type="email" autocomplete="email"></div>
+ <div class="fld full"><label>E-posta</label><input id="regEmail" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com"></div>
+ <div class="fld full"><label>Şifre (en az 6 karakter)</label><input id="regPw" type="password" autocomplete="new-password" placeholder="En az 6 karakter"></div>
  <div class="fld full"><label>Telefon numarası (isteğe bağlı)</label><div class="ph-row"><button type="button" class="cc-btn" onclick="openCcPick(this)"><span class="cc-f">🇹🇷</span><span class="cc-d">+90</span><i class="cc-ar"><svg class="ic" aria-hidden="true"><use href="#i-chev-soft"/></svg></i></button><input id="regPhone" inputmode="tel" autocomplete="tel" placeholder="5xx xxx xx xx"></div></div>
- <p class="muted" style="margin:0 4px 14px">Bilgilerin yalnızca bu telefonda saklanır.</p>
+ <p class="muted" style="margin:0 4px 14px">Hesabın ve takım sohbeti güvenli bulut altyapısında saklanır.</p>
  <button class="btn g" onclick="registerLocal()">Profili oluştur</button>
 </section>
 
@@ -11809,4 +11811,456 @@ function openBioPinSetup(){
   <button type="button" class="cms-clr" id="cmsClr" onclick="cmResetStyle()">Stili kaldır</button>
  </div>
 </div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function(){
+ var FB_CFG = {
+  apiKey: "AIzaSyBfTLg-8S_pZ6WPQ_QG9Hic9O7c2Js5K_Y",
+  authDomain: "velesbiteam.firebaseapp.com",
+  projectId: "velesbiteam",
+  storageBucket: "velesbiteam.firebasestorage.app",
+  messagingSenderId: "387510808448",
+  appId: "1:387510808448:web:c4e241b81e955cc01d5b65"
+ };
+ var fbAuth = null, fbDb = null, fbReady = false;
+ var fbUnsubs = [], FB_TOP = [], fbBusy = false;
+
+ try {
+  if (typeof firebase !== 'undefined' && firebase.initializeApp) {
+   var fbApp = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(FB_CFG);
+   fbAuth = firebase.auth();
+   fbDb = firebase.firestore();
+   fbReady = true;
+  }
+ } catch (e) {
+  console.warn('Firebase init skipped:', e);
+ }
+
+ function fbErrMsg(err) {
+  var c = (err && err.code) || '';
+  if (c === 'auth/invalid-email') return 'Geçerli bir e-posta adresi girin.';
+  if (c === 'auth/user-not-found') return 'Bu e-posta ile kayıtlı hesap bulunamadı.';
+  if (c === 'auth/wrong-password' || c === 'auth/invalid-credential') return 'E-posta veya şifre hatalı.';
+  if (c === 'auth/email-already-in-use') return 'Bu e-posta adresi zaten kayıtlı.';
+  if (c === 'auth/weak-password') return 'Şifre en az 6 karakter olmalı.';
+  if (c === 'auth/too-many-requests') return 'Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.';
+  if (c === 'auth/network-request-failed') return 'İnternet bağlantısı yok. Lütfen bağlantınızı kontrol edin.';
+  if (c === 'auth/unauthorized-domain') return 'Bu alan adı henüz Firebase üzerinde yetkilendirilmemiş.';
+  return 'İşlem tamamlanamadı. Lütfen tekrar deneyin.';
+ }
+
+ function fbStopSync() {
+  while (fbUnsubs.length) {
+   try { fbUnsubs.pop()(); } catch (e) {}
+  }
+ }
+
+ function fbSyncUserDoc() {
+  if (!fbReady || !fbAuth.currentUser || !fbDb) return;
+  var u = fbAuth.currentUser;
+  var curName = (profile && profile.name) ? String(profile.name).trim() : (nm || 'Üye');
+  var curRace = (typeof getRaceNo === 'function') ? getRaceNo() : '048';
+  var curWk = (typeof wkKm === 'function') ? (Math.round(wkKm() * 10) / 10) : 0;
+  var curTot = (typeof ctot === 'function') ? (Math.round(ctot() * 10) / 10) : 0;
+  fbDb.collection('users').doc(u.uid).set({
+   uid: u.uid,
+   name: curName.slice(0, 60),
+   raceNo: curRace,
+   wkKm: curWk,
+   totalKm: curTot,
+   updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  }, { merge: true }).catch(function(){});
+ }
+
+ function fbStartSync() {
+  fbStopSync();
+  if (!fbReady || !fbAuth.currentUser || !fbDb) return;
+
+  // Shared Community Chat (latest 200)
+  try {
+   var unsubChat = fbDb.collection('chats').orderBy('t', 'asc').limitToLast(200).onSnapshot(function(snap) {
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     arr.push({
+      id: d.id || Number(doc.id) || Date.now(),
+      fid: doc.id,
+      uid: d.uid || '',
+      t: d.t || Date.now(),
+      n: d.n || 'Üye',
+      m: d.m || '',
+      st: d.st || '',
+      b: d.b || '',
+      sp: d.sp ? 1 : 0,
+      rx: d.rx || null,
+      bot: d.bot ? 1 : 0
+     });
+    });
+    CM = arr;
+    try { sv('vcm', CM); } catch (e) {}
+    if (typeof renderChat === 'function') renderChat();
+    if (typeof cmSyncEntryCard === 'function') cmSyncEntryCard();
+   }, function(){});
+   fbUnsubs.push(unsubChat);
+  } catch (e) {}
+
+  // Shared Top 10 Leaderboard (weekly km desc)
+  try {
+   var unsubTop = fbDb.collection('users').orderBy('wkKm', 'desc').limit(10).onSnapshot(function(snap) {
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     arr.push({
+      uid: d.uid || doc.id,
+      name: d.name || 'Üye',
+      raceNo: d.raceNo || '048',
+      wkKm: Math.round((Number(d.wkKm) || 0) * 10) / 10,
+      totalKm: Math.round((Number(d.totalKm) || 0) * 10) / 10
+     });
+    });
+    FB_TOP = arr;
+    if (typeof renderTop === 'function') renderTop();
+   }, function(){});
+   fbUnsubs.push(unsubTop);
+  } catch (e) {}
+
+  // Shared Routes
+  try {
+   var unsubRt = fbDb.collection('routes').orderBy('t', 'desc').limit(100).onSnapshot(function(snap) {
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     arr.push({
+      id: d.id || Number(doc.id) || Date.now(),
+      fid: doc.id,
+      uid: d.uid || '',
+      n: d.n || '',
+      km: Number(d.km) || 0,
+      z: Number(d.z) || 0,
+      o: d.o || ''
+     });
+    });
+    RT = arr;
+    try { sv('vrt', RT); } catch (e) {}
+    if (typeof renderRoutes === 'function') renderRoutes();
+   }, function(){});
+   fbUnsubs.push(unsubRt);
+  } catch (e) {}
+ }
+
+ // Hook saveLocalProfile so name/stats edits sync to cloud
+ var _origSaveLocalProfile = window.saveLocalProfile;
+ window.saveLocalProfile = function() {
+  var ok = _origSaveLocalProfile ? _origSaveLocalProfile.apply(this, arguments) : true;
+  if (ok && fbReady && fbAuth && fbAuth.currentUser) fbSyncUserDoc();
+  return ok;
+ };
+
+ // Keep Email/Password & Forgot Password always visible on login screen
+ window.syncLoginPw = function() {
+  var w = document.getElementById('loginPwW'), fg = document.getElementById('forgot');
+  if (w) w.style.display = 'block';
+  if (fg) fg.style.display = 'block';
+  var em = document.getElementById('loginEmail');
+  if (em && !em.value && profile && profile.email) em.value = profile.email;
+ };
+
+ // Real Firebase Email/Password Login
+ window.login = function() {
+  if (fbBusy) return;
+  var emEl = document.getElementById('loginEmail'), pwEl = document.getElementById('loginPw');
+  var email = emEl ? emEl.value.trim() : '';
+  var pw = pwEl ? pwEl.value : '';
+  if (!email) { if (typeof playAuthFx === 'function') playAuthFx('error'); toast('Lütfen e-posta adresinizi yazın.'); return; }
+  if (!pw) { if (typeof playAuthFx === 'function') playAuthFx('error'); toast('Lütfen şifrenizi yazın.'); return; }
+  if (!fbReady || !fbAuth) { if (typeof playAuthFx === 'function') playAuthFx('error'); toast('Sunucuya bağlanılamadı. İnternetinizi kontrol edin.'); return; }
+  fbBusy = true;
+  toast('Giriş yapılıyor...');
+  fbAuth.signInWithEmailAndPassword(email, pw).then(function(cred) {
+   fbBusy = false;
+   if (typeof playAuthFx === 'function') playAuthFx('login');
+   if (pwEl) pwEl.value = '';
+   var u = cred.user;
+   profile.uid = u.uid;
+   profile.email = u.email || email;
+   return fbDb.collection('users').doc(u.uid).get().then(function(doc) {
+    if (doc.exists) {
+     var d = doc.data() || {};
+     if (d.name) profile.name = d.name;
+     if (d.raceNo) profile.raceNo = d.raceNo;
+    } else if (!profile.name) {
+     profile.name = (u.email || email).split('@')[0];
+    }
+   }).catch(function(){}).then(function() {
+    memberId = profile.id || memberId;
+    saveLocalProfile();
+    var ln = document.getElementById('loginName');
+    if (ln) ln.value = profile.name || '';
+    inApp = true;
+    nm = profile.name || '';
+    setName();
+    fbStartSync();
+    fbSyncUserDoc();
+    go('home');
+    if (typeof offerBioOptInMaybe === 'function') offerBioOptInMaybe();
+   });
+  }).catch(function(err) {
+   fbBusy = false;
+   if (typeof playAuthFx === 'function') playAuthFx('error');
+   toast(fbErrMsg(err));
+  });
+ };
+
+ // Real Firebase Registration
+ window.registerLocal = function() {
+  if (fbBusy) return;
+  var name = (document.getElementById('regName').value || '').trim();
+  var email = (document.getElementById('regEmail').value || '').trim();
+  var pw = (document.getElementById('regPw') ? document.getElementById('regPw').value : '');
+  var phone = (document.getElementById('regPhone').value || '').trim();
+  if (!name) { toast('Lütfen adınızı ve soyadınızı yazın.'); return; }
+  if (!email) { toast('Lütfen geçerli bir e-posta adresi yazın.'); return; }
+  if (pw.length < 6) { toast('Şifre en az 6 karakter olmalı.'); return; }
+  if (!fbReady || !fbAuth) { toast('Sunucuya bağlanılamadı. İnternetinizi kontrol edin.'); return; }
+  fbBusy = true;
+  toast('Hesabınız oluşturuluyor...');
+  fbAuth.createUserWithEmailAndPassword(email, pw).then(function(cred) {
+   fbBusy = false;
+   var u = cred.user;
+   var rn = genAutoRaceNo();
+   profile = { id: memberId, uid: u.uid, raceNo: rn, name: name, email: email, phone: phone };
+   saveLocalProfile();
+   var emEl = document.getElementById('loginEmail'), ln = document.getElementById('loginName');
+   if (emEl) emEl.value = email;
+   if (ln) ln.value = name;
+   if (document.getElementById('regPw')) document.getElementById('regPw').value = '';
+   if (typeof playAuthFx === 'function') playAuthFx('login');
+   inApp = true;
+   nm = name;
+   setName();
+   fbSyncUserDoc();
+   fbStartSync();
+   go('home');
+   toast('Hesabın oluşturuldu! (' + getRaceCode() + ')');
+   if (typeof offerBioOptInMaybe === 'function') offerBioOptInMaybe();
+  }).catch(function(err) {
+   fbBusy = false;
+   if (typeof playAuthFx === 'function') playAuthFx('error');
+   toast(fbErrMsg(err));
+  });
+ };
+
+ // Real Firebase Password Reset Email
+ window.forgotPw = function() {
+  var emEl = document.getElementById('loginEmail');
+  var email = emEl ? emEl.value.trim() : '';
+  if (!email) {
+   email = (prompt(tr('Şifre sıfırlama bağlantısı gönderilecek e-posta adresinizi yazın:')) || '').trim();
+  }
+  if (!email) return;
+  if (!fbReady || !fbAuth) { toast('Sunucuya bağlanılamadı.'); return; }
+  fbAuth.sendPasswordResetEmail(email).then(function() {
+   toast('Şifre sıfırlama bağlantısı e-posta adresinize gönderildi.');
+  }).catch(function(err) {
+   toast(fbErrMsg(err));
+  });
+ };
+
+ // Logout signs out from Firebase too
+ var logoutBtn = document.querySelector('[onclick="go(\'login\')"].r');
+ if (logoutBtn) {
+  logoutBtn.addEventListener('click', function() {
+   fbStopSync();
+   if (fbReady && fbAuth) fbAuth.signOut().catch(function(){});
+  });
+ }
+
+ // Shared Community Chat send/delete/react
+ var _origCmSend = window.cmSend;
+ window.cmSend = function() {
+  var i = document.getElementById('cmi'), v = i ? i.value.trim() : '';
+  if (!v) return;
+  if (!fbReady || !fbAuth || !fbAuth.currentUser || !fbDb) {
+   if (_origCmSend) _origCmSend();
+   return;
+  }
+  if (Date.now() - CMLAST < 800) { toast('Biraz yavaş yaz.'); return; }
+  CMLAST = Date.now();
+  var nowId = Date.now();
+  var item = {
+   id: nowId,
+   t: nowId,
+   uid: fbAuth.currentUser.uid,
+   n: myName(),
+   m: v.slice(0, 300)
+  };
+  if (typeof CM_STYLE !== 'undefined' && CM_STYLE) item.st = CM_STYLE;
+  if (typeof CM_BUB !== 'undefined' && CM_BUB) item.b = CM_BUB;
+  if (typeof CM_SPOIL !== 'undefined' && CM_SPOIL) item.sp = 1;
+  i.value = '';
+  if (typeof cmSheetClose === 'function') cmSheetClose();
+  CM_RX_OPEN = 0;
+  fbDb.collection('chats').doc(String(nowId)).set(item).then(function() {
+   if (typeof playChatPop === 'function') playChatPop();
+   if (typeof cmScroll === 'function') cmScroll();
+  }).catch(function() {
+   toast('Mesaj gönderilemedi.');
+  });
+  if (/^\/(durum|bahane|gaz|selam)/i.test(v) && typeof cmBotPush === 'function' && typeof cmBotText === 'function') {
+   cmBotPush(cmBotText(v));
+  }
+ };
+
+ var _origCmDel = window.cmDel;
+ window.cmDel = function(id) {
+  if (!fbReady || !fbAuth || !fbAuth.currentUser || !fbDb) {
+   if (_origCmDel) _origCmDel(id);
+   return;
+  }
+  var found = null;
+  for (var k = 0; k < CM.length; k++) { if (CM[k].id === id) { found = CM[k]; break; } }
+  if (found && found.uid && found.uid !== fbAuth.currentUser.uid) {
+   toast('Yalnızca kendi mesajınızı silebilirsiniz.');
+   return;
+  }
+  if (!confirm(tr('Bu mesaj silinsin mi?'))) return;
+  var docId = (found && found.fid) ? found.fid : String(id);
+  fbDb.collection('chats').doc(docId).delete().catch(function() {
+   toast('Mesaj silinemedi.');
+  });
+ };
+
+ var _origCmReact = window.cmReact;
+ window.cmReact = function(e, id, em) {
+  if (e) e.stopPropagation();
+  if (!fbReady || !fbAuth || !fbAuth.currentUser || !fbDb) {
+   if (_origCmReact) _origCmReact(e, id, em);
+   return;
+  }
+  var found = null;
+  for (var k = 0; k < CM.length; k++) { if (CM[k].id === id) { found = CM[k]; break; } }
+  if (!found) return;
+  var docId = found.fid ? found.fid : String(id);
+  var upd = {};
+  upd['rx.' + em] = firebase.firestore.FieldValue.increment(1);
+  if ((typeof APP_SOUNDS === 'undefined' || APP_SOUNDS.chatReact) && typeof playShiftClick === 'function') try { playShiftClick(); } catch (err) {}
+  CM_RX_OPEN = 0;
+  fbDb.collection('chats').doc(docId).update(upd).catch(function(){});
+ };
+
+ // Shared Top 10 Leaderboard
+ var _origRenderTop = window.renderTop;
+ window.renderTop = function() {
+  var box = document.getElementById('toplist');
+  if (!box) return;
+  if (!fbReady || !FB_TOP || !FB_TOP.length) {
+   if (_origRenderTop) _origRenderTop();
+   return;
+  }
+  var myUid = (fbAuth && fbAuth.currentUser) ? fbAuth.currentUser.uid : '';
+  var mx = Math.max(FB_TOP[0].wkKm || 0, 1);
+  var h = '';
+  for (var i = 0; i < FB_TOP.length; i++) {
+   var r = FB_TOP[i];
+   var isMe = myUid && r.uid === myUid;
+   var t = (typeof tierOf === 'function') ? tierOf(r.totalKm || 0) : '';
+   h += '<div class="trow' + (isMe ? ' me' : '') + '"><span class="rn">' + (i + 1) + '</span>' + cavHtml(r.name) + '<span class="nm">' + esc(r.name) + (t ? ' <span class="rk ' + t + '"><svg class="ic"><use href="#i-medal"/></svg></span>' : '') + '<i style="width:' + Math.round(((r.wkKm || 0) / mx) * 100) + '%"></i></span><b>' + (r.wkKm || 0) + ' km</b></div>';
+  }
+  for (var j = FB_TOP.length + 1; j <= 5; j++) {
+   h += '<div class="trow ghost"><span class="rn">' + j + '</span><span class="cav"></span><span class="nm">—<i style="width:0"></i></span><b>—</b></div>';
+  }
+  box.innerHTML = h;
+ };
+
+ // Shared Routes add/delete
+ var _origRtAdd = window.rtAdd;
+ window.rtAdd = function() {
+  if (!fbReady || !fbAuth || !fbAuth.currentUser || !fbDb) {
+   if (_origRtAdd) _origRtAdd();
+   return;
+  }
+  var n = document.getElementById('rtn').value.trim();
+  var km = parseFloat(document.getElementById('rtk').value.replace(',', '.'));
+  if (!n || !(km > 0)) { toast('Rota adı ve km girin.'); return; }
+  var nowId = Date.now();
+  var item = {
+   id: nowId,
+   t: nowId,
+   uid: fbAuth.currentUser.uid,
+   n: n.slice(0, 50),
+   km: Math.round(km * 10) / 10,
+   z: +document.getElementById('rtz').value,
+   o: document.getElementById('rto').value.trim().slice(0, 100)
+  };
+  fbDb.collection('routes').doc(String(nowId)).set(item).then(function() {
+   ['rtn', 'rtk', 'rto'].forEach(function(id) { document.getElementById(id).value = ''; });
+   toast('Rota eklendi.');
+  }).catch(function() {
+   toast('Rota eklenemedi.');
+  });
+ };
+
+ var _origRtDel = window.rtDel;
+ window.rtDel = function(id) {
+  if (!fbReady || !fbAuth || !fbAuth.currentUser || !fbDb) {
+   if (_origRtDel) _origRtDel(id);
+   return;
+  }
+  var found = null;
+  for (var k = 0; k < RT.length; k++) { if (RT[k].id === id) { found = RT[k]; break; } }
+  if (found && found.uid && found.uid !== fbAuth.currentUser.uid) {
+   toast('Yalnızca kendi eklediğiniz rotayı silebilirsiniz.');
+   return;
+  }
+  if (!confirm(tr('Bu rota silinsin mi?'))) return;
+  var docId = (found && found.fid) ? found.fid : String(id);
+  fbDb.collection('routes').doc(docId).delete().catch(function() {
+   toast('Rota silinemedi.');
+  });
+ };
+
+ // Auto-login on app open when Firebase session is active
+ if (fbReady && fbAuth) {
+  fbAuth.onAuthStateChanged(function(user) {
+   if (user) {
+    profile.uid = user.uid;
+    profile.email = user.email || profile.email || '';
+    if (profile.name) {
+     nm = profile.name;
+     var ln = document.getElementById('loginName');
+     if (ln) ln.value = profile.name;
+    }
+    var emEl = document.getElementById('loginEmail');
+    if (emEl && profile.email) emEl.value = profile.email;
+    fbDb.collection('users').doc(user.uid).get().then(function(doc) {
+     if (doc.exists) {
+      var d = doc.data() || {};
+      if (d.name) profile.name = d.name;
+      if (d.raceNo) profile.raceNo = d.raceNo;
+      nm = profile.name || nm;
+      saveLocalProfile();
+      setName();
+     }
+    }).catch(function(){});
+    inApp = true;
+    setName();
+    fbStartSync();
+    fbSyncUserDoc();
+    var onLoginScr = document.getElementById('login') && document.getElementById('login').classList.contains('on');
+    var onRegScr = document.getElementById('register') && document.getElementById('register').classList.contains('on');
+    if (onLoginScr || onRegScr) go('home');
+   } else {
+    fbStopSync();
+    FB_TOP = [];
+   }
+  });
+ }
+
+ // Ensure login UI reflects email/password right away
+ syncLoginPw();
+})();
+</script>
 </body></html>
