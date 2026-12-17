@@ -1,41 +1,86 @@
-/* VELESBITEAM servis çalışanı — sürümü değiştirmek eski önbelleği temizler */
-var CACHE='velesbiteam-v4';
-var CORE=['./','./index.html','./manifest.json','./events.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
-self.addEventListener('install',function(e){
+/* VELESBITEAM Service Worker — Çevrimdışı önbellek & bildirim desteği */
+const CACHE_NAME = 'velesbiteam-v1.0.0';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-512-maskable.png'
+];
+
+self.addEventListener('install', (event) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(function(c){
-    return Promise.all(CORE.map(function(u){return c.add(u).catch(function(){})}));
-  }));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).catch(() => {})
+  );
 });
-self.addEventListener('activate',function(e){
-  e.waitUntil(caches.keys().then(function(ks){
-    return Promise.all(ks.filter(function(k){return k!==CACHE}).map(function(k){return caches.delete(k)}));
-  }).then(function(){return self.clients.claim()}));
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
-self.addEventListener('fetch',function(e){
-  var r=e.request;
-  if(r.method!=='GET')return;
-  var u=new URL(r.url);
-  if(u.origin!==location.origin)return;
-  if(r.mode==='navigate'){
-    /* sayfa: önce ağ (hep güncel), çevrimdışıysa önbellek */
-    e.respondWith(fetch(r).then(function(res){
-      var cp=res.clone();caches.open(CACHE).then(function(c){c.put('./index.html',cp)});return res;
-    }).catch(function(){return caches.match('./index.html').then(function(m){return m||caches.match('./')})}));
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy)).catch(() => {});
+          return res;
+        })
+        .catch(() => caches.match('./index.html'))
+    );
     return;
   }
-  if(u.pathname.slice(-12)==='/events.json'){
-    /* etkinlik verisi: önce ağ (hep güncel), çevrimdışıysa son önbellek */
-    e.respondWith(fetch(r).then(function(res){
-      if(res&&res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put('./events.json',cp)})}return res;
-    }).catch(function(){return caches.match('./events.json')}));
+
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
+  );
+});
+
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (!data) return;
+  if (data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
     return;
   }
-  /* diğer dosyalar: önbellekten hızlı ver, arkada güncelle */
-  e.respondWith(caches.match(r).then(function(m){
-    var net=fetch(r).then(function(res){
-      if(res&&res.ok){var cp=res.clone();caches.open(CACHE).then(function(c){c.put(r,cp)})}return res;
-    }).catch(function(){return m});
-    return m||net;
-  }));
+  if (data.type === 'SHOW_NOTIF' && self.registration && self.registration.showNotification) {
+    event.waitUntil(
+      self.registration.showNotification(data.title || 'VELESBITEAM', {
+        body: data.body || '',
+        icon: './icon-192.png',
+        badge: './icon-192.png',
+        tag: data.tag || 'velesbiteam-notif'
+      }).catch(() => {})
+    );
+  }
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      if (clients.length) return clients[0].focus();
+      if (self.clients.openWindow) return self.clients.openWindow('./index.html');
+    })
+  );
 });
