@@ -3262,13 +3262,35 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
   </div>
  </div>
 </section>
+<style>
+#admin.on{display:block;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:120px}
+#admin .adm-card{display:block;flex:0 0 auto;border:1.5px solid var(--line);border-radius:18px;background:var(--card);padding:16px;margin:0 0 16px;overflow:visible;box-sizing:border-box}
+#admin .adm-card h4{margin:0 0 12px;font-size:16px}
+#admin .adm-card .fld{margin:0 0 12px;width:100%;box-sizing:border-box}
+#admin .adm-card input,#admin .adm-card textarea{width:100%;box-sizing:border-box;min-height:44px;font-size:15px}
+#admin .adm-card textarea{min-height:76px;resize:vertical}
+#admin .adm-card .btn{width:100%;margin-top:4px}
+#admin .adm-card .rr{margin-top:10px}
+#admin .adm-urow{display:block;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:rgba(128,128,128,.06)}
+#admin .adm-urow b{display:block;font-size:15px;margin-bottom:2px}
+#admin .adm-urow small{display:block;opacity:.75;margin-bottom:8px}
+#admin .adm-ugrid{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#admin .adm-ugrid input,#admin .adm-ugrid select{flex:1 1 110px;min-width:0;min-height:40px;font-size:14px;border-radius:10px;padding:6px 10px;border:1px solid var(--line);background:var(--card);color:inherit}
+#admin .adm-ugrid button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:10px;font-weight:700;border:0;background:var(--o);color:#111;cursor:pointer}
+#admin .adm-hkrow{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px;background:rgba(128,128,128,.06)}
+#admin .adm-hkrow img{width:46px;height:62px;object-fit:cover;border-radius:8px;flex:0 0 auto}
+#admin .adm-hkrow .adm-hkmeta{flex:1 1 auto;min-width:0}
+#admin .adm-hkrow .adm-hkmeta b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#admin .adm-hkrow .adm-hkmeta small{display:block;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#admin .adm-hkrow button{flex:0 0 auto;border:0;background:#dc2626;color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;font-weight:700;cursor:pointer}
+</style>
 <section class="scr" id="admin">
  <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
  <h2>Yönetici Paneli</h2>
  <p class="muted" style="text-align:center;margin:0 6px 18px">Yaptığın her değişiklik tüm üyelerin telefonunda anında güncellenir.</p>
 
- <div class="mcard" style="padding:14px;margin-bottom:16px">
-  <h4 style="margin:0 0 10px">Etkinlik Ekle</h4>
+ <div class="adm-card">
+  <h4>Etkinlik Ekle</h4>
   <div class="fld full"><label>Tarih</label><input id="admEvDate" type="date"></div>
   <div class="fld full"><label>Etkinlik Adı</label><input id="admEvTitle" placeholder="Örn: Akyaka Sabah Sürüşü"></div>
   <div class="fld full"><label>Yer</label><input id="admEvPlace" placeholder="Örn: Muğla / Akyaka"></div>
@@ -3277,19 +3299,47 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
   <div id="admEvList" style="margin-top:12px"></div>
  </div>
 
- <div class="mcard" style="padding:14px;margin-bottom:16px">
-  <h4 style="margin:0 0 10px">Duyuru / Bildirim Yayınla</h4>
+ <div class="adm-card">
+  <h4>Duyuru / Bildirim Yayınla</h4>
   <div class="fld full"><label>Başlık</label><input id="admNtTitle" placeholder="Örn: Pazar Sürüşü Buluşması"></div>
   <div class="fld full"><label>Mesaj</label><textarea id="admNtBody" rows="2" placeholder="Tüm üyelere görünecek duyuru metni..."></textarea></div>
   <button type="button" class="btn g" onclick="admAddNotif()">Duyuru Yayınla</button>
   <div id="admNtList" style="margin-top:12px"></div>
  </div>
 
- <div class="mcard" style="padding:14px;margin-bottom:16px">
-  <h4 style="margin:0 0 10px">Sohbet Sabit Mesajı ve WhatsApp</h4>
+ <div class="adm-card">
+  <h4>Sohbet Sabit Mesajı ve WhatsApp</h4>
   <div class="fld full"><label>Sabit Duyuru Metni</label><textarea id="admPinTxt" rows="3" placeholder="Topluluk sohbetinin en üstünde görünecek mesaj..."></textarea></div>
   <div class="fld full"><label>WhatsApp Grup Bağlantısı</label><input id="admWaUrl" type="url" placeholder="https://chat.whatsapp.com/..."></div>
   <button type="button" class="btn o" onclick="admSaveClubCfg()">Kaydet</button>
+ </div>
+
+ <div class="adm-card">
+  <h4>Üyeler, Rütbe ve VT Numarası</h4>
+  <div class="fld full"><label>Üye Ara (isim veya VT no)</label><input id="admUserSearch" placeholder="Ara..." oninput="admRenderUsers()"></div>
+  <div id="admUserList" style="margin-top:8px"></div>
+ </div>
+
+ <div class="adm-card">
+  <h4>Radyo Frekansları</h4>
+  <div class="fld full"><label>İstasyon Adı</label><input id="admRadName" placeholder="Örn: PowerTürk"></div>
+  <div class="fld full"><label>Tür / Etiket</label><input id="admRadTag" placeholder="Örn: Türkçe Pop"></div>
+  <div class="fld full"><label>Yayın Bağlantısı (URL)</label><input id="admRadUrl" type="url" placeholder="https://..."></div>
+  <button type="button" class="btn g" onclick="admAddRadio()">Radyo İstasyonu Ekle</button>
+  <div id="admRadList" style="margin-top:12px"></div>
+ </div>
+
+ <div class="adm-card">
+  <h4>Hikaye Yönetimi (24 Saatlik)</h4>
+  <p class="muted" id="admHkStat" style="margin:0 0 10px">Aktif hikaye yükleniyor...</p>
+  <button type="button" class="btn" style="background:#dc2626;color:#fff;border:0;margin-bottom:10px" onclick="admClearAllStories()">Tüm Hikayeleri Sil</button>
+  <div id="admHkList"></div>
+ </div>
+
+ <div class="adm-card" style="border-color:rgba(239,68,68,.45)">
+  <h4>Sohbet Yönetimi</h4>
+  <p class="muted" style="margin:0 0 10px">Sohbet mesajlarını yalnızca yönetici silebilir. Aşağıdaki butonla sohbetteki tüm mesajları kalıcı olarak temizleyebilirsin.</p>
+  <button type="button" class="btn" style="background:#dc2626;color:#fff;border:0" onclick="admClearAllChat()">Sohbetteki Tüm Mesajları Sil</button>
  </div>
 
  <p class="muted" style="text-align:center;margin:0 8px 24px">Yönetici olarak sohbet ve rotalar ekranından istediğin herhangi bir mesajı veya rotayı doğrudan silebilirsin.</p>
@@ -12546,6 +12596,523 @@ function openBioPinSetup(){
   });
  }
  syncAdmCard();
+})();
+</script>
+<script>
+(function(){
+ var ADMIN_EMAIL = 'bluejder0007@gmail.com';
+ var BASE_RADS = (typeof RAD_CORE_STATIONS !== 'undefined' && Array.isArray(RAD_CORE_STATIONS)) ? RAD_CORE_STATIONS.slice() : [];
+ var FB_USERS = [], FB_RADS = [];
+ var extDb = null, extAuth = null, extUnsubs = [];
+
+ try {
+  if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+   extAuth = firebase.auth();
+   extDb = firebase.firestore();
+  }
+ } catch (e) {}
+
+ function isAdm() {
+  return !!(extAuth && extAuth.currentUser && (extAuth.currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+ }
+
+ // Hide chat delete button for non-admins
+ var _prevRenderChat2 = window.renderChat;
+ window.renderChat = function() {
+  if (_prevRenderChat2) _prevRenderChat2.apply(this, arguments);
+  if (!isAdm()) {
+   var btns = document.querySelectorAll('#cmlist .cm-rxbar .del');
+   for (var i = 0; i < btns.length; i++) btns[i].style.display = 'none';
+  }
+ };
+
+ // Strict admin-only message deletion
+ var _prevCmDel2 = window.cmDel;
+ window.cmDel = function(id) {
+  if (!isAdm()) {
+   toast('Mesajları yalnızca yönetici silebilir.');
+   return;
+  }
+  if (_prevCmDel2) _prevCmDel2(id);
+ };
+
+ // Clear ALL chat messages in Firestore
+ window.admClearAllChat = function() {
+  if (!isAdm() || !extDb) { toast('Bu işlem yalnızca yöneticiye açıktır.'); return; }
+  if (!confirm('Sohbetteki TÜM mesajlar kalıcı olarak silinecek. Emin misin?')) return;
+  toast('Mesajlar siliniyor...');
+  extDb.collection('chats').get().then(function(snap) {
+   if (snap.empty) { toast('Sohbette zaten mesaj yok.'); return; }
+   var docs = snap.docs;
+   var chunks = [];
+   for (var i = 0; i < docs.length; i += 400) chunks.push(docs.slice(i, i + 400));
+   var p = Promise.resolve();
+   chunks.forEach(function(ch) {
+    p = p.then(function() {
+     var batch = extDb.batch();
+     ch.forEach(function(d) { batch.delete(d.ref); });
+     return batch.commit();
+    });
+   });
+   return p.then(function() {
+    CM = [];
+    try { sv('vcm', CM); } catch (e) {}
+    if (typeof renderChat === 'function') renderChat();
+    if (typeof cmSyncEntryCard === 'function') cmSyncEntryCard();
+    toast('Sohbetteki tüm mesajlar silindi.');
+   });
+  }).catch(function() {
+   toast('Mesajlar silinemedi. Firebase kurallarını kontrol edin.');
+  });
+ };
+
+ // Users / Rank / VT number management
+ function roleOptsHtml(curRole) {
+  var h = '<option value="">Otomatik (km\'ye göre)</option>';
+  var roles = (typeof STAFF_ROLES !== 'undefined' && Array.isArray(STAFF_ROLES)) ? STAFF_ROLES : [];
+  for (var i = 0; i < roles.length; i++) {
+   var k = roles[i].k;
+   h += '<option value="' + esc(k) + '"' + (curRole === k ? ' selected' : '') + '>' + esc(k) + '</option>';
+  }
+  return h;
+ }
+
+ window.admRenderUsers = function() {
+  var box = document.getElementById('admUserList');
+  if (!box) return;
+  var qEl = document.getElementById('admUserSearch');
+  var q = qEl ? qEl.value.trim().toLowerCase() : '';
+  var list = FB_USERS.filter(function(u) {
+   if (!q) return true;
+   return (u.name || '').toLowerCase().indexOf(q) >= 0 || ('vt-' + (u.raceNo || '')).toLowerCase().indexOf(q) >= 0;
+  });
+  if (!list.length) {
+   box.innerHTML = '<p class="muted" style="margin:6px 0 0">Eşleşen üye bulunamadı.</p>';
+   return;
+  }
+  var h = '';
+  list.forEach(function(u) {
+   var sid = esc(u.uid);
+   h += '<div class="adm-urow">'
+     + '<b>' + esc(u.name || 'Üye') + '</b>'
+     + '<small>VT-' + esc(u.raceNo || '048') + (u.role ? (' · ' + esc(u.role)) : ' · Otomatik') + ' · ' + (u.wkKm || 0) + ' km/hafta</small>'
+     + '<div class="adm-ugrid">'
+     + '<input type="text" id="admVt_' + sid + '" maxlength="4" inputmode="numeric" value="' + esc(u.raceNo || '048') + '" placeholder="VT No (ör. 048)" aria-label="VT Numarası">'
+     + '<select id="admRl_' + sid + '" aria-label="Rütbe">' + roleOptsHtml(u.role || '') + '</select>'
+     + '<button type="button" onclick="admSaveUser(\'' + sid + '\')">Kaydet</button>'
+     + '</div></div>';
+  });
+  box.innerHTML = h;
+ };
+
+ window.admSaveUser = function(uid) {
+  if (!isAdm() || !extDb || !uid) { toast('Yetki yok.'); return; }
+  var vtEl = document.getElementById('admVt_' + uid);
+  var rlEl = document.getElementById('admRl_' + uid);
+  var rawNo = vtEl ? vtEl.value : '048';
+  var normNo = (typeof normRaceNo === 'function') ? normRaceNo(rawNo) : String(rawNo).replace(/\D/g, '').slice(0, 4);
+  if (!normNo) normNo = '048';
+  var role = rlEl ? rlEl.value : '';
+  extDb.collection('users').doc(uid).set({
+   raceNo: normNo,
+   role: role
+  }, { merge: true }).then(function() {
+   toast('Güncellendi! (VT-' + normNo + (role ? ' · ' + role : '') + ')');
+  }).catch(function() {
+   toast('Kaydedilemedi. Firebase kurallarını kontrol edin.');
+  });
+ };
+
+ // Radio Stations Management
+ function admRenderRadios() {
+  var box = document.getElementById('admRadList');
+  if (!box) return;
+  if (!FB_RADS.length) {
+   box.innerHTML = '<p class="muted" style="margin:6px 0 0">Özel radyo listesi boş; varsayılan istasyonlar kullanılıyor. Yukarıdan yeni istasyon ekleyebilirsin.</p>';
+   return;
+  }
+  var h = '';
+  FB_RADS.forEach(function(r) {
+   h += '<div class="rr"><div><b style="font-size:15px">' + esc(r.name) + '</b><small>' + esc(r.tag || '') + '</small></div><button type="button" onclick="admDelRadio(\'' + esc(r.fid) + '\')">Sil</button></div>';
+  });
+  box.innerHTML = h;
+ }
+
+ window.admAddRadio = function() {
+  if (!isAdm() || !extDb) { toast('Yetki yok.'); return; }
+  var name = (document.getElementById('admRadName').value || '').trim();
+  var tag = (document.getElementById('admRadTag').value || '').trim();
+  var url = (document.getElementById('admRadUrl').value || '').trim();
+  if (!name || !url) { toast('Lütfen istasyon adı ve yayın URL girin.'); return; }
+  if (!/^https?:\/\//i.test(url)) { toast('Yayın bağlantısı http:// veya https:// ile başlamalı.'); return; }
+  extDb.collection('radios').add({
+   name: name.slice(0, 60),
+   tag: tag.slice(0, 40),
+   url: url.slice(0, 400),
+   t: Date.now()
+  }).then(function() {
+   ['admRadName', 'admRadTag', 'admRadUrl'].forEach(function(id) { document.getElementById(id).value = ''; });
+   toast('Radyo istasyonu eklendi!');
+  }).catch(function() {
+   toast('Eklenemedi. Firebase kurallarını kontrol edin.');
+  });
+ };
+
+ window.admDelRadio = function(fid) {
+  if (!isAdm() || !extDb || !fid) return;
+  if (!confirm('Bu radyo istasyonu silinsin mi?')) return;
+  extDb.collection('radios').doc(fid).delete().then(function() {
+   toast('İstasyon silindi.');
+  }).catch(function() {
+   toast('Silinemedi.');
+  });
+ };
+
+ function stopExtSync() {
+  while (extUnsubs.length) {
+   try { extUnsubs.pop()(); } catch (e) {}
+  }
+ }
+
+ function startExtSync() {
+  stopExtSync();
+  if (!extDb || !extAuth || !extAuth.currentUser) return;
+  var curUid = extAuth.currentUser.uid;
+
+  // Real-time sync of current user's own raceNo & role (so admin changes appear instantly on their phone!)
+  try {
+   extUnsubs.push(extDb.collection('users').doc(curUid).onSnapshot(function(doc) {
+    if (!doc.exists) return;
+    var d = doc.data() || {};
+    var changed = false;
+    if (d.raceNo && d.raceNo !== profile.raceNo) { profile.raceNo = d.raceNo; changed = true; }
+    if (typeof d.role === 'string' && d.role !== (profile.role || '')) { profile.role = d.role; changed = true; }
+    if (changed) {
+     try { localStorage.setItem('vp', JSON.stringify(profile)); } catch (e) {}
+     if (typeof renderProfHub === 'function') renderProfHub();
+     if (typeof drawQR === 'function') drawQR();
+     if (typeof setMcName === 'function') setMcName();
+    }
+   }, function(){}));
+  } catch (e) {}
+
+  // Live Radio Stations for all members
+  try {
+   extUnsubs.push(extDb.collection('radios').orderBy('t', 'asc').onSnapshot(function(snap) {
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     if (d.name && d.url) {
+      arr.push({ fid: doc.id, id: 'fb_' + doc.id, name: String(d.name), tag: String(d.tag || ''), url: String(d.url) });
+     }
+    });
+    FB_RADS = arr;
+    RAD_STATIONS = arr.length ? BASE_RADS.concat(arr) : BASE_RADS.slice();
+    if (typeof RAD_CUSTOM !== 'undefined' && RAD_CUSTOM && RAD_CUSTOM.url) RAD_STATIONS.push(RAD_CUSTOM);
+    if (typeof RAD_IDX !== 'undefined' && RAD_IDX >= RAD_STATIONS.length) RAD_IDX = 0;
+    if (typeof radSyncUi === 'function') radSyncUi();
+    admRenderRadios();
+   }, function(){}));
+  } catch (e) {}
+
+  // Live Members List for Admin
+  if (isAdm()) {
+   try {
+    extUnsubs.push(extDb.collection('users').orderBy('name', 'asc').onSnapshot(function(snap) {
+     var arr = [];
+     snap.forEach(function(doc) {
+      var d = doc.data() || {};
+      arr.push({
+       uid: d.uid || doc.id,
+       name: d.name || 'Üye',
+       raceNo: d.raceNo || '048',
+       role: d.role || '',
+       wkKm: Math.round((Number(d.wkKm) || 0) * 10) / 10
+      });
+     });
+     FB_USERS = arr;
+     admRenderUsers();
+    }, function(){}));
+   } catch (e) {}
+  }
+ }
+
+ // Hook admOpen so lists always render fresh
+ var _prevAdmOpen = window.admOpen;
+ window.admOpen = function() {
+  if (_prevAdmOpen) _prevAdmOpen();
+  if (typeof admRenderUsers === 'function') admRenderUsers();
+  admRenderRadios();
+ };
+
+ if (extAuth) {
+  extAuth.onAuthStateChanged(function(user) {
+   if (user) startExtSync();
+   else {
+    stopExtSync();
+    FB_USERS = [];
+    FB_RADS = [];
+   }
+  });
+ }
+})();
+</script>
+<script>
+(function(){
+ var ADMIN_EMAIL = 'bluejder0007@gmail.com';
+ var stDb = null, stAuth = null, stUnsub = null;
+ var FB_STORIES = [];
+
+ try {
+  if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+   stAuth = firebase.auth();
+   stDb = firebase.firestore();
+  }
+ } catch (e) {}
+
+ function isAdm() {
+  return !!(stAuth && stAuth.currentUser && (stAuth.currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+ }
+
+ function compressStoryDataUrl(srcUrl, maxDim, quality) {
+  return new Promise(function(resolve, reject) {
+   var im = new Image();
+   im.onerror = function() { reject(new Error('img')); };
+   im.onload = function() {
+    var scale = Math.min(1, maxDim / Math.max(im.width, im.height));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(im.width * scale));
+    c.height = Math.max(1, Math.round(im.height * scale));
+    var gx = c.getContext('2d');
+    gx.imageSmoothingEnabled = true;
+    gx.imageSmoothingQuality = 'high';
+    gx.drawImage(im, 0, 0, c.width, c.height);
+    resolve(c.toDataURL('image/jpeg', quality));
+   };
+   im.src = srcUrl;
+  });
+ }
+
+ function prepareCloudStory(composedUrl) {
+  return compressStoryDataUrl(composedUrl, 960, 0.78).then(function(u1) {
+   if (u1.length <= 680000) return u1;
+   return compressStoryDataUrl(composedUrl, 780, 0.66).then(function(u2) {
+    if (u2.length <= 820000) return u2;
+    return compressStoryDataUrl(composedUrl, 640, 0.56);
+   });
+  });
+ }
+
+ function liveCloudStories() {
+  var cut = Date.now() - 86400000;
+  return FB_STORIES.filter(function(s) { return (s.t || 0) >= cut && s.img; });
+ }
+
+ function admRenderStories() {
+  var box = document.getElementById('admHkList');
+  var stat = document.getElementById('admHkStat');
+  var list = liveCloudStories();
+  if (stat) {
+   var kb = 0;
+   list.forEach(function(s) { kb += Math.round((s.img || '').length * 0.75 / 1024); });
+   stat.textContent = list.length + ' aktif hikaye · Yaklaşık ' + kb + ' KB kullanılıyor';
+  }
+  if (!box) return;
+  if (!list.length) {
+   box.innerHTML = '<p class="muted" style="margin:6px 0 0">Şu an aktif paylaşılan hikaye yok.</p>';
+   return;
+  }
+  var h = '';
+  list.slice().reverse().forEach(function(s) {
+   var tStr = (typeof ago === 'function') ? ago(s.t) : '';
+   h += '<div class="adm-hkrow">'
+     + '<img src="' + s.img + '" alt="">'
+     + '<div class="adm-hkmeta"><b>' + esc(s.authorName || 'Üye') + '</b><small>' + esc(tStr) + (s.cap ? (' · ' + esc(s.cap)) : '') + '</small></div>'
+     + '<button type="button" onclick="admDelStory(\'' + esc(s.fid) + '\')">Sil</button>'
+     + '</div>';
+  });
+  box.innerHTML = h;
+ }
+
+ window.admDelStory = function(fid) {
+  if (!isAdm() || !stDb || !fid) return;
+  if (!confirm('Bu hikaye tüm üyelerin ekranından silinsin mi?')) return;
+  stDb.collection('stories').doc(fid).delete().then(function() {
+   toast('Hikaye silindi.');
+  }).catch(function() { toast('Hikaye silinemedi.'); });
+ };
+
+ window.admClearAllStories = function() {
+  if (!isAdm() || !stDb) { toast('Bu işlem yalnızca yöneticiye açıktır.'); return; }
+  if (!confirm('Paylaşılan TÜM hikayeler kalıcı olarak silinecek. Emin misin?')) return;
+  toast('Hikayeler siliniyor...');
+  stDb.collection('stories').get().then(function(snap) {
+   if (snap.empty) { toast('Aktif hikaye yok.'); return; }
+   var docs = snap.docs;
+   var chunks = [];
+   for (var i = 0; i < docs.length; i += 200) chunks.push(docs.slice(i, i + 200));
+   var p = Promise.resolve();
+   chunks.forEach(function(ch) {
+    p = p.then(function() {
+     var batch = stDb.batch();
+     ch.forEach(function(d) { batch.delete(d.ref); });
+     return batch.commit();
+    });
+   });
+   return p.then(function() {
+    FB_STORIES = [];
+    HK = [];
+    try { localStorage.removeItem('vhk'); } catch (e) {}
+    if (typeof renderStories === 'function') renderStories();
+    admRenderStories();
+    toast('Tüm hikayeler silindi.');
+   });
+  }).catch(function() { toast('Hikayeler silinemedi.'); });
+ };
+
+ // Open another member's shared stories
+ window.openMemberStories = function(uid) {
+  if (typeof window.vfxClear === 'function') window.vfxClear();
+  var l = liveCloudStories().filter(function(s) { return s.uid === uid; });
+  if (!l.length) return;
+  HV.l = l.map(function(x) { return { img: x.img, cap: (x.authorName ? (x.authorName + (x.cap ? ' — ' + x.cap : '')) : x.cap), t: x.t, id: x.id, fid: x.fid, uid: x.uid }; });
+  HV.k = 'mem_' + uid;
+  HV.i = 0;
+  showSlide();
+  document.getElementById('hkv').classList.add('on');
+ };
+
+ // Render own + team + other members' live cloud stories in #hk
+ var _origRenderStories = window.renderStories;
+ window.renderStories = function() {
+  if (_origRenderStories) _origRenderStories.apply(this, arguments);
+  var e = document.getElementById('hk');
+  if (!e || !stDb || !stAuth || !stAuth.currentUser) return;
+  var myUid = stAuth.currentUser.uid;
+  var list = liveCloudStories();
+  var groups = {}, order = [];
+  list.forEach(function(s) {
+   if (!s.uid || s.uid === myUid) return;
+   if (!groups[s.uid]) { groups[s.uid] = []; order.push(s.uid); }
+   groups[s.uid].push(s);
+  });
+  if (!order.length) return;
+  var extra = '';
+  order.forEach(function(uid) {
+   var arr = groups[uid];
+   var last = arr[arr.length - 1];
+   var seenKey = 'm_' + uid;
+   var snCls = (typeof HSEEN !== 'undefined' && HSEEN[seenKey] === last.id) ? 'sn' : '';
+   var lbl = esc((last.authorName || 'Üye').trim().slice(0, 14));
+   extra += '<div class="hki"><button class="hkr ' + snCls + '" onclick="openMemberStories(\'' + esc(uid) + '\')" aria-label="' + lbl + '"><span class="hkc"><img src="' + last.img + '" alt=""></span></button><small>' + lbl + '</small></div>';
+  });
+  e.insertAdjacentHTML('beforeend', extra);
+ };
+
+ // Override shareStory to compress & publish to Cloud Firestore
+ var _origShareStory = window.shareStory;
+ window.shareStory = function() {
+  if (!stDb || !stAuth || !stAuth.currentUser) {
+   if (_origShareStory) _origShareStory();
+   return;
+  }
+  if (!HP) return;
+  var capEl = document.getElementById('hkcapin');
+  var cap = capEl ? capEl.value.trim().slice(0, 80) : '';
+  toast('Hikaye yükleniyor...');
+  compose(0.9).then(prepareCloudStory).then(function(cloudUrl) {
+   if (cloudUrl.length > 900000) { toast('Fotoğraf çok büyük, lütfen başka bir fotoğraf deneyin.'); return; }
+   var nowId = Date.now();
+   var docData = {
+    id: nowId,
+    uid: stAuth.currentUser.uid,
+    authorName: (typeof myName === 'function' ? myName() : (nm || 'Üye')).slice(0, 40),
+    img: cloudUrl,
+    cap: cap,
+    t: nowId
+   };
+   return stDb.collection('stories').doc(String(nowId)).set(docData).then(function() {
+    cancelStory();
+    toast('Hikaye tüm üyelerle paylaşıldı!');
+   });
+  }).catch(function() {
+   toast('Hikaye yüklenemedi. İnternet bağlantınızı ve kuralları kontrol edin.');
+  });
+ };
+
+ // Override delStory so owner OR admin can delete cloud stories
+ var _origDelStory = window.delStory;
+ window.delStory = function() {
+  var cur = (HV && HV.l && HV.l[HV.i]) ? HV.l[HV.i] : null;
+  if (!cur || !cur.fid || !stDb || !stAuth || !stAuth.currentUser) {
+   if (_origDelStory) _origDelStory();
+   return;
+  }
+  if (!isAdm() && cur.uid !== stAuth.currentUser.uid) {
+   toast('Yalnızca kendi hikayenizi silebilirsiniz.');
+   return;
+  }
+  if (!confirm(tr('Bu hikaye silinsin mi?'))) return;
+  stDb.collection('stories').doc(cur.fid).delete().then(function() {
+   HV.l.splice(HV.i, 1);
+   toast('Hikaye silindi.');
+   if (!HV.l.length) { closeStories(); return; }
+   if (HV.i >= HV.l.length) HV.i = HV.l.length - 1;
+   showSlide();
+   renderStories();
+  }).catch(function() { toast('Hikaye silinemedi.'); });
+ };
+
+ // Real-time listener for last 24h stories
+ function startStorySync() {
+  if (stUnsub) { try { stUnsub(); } catch (e) {} stUnsub = null; }
+  if (!stDb || !stAuth || !stAuth.currentUser) return;
+  var cut = Date.now() - 86400000;
+  var myUid = stAuth.currentUser.uid;
+  try {
+   stUnsub = stDb.collection('stories').where('t', '>=', cut).orderBy('t', 'asc').onSnapshot(function(snap) {
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     if (d.img) {
+      arr.push({
+       fid: doc.id,
+       id: d.id || Number(doc.id) || Date.now(),
+       uid: d.uid || '',
+       authorName: d.authorName || 'Üye',
+       img: d.img,
+       cap: d.cap || '',
+       t: d.t || Date.now()
+      });
+     }
+    });
+    FB_STORIES = arr;
+    // Sync own stories into HK so own circle works identically
+    HK = arr.filter(function(s) { return s.uid === myUid; }).map(function(s) {
+     return { id: s.id, fid: s.fid, uid: s.uid, img: s.img, cap: s.cap, t: s.t };
+    });
+    if (typeof renderStories === 'function') renderStories();
+    admRenderStories();
+   }, function(){});
+  } catch (e) {}
+ }
+
+ // Refresh admin story list when panel opens
+ var _prevAdmOpenSt = window.admOpen;
+ window.admOpen = function() {
+  if (_prevAdmOpenSt) _prevAdmOpenSt();
+  admRenderStories();
+ };
+
+ if (stAuth) {
+  stAuth.onAuthStateChanged(function(user) {
+   if (user) startStorySync();
+   else {
+    if (stUnsub) { try { stUnsub(); } catch (e) {} stUnsub = null; }
+    FB_STORIES = [];
+   }
+  });
+ }
 })();
 </script>
 </body></html>
