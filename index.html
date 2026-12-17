@@ -2850,6 +2850,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <h2 id="uname">Üye</h2>
  <div class="prof-hub" id="profHub"></div>
  <div class="prof-bio-card" id="profBioCard"></div>
+ <div id="admCard" style="display:none;margin:0 0 14px"><button type="button" class="mrow" style="border:1.5px solid var(--o);border-radius:14px;width:100%;font-weight:800" onclick="admOpen()"><svg class="ic"><use href="#i-pin-shield"/></svg><span class="ml">Yönetici Paneli</span><svg class="ic ch"><use href="#i-chev"/></svg></button></div>
  <h4 class="mh col" data-sec="acc" role="button" tabindex="0" aria-expanded="false">Hesabım<svg class="ic mh-ch" aria-hidden="true"><use href="#i-chev"/></svg></h4>
  <div class="mcard"><button class="mrow" onclick="go('myprofile')"><svg class="ic"><use href="#i-user"/></svg><span class="ml">Profilim</span><svg class="ic ch"><use href="#i-chev"/></svg></button><button class="mrow" onclick="go('family')"><svg class="ic"><use href="#i-users"/></svg><span class="ml">Aile üyeleri</span><svg class="ic ch"><use href="#i-chev"/></svg></button><button class="mrow" onclick="go('pw')"><svg class="ic"><use href="#i-lock"/></svg><span class="ml">Şifre değiştir</span><svg class="ic ch"><use href="#i-chev"/></svg></button><button class="mrow" onclick="go('phone')"><svg class="ic"><use href="#i-phone"/></svg><span class="ml">Telefon değiştir</span><svg class="ic ch"><use href="#i-chev"/></svg></button><button class="mrow" onclick="go('qr')"><svg class="ic"><use href="#i-qr"/></svg><span class="ml">QR oluştur</span><svg class="ic ch"><use href="#i-chev"/></svg></button></div>
  <h4 class="mh col" data-sec="rides" role="button" tabindex="0" aria-expanded="false">Sürüşlerim<svg class="ic mh-ch" aria-hidden="true"><use href="#i-chev"/></svg></h4>
@@ -11812,6 +11813,40 @@ function openBioPinSetup(){
  </div>
 </div>
 
+
+<section class="scr" id="admin">
+ <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
+ <h2>Yönetici Paneli</h2>
+ <p class="muted" style="text-align:center;margin:0 6px 18px">Yaptığın her değişiklik tüm üyelerin telefonunda anında güncellenir.</p>
+
+ <div class="mcard" style="padding:14px;margin-bottom:16px">
+  <h4 style="margin:0 0 10px">Etkinlik Ekle</h4>
+  <div class="fld full"><label>Tarih</label><input id="admEvDate" type="date"></div>
+  <div class="fld full"><label>Etkinlik Adı</label><input id="admEvTitle" placeholder="Örn: Akyaka Sabah Sürüşü"></div>
+  <div class="fld full"><label>Yer</label><input id="admEvPlace" placeholder="Örn: Muğla / Akyaka"></div>
+  <div class="fld full"><label>Açıklama / Detay (isteğe bağlı)</label><textarea id="admEvDesc" rows="2" placeholder="Buluşma saati, parkur, detaylar..."></textarea></div>
+  <button type="button" class="btn g" onclick="admAddEvent()">Etkinlik Ekle</button>
+  <div id="admEvList" style="margin-top:12px"></div>
+ </div>
+
+ <div class="mcard" style="padding:14px;margin-bottom:16px">
+  <h4 style="margin:0 0 10px">Duyuru / Bildirim Yayınla</h4>
+  <div class="fld full"><label>Başlık</label><input id="admNtTitle" placeholder="Örn: Pazar Sürüşü Buluşması"></div>
+  <div class="fld full"><label>Mesaj</label><textarea id="admNtBody" rows="2" placeholder="Tüm üyelere görünecek duyuru metni..."></textarea></div>
+  <button type="button" class="btn g" onclick="admAddNotif()">Duyuru Yayınla</button>
+  <div id="admNtList" style="margin-top:12px"></div>
+ </div>
+
+ <div class="mcard" style="padding:14px;margin-bottom:16px">
+  <h4 style="margin:0 0 10px">Sohbet Sabit Mesajı ve WhatsApp</h4>
+  <div class="fld full"><label>Sabit Duyuru Metni</label><textarea id="admPinTxt" rows="3" placeholder="Topluluk sohbetinin en üstünde görünecek mesaj..."></textarea></div>
+  <div class="fld full"><label>WhatsApp Grup Bağlantısı</label><input id="admWaUrl" type="url" placeholder="https://chat.whatsapp.com/..."></div>
+  <button type="button" class="btn o" onclick="admSaveClubCfg()">Kaydet</button>
+ </div>
+
+ <p class="muted" style="text-align:center;margin:0 8px 24px">Yönetici olarak sohbet ve rotalar ekranından istediğin herhangi bir mesajı veya rotayı doğrudan silebilirsin.</p>
+</section>
+
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -12261,6 +12296,254 @@ function openBioPinSetup(){
 
  // Ensure login UI reflects email/password right away
  syncLoginPw();
+})();
+</script>
+<script>
+(function(){
+ var ADMIN_EMAIL = 'bluejder0007@gmail.com';
+ var BASE_EVS = (typeof EVS !== 'undefined' && Array.isArray(EVS)) ? EVS.slice() : [];
+ var BASE_NT = (typeof NT !== 'undefined' && Array.isArray(NT)) ? NT.slice() : [];
+ var FB_EVS = [], FB_NTS = [], FB_PIN_MSG = '';
+ var admUnsubs = [], admDb = null, admAuth = null;
+
+ try {
+  if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+   admAuth = firebase.auth();
+   admDb = firebase.firestore();
+  }
+ } catch (e) {}
+
+ function isAdm() {
+  return !!(admAuth && admAuth.currentUser && (admAuth.currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+ }
+ window.isVelesbitAdmin = isAdm;
+
+ function syncAdmCard() {
+  var c = document.getElementById('admCard');
+  if (c) c.style.display = isAdm() ? 'block' : 'none';
+ }
+
+ function admStopSync() {
+  while (admUnsubs.length) {
+   try { admUnsubs.pop()(); } catch (e) {}
+  }
+ }
+
+ function admRender() {
+  var evBox = document.getElementById('admEvList');
+  if (evBox) {
+   if (!FB_EVS.length) {
+    evBox.innerHTML = '<p class="muted" style="margin:6px 0 0">Henüz panelden eklenen etkinlik yok.</p>';
+   } else {
+    var eh = '';
+    FB_EVS.forEach(function(e) {
+     eh += '<div class="rr" style="margin-top:8px"><div><b style="font-size:15px">' + esc(e.title) + '</b><small>' + esc(e.date) + ' · ' + esc(e.place) + '</small></div><button type="button" onclick="admDelEvent(\'' + esc(e.fid) + '\')">Sil</button></div>';
+    });
+    evBox.innerHTML = eh;
+   }
+  }
+  var ntBox = document.getElementById('admNtList');
+  if (ntBox) {
+   if (!FB_NTS.length) {
+    ntBox.innerHTML = '<p class="muted" style="margin:6px 0 0">Henüz panelden yayınlanan duyuru yok.</p>';
+   } else {
+    var nh = '';
+    FB_NTS.forEach(function(n) {
+     nh += '<div class="rr" style="margin-top:8px"><div><b style="font-size:15px">' + esc(n.title) + '</b><small>' + esc(n.body) + '</small></div><button type="button" onclick="admDelNotif(\'' + esc(n.fid) + '\')">Sil</button></div>';
+    });
+    ntBox.innerHTML = nh;
+   }
+  }
+ }
+
+ function admStartSync() {
+  admStopSync();
+  if (!admDb || !admAuth || !admAuth.currentUser) return;
+
+  // Live Events
+  try {
+   admUnsubs.push(admDb.collection('events').orderBy('date', 'asc').onSnapshot(function(snap) {
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     if (d.date && d.title) {
+      arr.push({ fid: doc.id, date: String(d.date), title: String(d.title), place: String(d.place || ''), desc: String(d.desc || '') });
+     }
+    });
+    FB_EVS = arr;
+    EVS = arr.length ? arr.map(function(e) { return [e.date, e.title, e.place, e.desc]; }) : BASE_EVS.slice();
+    if (typeof renderEv === 'function') renderEv();
+    if (typeof renderEvCal === 'function' && typeof EVFLT !== 'undefined' && EVFLT === 'cal') renderEvCal();
+    if (typeof renderHero === 'function') renderHero();
+    if (typeof renderComm === 'function') renderComm();
+    admRender();
+   }, function(){}));
+  } catch (e) {}
+
+  // Live Notifications / Announcements
+  try {
+   admUnsubs.push(admDb.collection('notifs').orderBy('t', 'desc').onSnapshot(function(snap) {
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     if (d.title) {
+      arr.push({ fid: doc.id, title: String(d.title), body: String(d.body || ''), t: d.t || 0 });
+     }
+    });
+    FB_NTS = arr;
+    NT = arr.length ? arr.map(function(n) { return [n.title, n.body, n.title, n.body]; }).concat(BASE_NT) : BASE_NT.slice();
+    if (typeof renderNotif === 'function') renderNotif();
+    if (typeof updateDot === 'function') updateDot();
+    admRender();
+   }, function(){}));
+  } catch (e) {}
+
+  // Live Club Config (pinned chat message + WhatsApp link)
+  try {
+   admUnsubs.push(admDb.collection('config').doc('club').onSnapshot(function(doc) {
+    if (doc.exists) {
+     var d = doc.data() || {};
+     if (typeof d.waUrl === 'string' && d.waUrl.trim()) WAURL = d.waUrl.trim();
+     if (typeof d.pinMsg === 'string') FB_PIN_MSG = d.pinMsg;
+     if (typeof renderChat === 'function') renderChat();
+     var pinEl = document.getElementById('admPinTxt');
+     var waEl = document.getElementById('admWaUrl');
+     if (pinEl && document.activeElement !== pinEl && FB_PIN_MSG) pinEl.value = FB_PIN_MSG;
+     if (waEl && document.activeElement !== waEl && typeof WAURL === 'string') waEl.value = WAURL;
+    }
+   }, function(){}));
+  } catch (e) {}
+ }
+
+ // Apply custom pinned message inside chat header if configured
+ var _origRenderChat = window.renderChat;
+ window.renderChat = function() {
+  if (_origRenderChat) _origRenderChat.apply(this, arguments);
+  if (FB_PIN_MSG) {
+   var p = document.querySelector('#cmpinBox .cmpin p');
+   if (p) p.textContent = FB_PIN_MSG;
+  }
+ };
+
+ // Allow admin to delete ANY chat message or ANY route directly
+ var _prevCmDel = window.cmDel;
+ window.cmDel = function(id) {
+  if (!isAdm() || !admDb) {
+   if (_prevCmDel) _prevCmDel(id);
+   return;
+  }
+  var found = null;
+  for (var k = 0; k < CM.length; k++) { if (CM[k].id === id) { found = CM[k]; break; } }
+  if (!confirm(tr('Bu mesaj silinsin mi?'))) return;
+  var docId = (found && found.fid) ? found.fid : String(id);
+  admDb.collection('chats').doc(docId).delete().catch(function() {
+   toast('Mesaj silinemedi.');
+  });
+ };
+
+ var _prevRtDel = window.rtDel;
+ window.rtDel = function(id) {
+  if (!isAdm() || !admDb) {
+   if (_prevRtDel) _prevRtDel(id);
+   return;
+  }
+  var found = null;
+  for (var k = 0; k < RT.length; k++) { if (RT[k].id === id) { found = RT[k]; break; } }
+  if (!confirm(tr('Bu rota silinsin mi?'))) return;
+  var docId = (found && found.fid) ? found.fid : String(id);
+  admDb.collection('routes').doc(docId).delete().catch(function() {
+   toast('Rota silinemedi.');
+  });
+ };
+
+ // Admin actions
+ window.admOpen = function() {
+  if (!isAdm()) { toast('Bu panel yalnızca yöneticiye açıktır.'); return; }
+  var pinEl = document.getElementById('admPinTxt');
+  var waEl = document.getElementById('admWaUrl');
+  if (pinEl && !pinEl.value && FB_PIN_MSG) pinEl.value = FB_PIN_MSG;
+  if (waEl && !waEl.value && typeof WAURL === 'string') waEl.value = WAURL;
+  admRender();
+  go('admin');
+ };
+
+ window.admAddEvent = function() {
+  if (!isAdm() || !admDb) { toast('Yetki yok.'); return; }
+  var date = (document.getElementById('admEvDate').value || '').trim();
+  var title = (document.getElementById('admEvTitle').value || '').trim();
+  var place = (document.getElementById('admEvPlace').value || '').trim();
+  var desc = (document.getElementById('admEvDesc').value || '').trim();
+  if (!date || !title || !place) { toast('Lütfen tarih, etkinlik adı ve yer girin.'); return; }
+  admDb.collection('events').add({
+   date: date,
+   title: title.slice(0, 80),
+   place: place.slice(0, 80),
+   desc: desc.slice(0, 600),
+   t: Date.now()
+  }).then(function() {
+   ['admEvDate', 'admEvTitle', 'admEvPlace', 'admEvDesc'].forEach(function(id) { document.getElementById(id).value = ''; });
+   toast('Etkinlik yayınlandı!');
+  }).catch(function() { toast('Etkinlik eklenemedi. Kuralları kontrol edin.'); });
+ };
+
+ window.admDelEvent = function(fid) {
+  if (!isAdm() || !admDb || !fid) return;
+  if (!confirm('Bu etkinlik silinsin mi?')) return;
+  admDb.collection('events').doc(fid).delete().then(function() {
+   toast('Etkinlik silindi.');
+  }).catch(function() { toast('Etkinlik silinemedi.'); });
+ };
+
+ window.admAddNotif = function() {
+  if (!isAdm() || !admDb) { toast('Yetki yok.'); return; }
+  var title = (document.getElementById('admNtTitle').value || '').trim();
+  var body = (document.getElementById('admNtBody').value || '').trim();
+  if (!title || !body) { toast('Lütfen başlık ve mesaj girin.'); return; }
+  admDb.collection('notifs').add({
+   title: title.slice(0, 100),
+   body: body.slice(0, 500),
+   t: Date.now()
+  }).then(function() {
+   document.getElementById('admNtTitle').value = '';
+   document.getElementById('admNtBody').value = '';
+   toast('Duyuru yayınlandı!');
+  }).catch(function() { toast('Duyuru eklenemedi. Kuralları kontrol edin.'); });
+ };
+
+ window.admDelNotif = function(fid) {
+  if (!isAdm() || !admDb || !fid) return;
+  if (!confirm('Bu duyuru silinsin mi?')) return;
+  admDb.collection('notifs').doc(fid).delete().then(function() {
+   toast('Duyuru silindi.');
+  }).catch(function() { toast('Duyuru silinemedi.'); });
+ };
+
+ window.admSaveClubCfg = function() {
+  if (!isAdm() || !admDb) { toast('Yetki yok.'); return; }
+  var pinMsg = (document.getElementById('admPinTxt').value || '').trim();
+  var waUrl = (document.getElementById('admWaUrl').value || '').trim();
+  admDb.collection('config').doc('club').set({
+   pinMsg: pinMsg.slice(0, 400),
+   waUrl: waUrl.slice(0, 300),
+   updatedAt: Date.now()
+  }, { merge: true }).then(function() {
+   toast('Ayarlar kaydedildi ve tüm üyelere yansıdı!');
+  }).catch(function() { toast('Kaydedilemedi. Kuralları kontrol edin.'); });
+ };
+
+ if (admAuth) {
+  admAuth.onAuthStateChanged(function(user) {
+   syncAdmCard();
+   if (user) admStartSync();
+   else {
+    admStopSync();
+    FB_EVS = [];
+    FB_NTS = [];
+    FB_PIN_MSG = '';
+   }
+  });
+ }
+ syncAdmCard();
 })();
 </script>
 </body></html>
