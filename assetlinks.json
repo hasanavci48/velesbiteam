@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.velesbiteam.twa",
+        "sha256_cert_fingerprints": ["74:7A:85:1B:A6:D5:26:C0:46:C9:F2:D1:47:CC:61:F5:1C:C3:8B:D3:8C:20:07:7D:18:CC:8C:B4:E7:2C:6F:21"]
+      }
+    }]
