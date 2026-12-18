@@ -2728,7 +2728,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <p class="slog"><span>Birlikte</span> <b>pedallıyoruz</b></p>
  <input id="loginName" type="hidden">
  <div class="fld full"><label>E-posta</label><input id="loginEmail" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com"></div>
- <div class="fld full" id="loginPwW" style="display:block"><label>Şifre</label><input id="loginPw" type="password" autocomplete="current-password"></div>
+ <div class="fld full" id="loginPwW" style="display:block"><label>Şifre</label><div class="pw-wrap"><input id="loginPw" type="password" autocomplete="current-password"><button type="button" class="pw-eye" onclick="togglePwVis('loginPw',this)" aria-label="Şifreyi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
  <button class="lnk" id="forgot" style="display:block;margin:-4px auto 12px" onclick="forgotPw()">Şifremi unuttum</button>
  <button class="btn g" onclick="login()">Devam et</button>
  <button class="lnk" id="loginBioBtn" style="display:none;margin:10px auto 0" onclick="openBioLock('unlock')">Parmak izi / Hızlı kilit ile aç</button>
@@ -2745,7 +2745,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <div class="fld full"><label>Ad Soyad</label><input id="regName" autocomplete="name"></div>
  <div class="fld full"><label>Yarış / Üye Numarası</label><div class="ph-row"><span class="cc-btn" style="pointer-events:none;font-weight:800;letter-spacing:.3px">VT-</span><input id="regRace" readonly value="Otomatik atanır" aria-label="Yarış / Üye Numarası" style="opacity:.8;cursor:default"></div></div>
  <div class="fld full"><label>E-posta</label><input id="regEmail" type="email" autocomplete="email" inputmode="email" placeholder="ornek@mail.com"></div>
- <div class="fld full"><label>Şifre (en az 6 karakter)</label><input id="regPw" type="password" autocomplete="new-password" placeholder="En az 6 karakter"></div>
+ <div class="fld full"><label>Şifre (en az 6 karakter)</label><div class="pw-wrap"><input id="regPw" type="password" autocomplete="new-password" placeholder="En az 6 karakter"><button type="button" class="pw-eye" onclick="togglePwVis('regPw',this)" aria-label="Şifreyi göster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
  <div class="fld full"><label>Telefon numarası (isteğe bağlı)</label><div class="ph-row"><button type="button" class="cc-btn" onclick="openCcPick(this)"><span class="cc-f">🇹🇷</span><span class="cc-d">+90</span><i class="cc-ar"><svg class="ic" aria-hidden="true"><use href="#i-chev-soft"/></svg></i></button><input id="regPhone" inputmode="tel" autocomplete="tel" placeholder="5xx xxx xx xx"></div></div>
  <p class="muted" style="margin:0 4px 14px">Hesabın ve takım sohbeti güvenli bulut altyapısında saklanır.</p>
  <button class="btn g" onclick="registerLocal()">Profili oluştur</button>
@@ -3150,7 +3150,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <header><img class="logo s" data-lg alt=""></header>
  <h2>Topluluk</h2>
  <div class="ctabs" id="ctabs"><button class="on" onclick="commTab(0)">Sohbet</button><button onclick="commTab(1)">Duyuru</button><button onclick="commTab(2)">Top 10</button><button onclick="commTab(3)">Rotalar</button></div>
- <div class="cst"><span class="cpill"><i class="dot"></i>Önizleme · bu telefonda</span><button class="cinf" onclick="cmInfo()" aria-label="Bilgi"><svg class="ic"><use href="#i-info"/></svg></button></div>
+ <div class="cst"><button type="button" class="cpill" id="liveStatPill" onclick="openOnlineModal()" style="cursor:pointer;border:0;font:inherit;color:inherit"><i class="dot" id="liveStatDot"></i><span id="liveStatTxt">Çevrimiçi yükleniyor...</span></button><button class="cinf" onclick="cmInfo()" aria-label="Bilgi"><svg class="ic"><use href="#i-info"/></svg></button></div>
  <p class="muted" id="cminfo" style="display:none;margin:0 4px 12px">Mesajlar, sıralama ve rota önerileri şimdilik yalnızca bu telefonda saklanır. Ortak sohbet sunucu bağlandığında herkes birbirinin mesajını görecek.</p>
  <button class="fcard" id="cfc" onclick="heroGo2()"></button>
  <div class="cpn on" id="p_chat">
@@ -3178,7 +3178,11 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
    <div class="cm-full-meta"><b>VELESBITEAM Sohbet</b><small id="cmFullSub">Tam ekran sohbet</small></div>
    <button type="button" class="cm-full-rad" id="cmFullRadBtn" onclick="radToggle()" aria-label="VELESBITEAM Radyo"><img class="cm-rad-logo" data-lg alt=""><span class="cm-rad-eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ic cm-rad-st" aria-hidden="true"><use href="#i-rad-play"/></svg></button>
   </div>
-  <div id="cmpinBox" style="flex:none"></div>
+  <div id="roomTabs" class="room-tabs" style="display:none;flex:none">
+ <button type="button" class="on" id="roomTabGen" onclick="setChatRoom('gen')">Genel Sohbet</button>
+ <button type="button" id="roomTabMgmt" onclick="setChatRoom('mgmt')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:0 0 auto" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Yönetim</span> <span class="rt-badge" id="mgmtUnread" style="display:none">0</span></button>
+</div>
+<div id="cmpinBox" style="flex:none"></div>
   <div id="cmlist"></div>
   <div class="cmbar"><div class="cmrow"><button type="button" class="cme cm-spark" id="cmSpark" onclick="cmSheetOpen()" aria-label="Yazı stili ve emoji"><img id="cmSparkImg" class="cm-spark-img" alt="" draggable="false"></button><input id="cmi" maxlength="300" placeholder="Mesaj yaz..."><button class="snd" onclick="cmSend()" aria-label="Gönder"><svg class="ic"><use href="#i-send"/></svg></button></div></div>
  </div>
@@ -7912,7 +7916,7 @@ function renderChat(){var col=CM_PIN_COL?' col':'',pinH='<div class="cmpin'+col+
   var badge=!isBot&&myT?' 🏆':'';
   var rxH='';if(m.rx){var ks=Object.keys(m.rx);if(ks.length){rxH='<div class="cm-rxs">';ks.forEach(function(k){if(m.rx[k]>0)rxH+='<span>'+k+' '+m.rx[k]+'</span>'});rxH+='</div>';}}
   var op=CM_RX_OPEN===m.id?' rx-open':'';
-  var bar='<div class="cm-rxbar"><button type="button" onclick="cmReact(event,'+m.id+',\'🔥\')">🔥</button><button type="button" onclick="cmReact(event,'+m.id+',\'🚴\')">🚴</button><button type="button" onclick="cmReact(event,'+m.id+',\'👏\')">👏</button><button type="button" onclick="cmReact(event,'+m.id+',\'😂\')">😂</button><button type="button" class="del" onclick="event.stopPropagation();cmDel('+m.id+')">🗑️</button></div>';
+  var bar='<div class="cm-rxbar"><button type="button" onclick="cmReact(event,'+m.id+',\'🔥\')">🔥</button><button type="button" onclick="cmReact(event,'+m.id+',\'🚴\')">🚴</button><button type="button" onclick="cmReact(event,'+m.id+',\'👏\')">👏</button><button type="button" onclick="cmReact(event,'+m.id+',\'😂\')">😂</button><button type="button" class="del" onclick="event.stopPropagation();cmDel('+m.id+')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>';
   var clk=m.sp&&!CM_SP_OPEN[m.id]?'CM_SP_OPEN['+m.id+']=1;renderChat()':'cmRxTog('+m.id+')';
   var radM=typeof m.m==='string'&&m.m.match(/^(?:🎧\s*)?Şu an (.+?) dinliyorum!$/i);var msgHtml=radM?'<span class="cm-rad-msg"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg><span><b>Şu an dinliyor</b><em>'+esc(radM[1])+'</em></span></span>':esc(m.m);h+='<div class="cmb '+(isBot?'bot':'own')+bcls+op+spop+'" onclick="'+clk+'"><div class="cm-user">'+av+'<b>'+esc(sender)+badge+'</b><small>'+fmtT(m.t)+'</small></div><div class="cmt'+scls+spcls+'"'+csty+'>'+msgHtml+'</div>'+rxH+bar+'</div>';
  });
@@ -11920,7 +11924,13 @@ function openBioPinSetup(){
 #pubProfClose{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line,rgba(255,255,255,.22));background:rgba(255,255,255,.1);color:var(--fg,var(--ink,#f5f5f5));font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 #pubProfCard .pp-av{width:88px;height:88px;border-radius:50%;margin:4px auto 12px;border:3px solid var(--o);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;overflow:hidden;background:rgba(245,158,11,.2);color:var(--fg,var(--ink,#f5f5f5))}
 #pubProfCard .pp-av img{width:100%;height:100%;object-fit:cover;display:block}
-#pubProfCard .pp-name{font-size:22px;font-weight:800;margin:0 0 8px;color:var(--fg,var(--ink,#f5f5f5));line-height:1.2}
+#pubProfCard .pp-name{font-size:22px;font-weight:800;margin:0 0 8px;padding:0!important;border:0!important;color:var(--fg,var(--ink,#f5f5f5));line-height:1.2;text-align:center}
+#pubProfCard .pp-name::before,#pubProfCard .pp-name::after{display:none!important;content:none!important}
+.live-dot-inline{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:5px;vertical-align:0;box-shadow:0 0 6px rgba(34,197,94,.7)}
+.pp-ico{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;flex:0 0 auto}
+.pp-ico svg{width:15px;height:15px;display:block}
+.t-medal{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px}
+.t-medal svg{width:22px;height:22px;display:block}
 #pubProfCard .pp-badges{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
 #pubProfCard .pp-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.12);color:var(--fg,var(--ink,#f5f5f5));line-height:1.2}
 #pubProfCard .pp-badge.role{background:rgba(245,158,11,.22);color:var(--o)}
@@ -11941,6 +11951,54 @@ function openBioPinSetup(){
  <div id="pubProfCard" role="dialog" aria-modal="true" aria-label="Üye Profili">
   <button type="button" id="pubProfClose" onclick="closePublicProfile()" aria-label="Kapat">×</button>
   <div id="pubProfBody"></div>
+ </div>
+</div>
+
+
+<style>
+.room-tabs{display:flex;gap:8px;margin:4px 0 8px}
+.room-tabs button{flex:1;min-height:36px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg,var(--ink,#f5f5f5));font-weight:800;font-size:13px;cursor:pointer;opacity:.8;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.room-tabs button.on{border-color:var(--o);background:var(--o);color:#111;opacity:1}
+.room-tabs .rt-badge{background:#dc2626;color:#fff;font-size:11px;font-weight:800;border-radius:999px;padding:1px 6px;line-height:1.3}
+.on-dot{position:absolute;right:1px;bottom:1px;width:11px;height:11px;border-radius:50%;background:#22c55e;border:2px solid var(--card,#181818);box-sizing:border-box;pointer-events:none}
+#toplist .cav{position:relative}
+#pubProfCard .pp-av{position:relative;cursor:pointer;border:3px solid var(--o);padding:0;background:rgba(245,158,11,.18);overflow:hidden}
+#pubProfCard .pp-av img{width:100%;height:100%;object-fit:cover;display:block;border:0!important;border-radius:50%!important;padding:0!important;margin:0!important}
+#pubProfCard .pp-city{margin:2px 0 8px}
+#pubProfCard .pp-bio{font-style:italic;opacity:.88;margin:0 0 14px;padding:0 6px}
+#pubProfCard .pp-links{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#pubProfCard .pp-links a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:#fff;text-decoration:none;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)}
+#pubProfCard .pp-bike-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid var(--line,rgba(255,255,255,.16));color:var(--fg,var(--ink,#f5f5f5));font-size:13px;font-weight:700;margin:2px 0 10px;cursor:pointer}
+#pubProfCard .pp-bikes-pop{display:none;margin:0 0 12px;font-size:12px;opacity:.9;line-height:1.6}
+#pubProfCard .pp-bikes-pop.on{display:block}
+#pubProfCard .pp-last{font-size:11px;opacity:.7;margin:8px 0 0}
+#pubProfCard .pp-own-acts{display:flex;gap:8px;width:100%}
+#pubProfCard .pp-own-acts button{flex:1;min-height:44px;border-radius:14px;border:1.5px solid var(--o);background:var(--o);color:#111;font-size:14px;font-weight:800;cursor:pointer}
+#pubProfCard .pp-own-acts button.sec{background:transparent;color:var(--fg,var(--ink,#f5f5f5))}
+#avZoomBg{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10050;display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#avZoomBg.on{display:flex}
+#avZoomBg img{max-width:94vw;max-height:84vh;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+#onlineBg{position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:9998;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#onlineBg.on{display:flex}
+#onlineCard{width:100%;max-width:380px;max-height:82vh;overflow-y:auto;background:var(--card,#181818);color:var(--fg,var(--ink,#f5f5f5));border:1.5px solid var(--o);border-radius:22px;padding:18px;box-sizing:border-box;position:relative}
+#onlineCard h3{margin:0 0 12px;font-size:18px;font-weight:800}
+#onlineClose{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line,rgba(255,255,255,.2));background:rgba(255,255,255,.1);color:inherit;font-size:18px;cursor:pointer}
+.on-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-bottom:1px solid rgba(128,128,128,.16);cursor:pointer}
+.on-row:last-child{border-bottom:0}
+.on-row .cav{position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:50%;overflow:visible}
+.on-row .cav img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.on-row .on-meta{flex:1;min-width:0}
+.on-row .on-meta b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.on-row .on-meta small{display:block;font-size:11px;opacity:.75}
+#admin .adm-mgmt-tog{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;cursor:pointer;user-select:none}
+#admin .adm-mgmt-tog input{width:18px;height:18px;min-height:18px;margin:0;accent-color:var(--o)}
+</style>
+<div id="avZoomBg" onclick="this.classList.remove('on')"><img id="avZoomImg" src="" alt=""></div>
+<div id="onlineBg" onclick="if(event.target===this)this.classList.remove('on')">
+ <div id="onlineCard" role="dialog" aria-modal="true" aria-label="Üyeler">
+  <button type="button" id="onlineClose" onclick="document.getElementById('onlineBg').classList.remove('on')" aria-label="Kapat">×</button>
+  <h3 id="onlineTitle">Üyeler</h3>
+  <div id="onlineList"></div>
  </div>
 </div>
 
@@ -13297,7 +13355,7 @@ function openBioPinSetup(){
    var k = (typeof wkKm === 'function') ? wkKm() : 0;
    var n = (typeof myName === 'function') ? myName() : (nm || 'Üye');
    var mx0 = Math.max(k, 1);
-   box.innerHTML = '<div class="trow me p1"><span class="rn">🥇</span>' + ((typeof cavHtml === 'function') ? cavHtml(n) : '') + '<span class="nm">' + esc(n) + '<i style="width:' + Math.round(k / mx0 * 100) + '%"></i></span><b>' + k + ' km</b></div>';
+   box.innerHTML = '<div class="trow me p1"><span class="rn"><span class="t-medal"><svg viewBox="0 0 24 24"><path d="M8 2l4 7 4-7" fill="#ef4444"/><circle cx="12" cy="14" r="7" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><text x="12" y="17.5" text-anchor="middle" font-size="9" font-weight="800" fill="#713f12">1</text></svg></span></span>' + ((typeof cavHtml === 'function') ? cavHtml(n) : '') + '<span class="nm">' + esc(n) + '<i style="width:' + Math.round(k / mx0 * 100) + '%"></i></span><b>' + k + ' km</b></div>';
    return;
   }
   var myUid = (ppAuth && ppAuth.currentUser) ? ppAuth.currentUser.uid : '';
@@ -13308,7 +13366,7 @@ function openBioPinSetup(){
   }).slice(0, 10);
 
   var maxVal = Math.max((TOP_MODE === 'tot' ? sorted[0].totalKm : sorted[0].wkKm) || 0, 1);
-  var medals = ['🥇', '🥈', '🥉'];
+  var medals = ['<span class="t-medal"><svg viewBox="0 0 24 24"><path d="M8 2l4 7 4-7" fill="#ef4444"/><circle cx="12" cy="14" r="7" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/><text x="12" y="17.5" text-anchor="middle" font-size="9" font-weight="800" fill="#713f12">1</text></svg></span>', '<span class="t-medal"><svg viewBox="0 0 24 24"><path d="M8 2l4 7 4-7" fill="#3b82f6"/><circle cx="12" cy="14" r="7" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/><text x="12" y="17.5" text-anchor="middle" font-size="9" font-weight="800" fill="#1e293b">2</text></svg></span>', '<span class="t-medal"><svg viewBox="0 0 24 24"><path d="M8 2l4 7 4-7" fill="#f97316"/><circle cx="12" cy="14" r="7" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/><text x="12" y="17.5" text-anchor="middle" font-size="9" font-weight="800" fill="#451a03">3</text></svg></span>'];
   var h = '';
   sorted.forEach(function(u, idx) {
    var val = Math.round(((TOP_MODE === 'tot' ? u.totalKm : u.wkKm) || 0) * 10) / 10;
@@ -13357,16 +13415,16 @@ function openBioPinSetup(){
     + '<span class="pp-badge">#VT-' + esc(u.raceNo || '048') + '</span>'
     + '<span class="pp-badge' + (rk.isStaff ? ' role' : '') + '">' + rkIcon + esc(rk.name) + '</span>'
     + '</div>'
-    + (u.city ? '<p class="pp-city">📍 ' + esc(u.city) + '</p>' : '')
+    + (u.city ? '<p class="pp-city"><span class="pp-ico" style="vertical-align:-2px;margin-right:3px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.7-7-11a7 7 0 1 1 14 0c0 5.3-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' + esc(u.city) + '</p>' : '')
     + (u.bio ? '<p class="pp-bio">' + esc(u.bio) + '</p>' : '')
     + '<div class="pp-stats">'
     + '<div class="pp-st"><b>' + (Math.round((u.wkKm || 0) * 10) / 10) + '</b><small>Haftalık km</small></div>'
     + '<div class="pp-st"><b>' + (Math.round((u.totalKm || 0) * 10) / 10) + '</b><small>Toplam km</small></div>'
     + '<div class="pp-st"><b>' + (Number(u.ridesCount) || 0) + '</b><small>Sürüş</small></div>'
     + '</div>'
-    + (u.bike ? '<div class="pp-bike">🚲 ' + esc(u.bike) + '</div>' : '')
+    + (u.bike ? '<div class="pp-bike"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4.5-8H14l4 8M10.5 9l3.5 8M9 6h3"/></svg></span>' + esc(u.bike) + '</div>' : '')
     + linksHtml
-    + '<button type="button" class="pp-cheer" id="ppCheerBtn" onclick="cheerMember(\'' + esc(u.uid) + '\')">👏 Tebrik Et <span id="ppCheerN">(' + cheersCount + ')</span></button>';
+    + '<button type="button" class="pp-cheer" id="ppCheerBtn" onclick="cheerMember(\'' + esc(u.uid) + '\')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg></span> Tebrik Et <span id="ppCheerN">(' + cheersCount + ')</span></button>';
   bg.classList.add('on');
  };
 
@@ -13377,17 +13435,17 @@ function openBioPinSetup(){
 
  window.cheerMember = function(uid) {
   if (!ppDb || !ppAuth || !ppAuth.currentUser || !uid) return;
-  if (ppAuth.currentUser.uid === uid) { toast('Kendini tebrik edemezsin 🙂'); return; }
+  if (ppAuth.currentUser.uid === uid) { toast('Kendini tebrik edemezsin.'); return; }
   var key = 'v_cheer_' + uid;
   try {
    var last = Number(localStorage.getItem(key) || 0);
-   if (Date.now() - last < 60000) { toast('Az önce tebrik ettin 👏'); return; }
+   if (Date.now() - last < 60000) { toast('Az önce tebrik ettin.'); return; }
    localStorage.setItem(key, String(Date.now()));
   } catch (e) {}
   ppDb.collection('users').doc(uid).update({
    cheers: firebase.firestore.FieldValue.increment(1)
   }).then(function() {
-   toast('Tebrik gönderildi! 👏');
+   toast('Tebrik gönderildi!');
   }).catch(function() {
    toast('Tebrik gönderilemedi. Kuralları kontrol edin.');
   });
@@ -13469,6 +13527,479 @@ function openBioPinSetup(){
     USERS_BY_UID = {};
    }
   });
+ }
+})();
+</script>
+<script>
+(function(){
+ var ADMIN_EMAIL = 'bluejder0007@gmail.com';
+ var ONLINE_WINDOW = 5 * 60 * 1000; // 5 minutes
+ var bDb = null, bAuth = null, bUnsubs = [];
+ var USERS_MAP = {}, USERS_ARR = [];
+ var CHAT_ROOM = 'gen'; // 'gen' | 'mgmt'
+ var MY_MGMT = false, MGMT_MSGS = [], MGMT_UNSUB = null, MGMT_UNREAD = 0;
+
+ try {
+  if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+   bAuth = firebase.auth();
+   bDb = firebase.firestore();
+  }
+ } catch (e) {}
+
+ function isAdm() {
+  return !!(bAuth && bAuth.currentUser && (bAuth.currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+ }
+ function canMgmt() { return isAdm() || MY_MGMT; }
+ function isUserOnline(u) {
+  var ls = Number(u && u.lastSeen) || 0;
+  return ls > 0 && (Date.now() - ls) <= ONLINE_WINDOW;
+ }
+ function relTime(ts) {
+  if (!ts) return '';
+  var m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+  if (m < 2) return 'Az önce';
+  if (m < 60) return m + ' dk önce';
+  var h = Math.round(m / 60);
+  if (h < 24) return h + ' sa önce';
+  return Math.round(h / 24) + ' gün önce';
+ }
+
+ // ---- Platform detection for social links (fixes "Bağlantı" label bug!) ----
+ function detectPlatform(lk) {
+  var u = String((lk && lk.url) || '').toLowerCase();
+  var lbl = String((lk && lk.lbl) || '').toLowerCase();
+  var s = u + ' ' + lbl;
+  if (s.indexOf('instagram') >= 0) return { name: 'Instagram', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>', bg: 'linear-gradient(135deg,#f58529,#dd2a7b,#8134af)' };
+  if (s.indexOf('strava') >= 0) return { name: 'Strava', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.3 3L5 13h3.5l1.8-3.6L12.1 13h3.5L10.3 3zm5.3 10l-2.1 4.1L11.4 13H8.1l5.4 9.5L18.9 13h-3.3z"/></svg></span>', bg: '#fc4c02' };
+  if (s.indexOf('youtube') >= 0 || s.indexOf('youtu.be') >= 0) return { name: 'YouTube', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9l5 3-5 3V9z" fill="#dc2626"/></svg></span>', bg: '#dc2626' };
+  if (s.indexOf('tiktok') >= 0) return { name: 'TikTok', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10a3.5 3.5 0 1 1-3-3.4"/><path d="M14 4c.8 2.2 2.6 3.5 5 3.8"/></svg></span>', bg: '#111111' };
+  if (s.indexOf('twitter') >= 0 || s.indexOf('x.com') >= 0) return { name: 'X', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 4l14 16M19 4L5 20"/></svg></span>', bg: '#1f2937' };
+  if (s.indexOf('facebook') >= 0 || s.indexOf('fb.com') >= 0) return { name: 'Facebook', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8a1 1 0 0 1 1-1z"/></svg></span>', bg: '#1877f2' };
+  if (s.indexOf('whatsapp') >= 0 || s.indexOf('wa.me') >= 0) return { name: 'WhatsApp', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5z"/></svg></span>', bg: '#16a34a' };
+  if (s.indexOf('komoot') >= 0) return { name: 'Komoot', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="10,10 16,8 14,14 8,16" fill="currentColor" stroke="none"/></svg></span>', bg: '#4f7f24' };
+  var cleanHost = '';
+  try { cleanHost = new URL(lk.url).hostname.replace(/^www\./, ''); } catch (e) {}
+  return { name: cleanHost ? cleanHost.split('.')[0] : 'Web', icon: '<span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg></span>', bg: '#374151' };
+ }
+
+ // ---- Sync bikes array + lastSeen heartbeat (every 2.5 min while visible) ----
+ function getAllBikeNames() {
+  var out = [];
+  try {
+   if (typeof GR !== 'undefined' && Array.isArray(GR)) {
+    GR.forEach(function(b) {
+     var nmB = b && (b.n || b.name || b.model);
+     if (nmB) out.push(String(nmB).trim().slice(0, 40));
+    });
+   }
+  } catch (e) {}
+  return out.slice(0, 5);
+ }
+
+ function sendPresencePing() {
+  if (!bDb || !bAuth || !bAuth.currentUser) return;
+  if (document.visibilityState === 'hidden') return;
+  var bikes = getAllBikeNames();
+  var payload = { lastSeen: Date.now() };
+  if (bikes.length) {
+   payload.bikes = bikes;
+   payload.bike = bikes[0];
+  }
+  bDb.collection('users').doc(bAuth.currentUser.uid).set(payload, { merge: true }).catch(function(){});
+ }
+
+ // Periodic gentle heartbeat (2.5 min)
+ setInterval(sendPresencePing, 150000);
+ document.addEventListener('visibilitychange', function() {
+  if (document.visibilityState === 'visible') sendPresencePing();
+ });
+
+ // ---- Live Member & Online Counter Pill ----
+ function updateLivePill() {
+  var txt = document.getElementById('liveStatTxt');
+  var dot = document.getElementById('liveStatDot');
+  if (!txt) return;
+  if (!USERS_ARR.length) {
+   txt.textContent = 'Kulüp çevrimdışı';
+   if (dot) dot.style.background = '#9ca3af';
+   return;
+  }
+  var onlineCnt = USERS_ARR.filter(isUserOnline).length;
+  txt.textContent = USERS_ARR.length + ' üye · ' + onlineCnt + ' çevrimiçi';
+  if (dot) dot.style.background = onlineCnt > 0 ? '#22c55e' : '#9ca3af';
+ }
+
+ window.openOnlineModal = function() {
+  var bg = document.getElementById('onlineBg');
+  var listEl = document.getElementById('onlineList');
+  var titleEl = document.getElementById('onlineTitle');
+  if (!bg || !listEl) return;
+  var online = USERS_ARR.filter(isUserOnline);
+  var offline = USERS_ARR.filter(function(u) { return !isUserOnline(u); });
+  if (titleEl) titleEl.textContent = USERS_ARR.length + ' Üye (' + online.length + ' çevrimiçi)';
+  var h = '';
+  online.concat(offline).forEach(function(u) {
+   var on = isUserOnline(u);
+   var avInner = (u.avatar && u.avatar.indexOf('data:image') === 0)
+    ? '<img src="' + u.avatar + '" alt="">'
+    : '<span style="display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:50%;background:rgba(245,158,11,.25);font-weight:800">' + esc((u.name || 'Ü').charAt(0).toUpperCase()) + '</span>';
+   h += '<div class="on-row" onclick="document.getElementById(\'onlineBg\').classList.remove(\'on\');openPublicProfile(\'' + esc(u.uid) + '\')">'
+     + '<span class="cav">' + avInner + (on ? '<i class="on-dot"></i>' : '') + '</span>'
+     + '<div class="on-meta"><b>' + esc(u.name || 'Üye') + '</b><small>VT-' + esc(u.raceNo || '048') + ' · ' + (on ? 'Şu an çevrimiçi' : (u.lastSeen ? ('Son görülme: ' + relTime(u.lastSeen)) : 'Çevrimdışı')) + '</small></div>'
+     + '</div>';
+  });
+  listEl.innerHTML = h || '<p class="muted">Henüz üye bulunamadı.</p>';
+  bg.classList.add('on');
+ };
+
+ // ---- Full-screen Avatar Zoom ----
+ window.zoomProfileAvatar = function(url) {
+  if (!url) return;
+  var bg = document.getElementById('avZoomBg');
+  var im = document.getElementById('avZoomImg');
+  if (!bg || !im) return;
+  im.src = url;
+  bg.classList.add('on');
+ };
+
+ // ---- Enhanced Public Member Profile Card ----
+ var _prevOpenPP = window.openPublicProfile;
+ window.openPublicProfile = function(uid) {
+  var u = USERS_MAP[uid];
+  if (!u) { if (_prevOpenPP) _prevOpenPP(uid); return; }
+  var bg = document.getElementById('pubProfBg');
+  var body = document.getElementById('pubProfBody');
+  if (!bg || !body) return;
+  var isMe = !!(bAuth && bAuth.currentUser && bAuth.currentUser.uid === uid);
+  var online = isUserOnline(u);
+  var role = (u.role || '').trim();
+  var rkName = role, rkIc = 'crown', isStaff = !!role;
+  if (role && typeof STAFF_ROLES !== 'undefined') {
+   for (var i = 0; i < STAFF_ROLES.length; i++) {
+    if (STAFF_ROLES[i].k === role) { rkIc = STAFF_ROLES[i].ic; break; }
+   }
+  } else if (!role && typeof getKmRank === 'function') {
+   var kr = getKmRank(Number(u.totalKm) || 0);
+   rkName = kr.cur.name; rkIc = kr.cur.ic; isStaff = false;
+  }
+  var rkIcon = (typeof rankSvg === 'function') ? '<span class="rk-m">' + rankSvg(rkIc) + '</span>' : '';
+  var ini = ((u.name || 'Ü').trim().split(/\s+/).slice(0, 2).map(function(w) { return w.charAt(0).toUpperCase(); }).join('')) || 'Ü';
+  var hasAv = u.avatar && u.avatar.indexOf('data:image') === 0;
+  var avInner = hasAv ? '<img src="' + u.avatar + '" alt="">' : esc(ini);
+  var avClk = hasAv ? ' onclick="zoomProfileAvatar(\'' + u.avatar.replace(/'/g, '') + '\')"' : '';
+
+  // Real social icons + labels
+  var linksHtml = '';
+  if (Array.isArray(u.links) && u.links.length) {
+   linksHtml = '<div class="pp-links">';
+   u.links.forEach(function(lk) {
+    if (lk && lk.url && /^https?:\/\//i.test(lk.url)) {
+     var pf = detectPlatform(lk);
+     linksHtml += '<a href="' + esc(lk.url) + '" target="_blank" rel="noopener" style="background:' + pf.bg + '"><span>' + pf.icon + '</span><span>' + esc(pf.name) + '</span></a>';
+    }
+   });
+   linksHtml += '</div>';
+  }
+
+  // Multi-bike garage button
+  var bikes = Array.isArray(u.bikes) && u.bikes.length ? u.bikes : (u.bike ? [u.bike] : []);
+  var bikeHtml = '';
+  if (bikes.length) {
+   var extraCnt = bikes.length > 1 ? (' +' + (bikes.length - 1)) : '';
+   bikeHtml = '<button type="button" class="pp-bike-btn" onclick="var p=document.getElementById(\'ppBikesPop\');if(p)p.classList.toggle(\'on\')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4.5-8H14l4 8M10.5 9l3.5 8M9 6h3"/></svg></span>' + esc(bikes[0]) + esc(extraCnt) + '</button>';
+   if (bikes.length > 1) {
+    bikeHtml += '<div class="pp-bikes-pop" id="ppBikesPop">' + bikes.map(function(bn) { return '• ' + esc(bn); }).join('<br>') + '</div>';
+   }
+  }
+
+  // Action button: Edit / Share on own card, Clap on others
+  var actHtml = isMe
+   ? '<div class="pp-own-acts"><button type="button" onclick="closePublicProfile();go(\'myprofile\')">Profili Düzenle</button><button type="button" class="sec" onclick="shareOwnClubCard(\'' + esc(u.name || 'Üye') + '\',\'' + esc(u.raceNo || '048') + '\')">Paylaş</button></div>'
+   : '<button type="button" class="pp-cheer" id="ppCheerBtn" onclick="cheerMember(\'' + esc(u.uid) + '\')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg></span> Tebrik Et <span id="ppCheerN">(' + (Number(u.cheers) || 0) + ')</span></button>';
+
+  var statusLine = online ? '<span class="live-dot-inline"></span>Şu an çevrimiçi' : (u.lastSeen ? ('Son görülme: ' + relTime(u.lastSeen)) : ('Üye #VT-' + esc(u.raceNo || '048')));
+
+  body.innerHTML = '<div class="pp-av"' + avClk + '>' + avInner + (online ? '<i class="on-dot" style="width:16px;height:16px;right:4px;bottom:4px"></i>' : '') + '</div>'
+    + '<h3 class="pp-name">' + esc(u.name || 'Üye') + '</h3>'
+    + '<div class="pp-badges">'
+    + '<span class="pp-badge">#VT-' + esc(u.raceNo || '048') + '</span>'
+    + '<span class="pp-badge' + (isStaff ? ' role' : '') + '">' + rkIcon + esc(rkName) + '</span>'
+    + '</div>'
+    + (u.city ? '<p class="pp-city"><span class="pp-ico" style="vertical-align:-2px;margin-right:3px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.7-7-11a7 7 0 1 1 14 0c0 5.3-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>' + esc(u.city) + '</p>' : '')
+    + (u.bio ? '<p class="pp-bio">"' + esc(u.bio) + '"</p>' : '')
+    + '<div class="pp-stats">'
+    + '<div class="pp-st"><b>' + (Math.round((u.wkKm || 0) * 10) / 10) + '</b><small>Haftalık km</small></div>'
+    + '<div class="pp-st"><b>' + (Math.round((u.totalKm || 0) * 10) / 10) + '</b><small>Toplam km</small></div>'
+    + '<div class="pp-st"><b>' + (Number(u.ridesCount) || 0) + '</b><small>Sürüş</small></div>'
+    + '</div>'
+    + bikeHtml
+    + linksHtml
+    + actHtml
+    + '<p class="pp-last">' + statusLine + '</p>';
+  bg.classList.add('on');
+ };
+
+ window.shareOwnClubCard = function(name, raceNo) {
+  var txt = 'VELESBITEAM | ' + name + ' (#VT-' + raceNo + ') — https://hasanavci48.github.io/velesbiteam/';
+  if (navigator.share) { navigator.share({ title: 'VELESBITEAM', text: txt }).catch(function(){}); }
+  else if (navigator.clipboard) { navigator.clipboard.writeText(txt).then(function() { toast('Profil bilgisi kopyalandı!'); }).catch(function(){}); }
+  else { toast(txt); }
+ };
+
+ // ---- Yönetim Odası (Admin/Staff Private Chat) ----
+ function syncRoomTabsUi() {
+  var bar = document.getElementById('roomTabs');
+  if (bar) bar.style.display = canMgmt() ? 'flex' : 'none';
+  if (!canMgmt() && CHAT_ROOM === 'mgmt') CHAT_ROOM = 'gen';
+  var bGen = document.getElementById('roomTabGen');
+  var bMgmt = document.getElementById('roomTabMgmt');
+  if (bGen) bGen.classList.toggle('on', CHAT_ROOM === 'gen');
+  if (bMgmt) bMgmt.classList.toggle('on', CHAT_ROOM === 'mgmt');
+  var ub = document.getElementById('mgmtUnread');
+  if (ub) {
+   ub.textContent = String(MGMT_UNREAD);
+   ub.style.display = (MGMT_UNREAD > 0 && CHAT_ROOM === 'gen') ? 'inline-block' : 'none';
+  }
+ }
+
+ window.setChatRoom = function(room) {
+  if (room === 'mgmt' && !canMgmt()) { toast('Bu oda yalnızca yönetim ekibine açıktır.'); return; }
+  CHAT_ROOM = (room === 'mgmt') ? 'mgmt' : 'gen';
+  if (CHAT_ROOM === 'mgmt') MGMT_UNREAD = 0;
+  syncRoomTabsUi();
+  if (typeof renderChat === 'function') renderChat();
+  if (typeof cmScroll === 'function') cmScroll();
+ };
+
+ // Route chat rendering when inside Yönetim room
+ var _prevRenderChatBundle = window.renderChat;
+ window.renderChat = function() {
+  if (CHAT_ROOM !== 'mgmt') {
+   if (_prevRenderChatBundle) _prevRenderChatBundle.apply(this, arguments);
+   syncRoomTabsUi();
+   return;
+  }
+  var pb = document.getElementById('cmpinBox');
+  if (pb) pb.innerHTML = '<div class="cmpin"><div class="cmpin-top"><small><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:0 0 auto" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>YÖNETİM ODASI (ÖZEL)</span></small></div><p>Bu oda yalnızca yöneticinin yetki verdiği ekip üyelerine görünür. Genel sohbet temizlense de buradaki yazışmalar korunur.</p></div>';
+  var listEl = document.getElementById('cmlist');
+  if (!listEl) return;
+  if (!MGMT_MSGS.length) {
+   listEl.innerHTML = (typeof emp === 'function') ? emp('Yönetim odasında henüz mesaj yok.') : '';
+   syncRoomTabsUi();
+   return;
+  }
+  var h = '';
+  MGMT_MSGS.forEach(function(m) {
+   var av = (typeof cavHtml === 'function') ? cavHtml(m.n || 'Üye') : '';
+   var delBtn = isAdm() ? '<button type="button" class="del" onclick="event.stopPropagation();delMgmtMsg(\'' + esc(m.fid) + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>' : '';
+   h += '<div class="cmb own" onclick="if(typeof cmRxTog===\'function\')cmRxTog(' + m.id + ')"><div class="cm-user" style="cursor:pointer" onclick="event.stopPropagation();openPublicProfile(\'' + esc(m.uid || '') + '\')">' + av + '<b>' + esc(m.n || 'Üye') + '</b><small>' + ((typeof fmtT === 'function') ? fmtT(m.t) : '') + '</small></div><div class="cmt">' + esc(m.m || '') + '</div>' + (isAdm() ? ('<div class="cm-rxbar" style="display:flex">' + delBtn + '</div>') : '') + '</div>';
+  });
+  listEl.innerHTML = h;
+  syncRoomTabsUi();
+ };
+
+ window.delMgmtMsg = function(fid) {
+  if (!isAdm() || !bDb || !fid) return;
+  if (!confirm('Bu yönetim mesajı silinsin mi?')) return;
+  bDb.collection('admin_chats').doc(fid).delete().catch(function() { toast('Mesaj silinemedi.'); });
+ };
+
+ // Route cmSend when inside Yönetim room
+ var _prevCmSendBundle = window.cmSend;
+ window.cmSend = function() {
+  if (CHAT_ROOM !== 'mgmt') {
+   if (_prevCmSendBundle) _prevCmSendBundle();
+   return;
+  }
+  var i = document.getElementById('cmi'), v = i ? i.value.trim() : '';
+  if (!v || !canMgmt() || !bDb || !bAuth || !bAuth.currentUser) return;
+  if (Date.now() - CMLAST < 700) { toast('Biraz yavaş yaz.'); return; }
+  CMLAST = Date.now();
+  var nowId = Date.now();
+  i.value = '';
+  bDb.collection('admin_chats').doc(String(nowId)).set({
+   id: nowId,
+   t: nowId,
+   uid: bAuth.currentUser.uid,
+   n: (typeof myName === 'function' ? myName() : (nm || 'Üye')),
+   m: v.slice(0, 400)
+  }).then(function() {
+   if (typeof playChatPop === 'function') playChatPop();
+   if (typeof cmScroll === 'function') cmScroll();
+  }).catch(function() { toast('Mesaj gönderilemedi. Kuralları kontrol edin.'); });
+ };
+
+ function startMgmtListener() {
+  if (MGMT_UNSUB) { try { MGMT_UNSUB(); } catch (e) {} MGMT_UNSUB = null; }
+  if (!canMgmt() || !bDb) return;
+  var firstLoad = true;
+  try {
+   MGMT_UNSUB = bDb.collection('admin_chats').orderBy('t', 'asc').limitToLast(200).onSnapshot(function(snap) {
+    var oldLen = MGMT_MSGS.length;
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     arr.push({ fid: doc.id, id: d.id || Number(doc.id) || Date.now(), t: d.t || Date.now(), uid: d.uid || '', n: d.n || 'Üye', m: d.m || '' });
+    });
+    MGMT_MSGS = arr;
+    if (!firstLoad && CHAT_ROOM === 'gen' && arr.length > oldLen) MGMT_UNREAD += (arr.length - oldLen);
+    firstLoad = false;
+    syncRoomTabsUi();
+    if (CHAT_ROOM === 'mgmt' && typeof renderChat === 'function') renderChat();
+   }, function(){});
+  } catch (e) {}
+ }
+
+ // ---- Add "Yönetim Odası" toggle checkbox inside Admin Panel member list ----
+ var _prevAdmRenderUsers = window.admRenderUsers;
+ window.admRenderUsers = function() {
+  if (_prevAdmRenderUsers) _prevAdmRenderUsers.apply(this, arguments);
+  var rows = document.querySelectorAll('#admUserList .adm-urow');
+  rows.forEach(function(row) {
+   var btn = row.querySelector('button[onclick^="admSaveUser("]');
+   if (!btn) return;
+   var m = (btn.getAttribute('onclick') || '').match(/'([^']+)'/);
+   if (!m) return;
+   var uid = m[1];
+   var u = USERS_MAP[uid] || {};
+   if (row.querySelector('.adm-mgmt-tog')) return;
+   var lbl = document.createElement('label');
+   lbl.className = 'adm-mgmt-tog';
+   lbl.innerHTML = '<input type="checkbox" ' + (u.mgmtChat ? 'checked' : '') + ' onchange="admToggleMgmt(\'' + esc(uid) + '\', this.checked)"> <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:0 0 auto" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Yönetim Odası yetkisi</span>';
+   row.appendChild(lbl);
+  });
+ };
+
+ window.admToggleMgmt = function(uid, on) {
+  if (!isAdm() || !bDb || !uid) return;
+  bDb.collection('users').doc(uid).set({ mgmtChat: !!on }, { merge: true }).then(function() {
+   toast(on ? 'Yönetim Odası yetkisi verildi.' : 'Yönetim Odası yetkisi kaldırıldı.');
+  }).catch(function() { toast('Güncellenemedi. Kuralları kontrol edin.'); });
+ };
+
+ function stopBundleSync() {
+  while (bUnsubs.length) { try { bUnsubs.pop()(); } catch (e) {} }
+  if (MGMT_UNSUB) { try { MGMT_UNSUB(); } catch (e) {} MGMT_UNSUB = null; }
+ }
+
+ function startBundleSync() {
+  stopBundleSync();
+  if (!bDb || !bAuth || !bAuth.currentUser) return;
+  var curUid = bAuth.currentUser.uid;
+  sendPresencePing();
+
+  // Watch own mgmtChat permission live
+  try {
+   bUnsubs.push(bDb.collection('users').doc(curUid).onSnapshot(function(doc) {
+    var d = doc.exists ? (doc.data() || {}) : {};
+    var nextMgmt = !!d.mgmtChat;
+    if (nextMgmt !== MY_MGMT) {
+     MY_MGMT = nextMgmt;
+     syncRoomTabsUi();
+     if (canMgmt()) startMgmtListener();
+     else if (MGMT_UNSUB) { try { MGMT_UNSUB(); } catch (e) {} MGMT_UNSUB = null; }
+    }
+   }, function(){}));
+  } catch (e) {}
+
+  // Watch all users for live online counter + rich public profile map
+  try {
+   bUnsubs.push(bDb.collection('users').limit(100).onSnapshot(function(snap) {
+    var arr = [], map = {};
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     var obj = {
+      uid: d.uid || doc.id,
+      name: d.name || 'Üye',
+      raceNo: d.raceNo || '048',
+      role: d.role || '',
+      wkKm: Math.round((Number(d.wkKm) || 0) * 10) / 10,
+      totalKm: Math.round((Number(d.totalKm) || 0) * 10) / 10,
+      ridesCount: Number(d.ridesCount) || 0,
+      city: d.city || '',
+      bio: d.bio || '',
+      bike: d.bike || '',
+      bikes: Array.isArray(d.bikes) ? d.bikes : [],
+      avatar: d.avatar || '',
+      links: Array.isArray(d.links) ? d.links : [],
+      cheers: Number(d.cheers) || 0,
+      lastSeen: Number(d.lastSeen) || 0,
+      mgmtChat: !!d.mgmtChat
+     };
+     arr.push(obj);
+     map[obj.uid] = obj;
+    });
+    USERS_ARR = arr;
+    USERS_MAP = map;
+    updateLivePill();
+   }, function(){}));
+  } catch (e) {}
+
+  syncRoomTabsUi();
+  if (canMgmt()) startMgmtListener();
+ }
+
+ if (bAuth) {
+  bAuth.onAuthStateChanged(function(user) {
+   if (user) startBundleSync();
+   else {
+    stopBundleSync();
+    USERS_ARR = [];
+    USERS_MAP = {};
+    MY_MGMT = false;
+    MGMT_MSGS = [];
+    updateLivePill();
+    syncRoomTabsUi();
+   }
+  });
+ }
+})();
+</script>
+<style>
+.pw-wrap{position:relative;display:flex;align-items:center;width:100%}
+.pw-wrap input{width:100%;padding-right:46px!important;box-sizing:border-box}
+.pw-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:inherit;opacity:.72;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;border-radius:50%}
+.pw-eye:active{opacity:1;background:rgba(128,128,128,.16)}
+.pw-eye svg{width:20px;height:20px;display:block;pointer-events:none}
+</style>
+<script>
+function togglePwVis(inputId, btn) {
+ var inp = document.getElementById(inputId);
+ if (!inp) return;
+ var show = (inp.type === 'password');
+ inp.type = show ? 'text' : 'password';
+ if (btn) {
+  btn.setAttribute('aria-label', show ? 'Şifreyi gizle' : 'Şifreyi göster');
+  btn.innerHTML = show
+   ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 6.2A9.8 9.8 0 0 1 12 6c6 0 9.5 6 9.5 6a16.8 16.8 0 0 1-3.1 3.9"/><path d="M6.3 6.3A17.2 17.2 0 0 0 2.5 12s3.5 6 9.5 6c1.5 0 2.8-.3 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'
+   : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+ }
+}
+</script>
+<script>
+(function(){
+ var _origSP = window.saveProfile;
+ if (typeof _origSP === 'function') {
+  window.saveProfile = function() {
+   var res = _origSP.apply(this, arguments);
+   try {
+    if (profile && (profile.first || profile.last)) {
+     var full = ((profile.first || '') + ' ' + (profile.last || '')).trim();
+     if (full) { profile.name = full; nm = full; }
+    }
+    if (typeof saveLocalProfile === 'function') saveLocalProfile();
+    if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser && firebase.firestore) {
+     var u = firebase.auth().currentUser;
+     firebase.firestore().collection('users').doc(u.uid).set({
+      name: (profile && profile.name ? String(profile.name).trim() : (nm || 'Üye')).slice(0, 60),
+      city: (profile && profile.city ? String(profile.city).trim() : '').slice(0, 40),
+      bio: (profile && profile.bio ? String(profile.bio).trim() : '').slice(0, 140),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+     }, { merge: true }).catch(function(){});
+    }
+   } catch (e) {}
+   return res;
+  };
  }
 })();
 </script>
