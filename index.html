@@ -1107,9 +1107,9 @@ html:root[data-fan="1"] #bell .nd{border-color:rgba(26,18,21,.9)}
 #vcmd{position:fixed;inset:0;z-index:92;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center;padding:12px;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #vcmd.on{display:flex}
 #vcmd-box{width:100%;max-width:410px;background:var(--bg);color:var(--t);border:1px solid var(--soft2);border-radius:22px;padding:16px 14px 14px;box-shadow:0 16px 40px rgba(0,0,0,.35);animation:cpnInR .2s ease-out}
-#vcmd-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-#vcmd-hd h3{margin:0;font-size:17px;font-weight:900;display:flex;align-items:center;gap:7px}
-#vcmd-hd h3{display:inline-flex;align-items:center;gap:8px}#vcmd-hd h3 .ic{width:20px;height:20px;color:var(--o);flex:none}#vcmd-x{width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,var(--t) 14%,transparent);background:color-mix(in srgb,var(--t) 8%,transparent);color:var(--t);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .12s,background .15s}#vcmd-x:active{transform:scale(.92)}#vcmd-x .ic{width:17px;height:17px}
+#vcmd-hd,.vcmd-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+#vcmd-hd h3,.vcmd-hd h3{margin:0;font-size:17px;font-weight:900;display:flex;align-items:center;gap:7px}
+#vcmd-hd h3,.vcmd-hd h3{display:inline-flex;align-items:center;gap:8px}#vcmd-hd h3 .ic{width:20px;height:20px;color:var(--o);flex:none}#vcmd-x,.vcmd-x{width:34px;height:34px;border-radius:50%;border:1px solid color-mix(in srgb,var(--t) 14%,transparent);background:color-mix(in srgb,var(--t) 8%,transparent);color:var(--t);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .12s,background .15s}#vcmd-x:active,.vcmd-x:active{transform:scale(.92)}#vcmd-x .ic,.vcmd-x .ic{width:17px;height:17px}
 #vcmd-note{font-size:12px;line-height:1.45;color:var(--muted);margin:0 0 12px}
 #vcmd-mic{width:100%;margin-bottom:10px;padding:10px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--ga),var(--gc));color:#fff;font:800 13px inherit;display:none;align-items:center;justify-content:center;gap:7px;cursor:pointer}
 #vcmd-mic .ic{font-size:17px}
@@ -2660,7 +2660,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
 <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></symbol>
 <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-width="2.5"/></symbol>
 <symbol id="i-cam-add" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="3.6"/><path d="M12 11.4v3.2M10.4 13h3.2" stroke-width="1.8"/></symbol>
-<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/></symbol>
+
 <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></symbol>
 <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
@@ -2925,7 +2925,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <div class="passo-sheet">
   <div class="mc2"><div class="mch"><span class="plate"><img data-lg alt=""></span><div><b id="mcname">—</b><small>VELESBITEAM</small></div></div><div class="mcb"><canvas class="qr" id="qc" width="240" height="240"></canvas></div><div class="mc-ice" id="mcice" style="display:none"></div><div class="mcf"><span>Üye kodu</span><b id="membercode"></b></div></div>
   <button class="btn g" onclick="shareCard()">Kartı paylaş / indir</button>
-  <p class="muted" style="text-align:center;margin-top:12px">Bu kart bu cihazdaki profilini gösterir; resmî doğrulama yapmaz.</p>
+  <p class="muted" style="text-align:center;margin-top:12px">Bu kart kulüp içi üye kartını gösterir; resmî kimlik doğrulaması yerine geçmez.</p>
  </div>
 </section>
 
@@ -3052,7 +3052,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
   <label class="bc-bright"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><input type="range" id="bcRng" min="30" max="100" value="100" oninput="bcSetBright(this.value)"><span id="bcPct">100%</span></label>
  </div>
 </div>
-<div id="sndboard" onclick="closeSoundboard()"><div class="sb-box" onclick="event.stopPropagation()"><div id="vcmd-hd"><h3><svg class="ic" aria-hidden="true"><use href="#i-horn-duo"/></svg><span>Gidon Ses Tahtası</span></h3><button id="vcmd-x" type="button" onclick="closeSoundboard()" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg></button></div><p class="muted" style="margin:0 0 6px;font-size:12.5px">Dokun veya korna/cırcırda basılı tut:</p><div class="sb-ctrl"><button type="button" class="sb-loop" id="sbLoopBtn" onclick="sbToggleLoop()"><svg class="ic" aria-hidden="true"><use href="#i-rot"/></svg><span id="sbLoopTxt">Tekrarla: Kapalı</span></button><button type="button" class="sb-stop" id="sbStopBtn" onclick="sbStopLoop()"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg><span>Durdur</span></button></div><div class="sb-grid"><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#1d7a47,#0e4a2a)" onclick="sbTap('bell',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-bell-duo"/></svg></span>Klasik Zil</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#e65100,#b71c1c)" onpointerdown="sbHoldStart('horn',this)" onpointerup="sbHoldEnd()" onpointercancel="sbHoldEnd()" onpointerleave="sbHoldEnd()" onclick="sbTap('horn',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-horn-duo"/></svg></span>Havalı Korna</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#f59a1b,#d97706);color:#111" onclick="sbTap('chime',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>Çift Çın</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#1565c0,#0d47a1)" onclick="sbTap('whistle',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-mega"/></svg></span>Uyarı Düdüğü</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#37474f,#1c262b)" onpointerdown="sbHoldStart('hub',this)" onpointerup="sbHoldEnd()" onpointercancel="sbHoldEnd()" onpointerleave="sbHoldEnd()" onclick="sbTap('hub',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-tune-duo"/></svg></span>Göbek Cırcırı</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#b71c1c,#1e3a8a)" onpointerdown="sbHoldStart('siren',this)" onpointerup="sbHoldEnd()" onpointercancel="sbHoldEnd()" onpointerleave="sbHoldEnd()" onclick="sbTap('siren',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-flash"/></svg></span>İki Tonlu Siren</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#00796b,#004d40)" onclick="sbTap('peloton',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-bike-duo"/></svg></span>Peloton İşaret</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#6a1b9a,#4a148c)" onclick="sbTap('start',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></span>Yarış Start</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#0284c7,#0369a1)" onclick="sbTap('cheer',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>Tezahürat</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#b45309,#78350f)" onpointerdown="sbHoldStart('truck',this)" onpointerup="sbHoldEnd()" onpointercancel="sbHoldEnd()" onpointerleave="sbHoldEnd()" onclick="sbTap('truck',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-vol-duo"/></svg></span>Kamyon Kornası</button><button type="button" class="sb-pad wide" style="background:linear-gradient(135deg,#991b1b,#d97706)" onclick="sbTap('roar',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-lion"/></svg></span><span class="sb-pad-lbl">Aslan Kükremesi</span></button><button type="button" class="sb-pad wide" style="background:linear-gradient(135deg,#991b1b,#dc2626)" onclick="sbTap('trcheer',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></span><span class="sb-pad-lbl">Kırmızı-Beyaz Tezahürat</span></button><button type="button" class="sb-pad wide" style="background:linear-gradient(135deg,#22262e,#0b0c0e);border:1px solid rgba(255,255,255,.28)" onclick="sbTap('eagle',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-flash"/></svg></span><span class="sb-pad-lbl">Kartal Çığlığı</span></button></div></div></div>
+<div id="sndboard" onclick="closeSoundboard()"><div class="sb-box" onclick="event.stopPropagation()"><div id="sb-hd" class="vcmd-hd"><h3><svg class="ic" aria-hidden="true"><use href="#i-horn-duo"/></svg><span>Gidon Ses Tahtası</span></h3><button id="sb-x" class="vcmd-x" type="button" onclick="closeSoundboard()" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg></button></div><p class="muted" style="margin:0 0 6px;font-size:12.5px">Dokun veya korna/cırcırda basılı tut:</p><div class="sb-ctrl"><button type="button" class="sb-loop" id="sbLoopBtn" onclick="sbToggleLoop()"><svg class="ic" aria-hidden="true"><use href="#i-rot"/></svg><span id="sbLoopTxt">Tekrarla: Kapalı</span></button><button type="button" class="sb-stop" id="sbStopBtn" onclick="sbStopLoop()"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg><span>Durdur</span></button></div><div class="sb-grid"><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#1d7a47,#0e4a2a)" onclick="sbTap('bell',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-bell-duo"/></svg></span>Klasik Zil</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#e65100,#b71c1c)" onpointerdown="sbHoldStart('horn',this)" onpointerup="sbHoldEnd()" onpointercancel="sbHoldEnd()" onpointerleave="sbHoldEnd()" onclick="sbTap('horn',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-horn-duo"/></svg></span>Havalı Korna</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#f59a1b,#d97706);color:#111" onclick="sbTap('chime',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></span>Çift Çın</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#1565c0,#0d47a1)" onclick="sbTap('whistle',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-mega"/></svg></span>Uyarı Düdüğü</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#37474f,#1c262b)" onpointerdown="sbHoldStart('hub',this)" onpointerup="sbHoldEnd()" onpointercancel="sbHoldEnd()" onpointerleave="sbHoldEnd()" onclick="sbTap('hub',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-tune-duo"/></svg></span>Göbek Cırcırı</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#b71c1c,#1e3a8a)" onpointerdown="sbHoldStart('siren',this)" onpointerup="sbHoldEnd()" onpointercancel="sbHoldEnd()" onpointerleave="sbHoldEnd()" onclick="sbTap('siren',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-flash"/></svg></span>İki Tonlu Siren</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#00796b,#004d40)" onclick="sbTap('peloton',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-bike-duo"/></svg></span>Peloton İşaret</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#6a1b9a,#4a148c)" onclick="sbTap('start',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></span>Yarış Start</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#0284c7,#0369a1)" onclick="sbTap('cheer',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></span>Tezahürat</button><button type="button" class="sb-pad" style="background:linear-gradient(135deg,#b45309,#78350f)" onpointerdown="sbHoldStart('truck',this)" onpointerup="sbHoldEnd()" onpointercancel="sbHoldEnd()" onpointerleave="sbHoldEnd()" onclick="sbTap('truck',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-vol-duo"/></svg></span>Kamyon Kornası</button><button type="button" class="sb-pad wide" style="background:linear-gradient(135deg,#991b1b,#d97706)" onclick="sbTap('roar',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-lion"/></svg></span><span class="sb-pad-lbl">Aslan Kükremesi</span></button><button type="button" class="sb-pad wide" style="background:linear-gradient(135deg,#991b1b,#dc2626)" onclick="sbTap('trcheer',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-flag"/></svg></span><span class="sb-pad-lbl">Kırmızı-Beyaz Tezahürat</span></button><button type="button" class="sb-pad wide" style="background:linear-gradient(135deg,#22262e,#0b0c0e);border:1px solid rgba(255,255,255,.28)" onclick="sbTap('eagle',this)"><span class="sb-pad-ic"><svg class="ic" aria-hidden="true"><use href="#i-flash"/></svg></span><span class="sb-pad-lbl">Kartal Çığlığı</span></button></div></div></div>
 <div id="vgame">
  <div class="vg-top">
   <div class="vg-brand"><img class="vg-logo" data-lg alt="VELESBITEAM"><div class="vg-stat"><b id="vgScore">0.0 m</b><small id="vgBest">Rekor: 0.0 m</small></div></div>
@@ -3141,7 +3141,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <div class="fld full"><label>Yeni şifre</label><input id="pw1" type="password" autocomplete="new-password"></div>
  <div class="fld full"><label>Yeni şifre (tekrar)</label><input id="pw2" type="password" autocomplete="new-password"></div>
  <label class="chk" style="margin:0 4px 14px"><input type="checkbox" id="pwshow" onchange="showPw(this.checked)"><span>Şifreyi göster</span></label>
- <p class="muted" style="margin:0 4px 14px">Şifre yalnızca bu cihazda saklanır ve girişte istenir.</p>
+ <p class="muted" style="margin:0 4px 14px">Şifren hesabınla güvenle eşitlenir ve tüm cihazlarda girişte kullanılır.</p>
  <button class="btn o" style="width:auto;margin:0 auto;padding:14px 44px" onclick="savePw()">Kaydet</button>
 </section>
 <section class="scr" id="phone">
@@ -3214,7 +3214,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
  <h2>Gizlilik ve veriler</h2>
  <div class="mcard pv">
-  <p><svg class="ic"><use href="#i-lock"/></svg><span>Profilin, sürüşlerin, garajın, hikayelerin ve ayarların yalnızca bu telefonda saklanır. Sunucuya gönderilmez.</span></p>
+  <p><svg class="ic"><use href="#i-lock"/></svg><span>Profilin, sürüşlerin, hikayelerin, rotaların ve sohbetin kulüp hesabınla güvenle eşitlenir. Garaj ve kişisel ayarların bu cihazda da saklanır.</span></p>
   <p><svg class="ic"><use href="#i-users"/></svg><span>Kimlik numarası ve sağlık bilgisi istenmez.</span></p>
   <p><svg class="ic"><use href="#i-photo"/></svg><span>Hikayeler 24 saat sonra silinir ve başka üyelere görünmez.</span></p>
   <p><svg class="ic"><use href="#i-download"/></svg><span>Tarayıcı verisini silersen bilgilerin gider. Profil sayfasındaki Yedek al ile kopyasını saklayabilirsin.</span></p>
@@ -12054,6 +12054,88 @@ function openBioPinSetup(){
  try {
   if (typeof firebase !== 'undefined' && firebase.initializeApp) {
    var fbApp = (firebase.apps && firebase.apps.length) ? firebase.app() : firebase.initializeApp(FB_CFG);
+  /* === VT-SHARED-SNAPSHOT-HUB === */
+  (function(){
+    if (typeof firebase === 'undefined' || !firebase.firestore || window.__vtSnapHubInstalled) return;
+    window.__vtSnapHubInstalled = true;
+    var shared = {};
+    var sharedDocs = { 'config/club': true };
+    var sharedCols = { 'users': true, 'routes': true, 'rsvps': true };
+
+    function makeHub(key, subscribeFn) {
+      if (!shared[key]) {
+        shared[key] = { subs: [], lastSnap: null, unsub: null };
+      }
+      return function(onNext, onErr) {
+        var h = shared[key];
+        var entry = { next: onNext, err: onErr };
+        h.subs.push(entry);
+        if (h.lastSnap && typeof onNext === 'function') {
+          try { onNext(h.lastSnap); } catch (_) {}
+        }
+        if (!h.unsub) {
+          h.unsub = subscribeFn(
+            function(snap) {
+              h.lastSnap = snap;
+              h.subs.slice().forEach(function(s) {
+                if (typeof s.next === 'function') { try { s.next(snap); } catch (_) {} }
+              });
+            },
+            function(err) {
+              h.subs.slice().forEach(function(s) {
+                if (typeof s.err === 'function') { try { s.err(err); } catch (_) {} }
+              });
+            }
+          );
+        }
+        return function() {
+          var i = h.subs.indexOf(entry);
+          if (i !== -1) h.subs.splice(i, 1);
+          if (!h.subs.length && h.unsub) {
+            try { h.unsub(); } catch (_) {}
+            h.unsub = null;
+          }
+        };
+      };
+    }
+
+    try {
+      var origCol = firebase.firestore.Firestore.prototype.collection;
+      firebase.firestore.Firestore.prototype.collection = function(colPath) {
+        var ref = origCol.apply(this, arguments);
+        if (sharedCols[colPath] && !ref.__vtHubWrapped) {
+          ref.__vtHubWrapped = true;
+          var origSnap = ref.onSnapshot.bind(ref);
+          ref.onSnapshot = function(onNext, onErr) {
+            if (typeof onNext === 'function') {
+              return makeHub('col:' + colPath, function(n, e) { return origSnap(n, e); })(onNext, onErr);
+            }
+            return origSnap.apply(ref, arguments);
+          };
+        }
+        if (colPath === 'config' && !ref.__vtDocHubWrapped) {
+          ref.__vtDocHubWrapped = true;
+          var origDoc = ref.doc.bind(ref);
+          ref.doc = function(docId) {
+            var dref = origDoc.apply(ref, arguments);
+            if (sharedDocs[colPath + '/' + docId] && !dref.__vtHubWrapped) {
+              dref.__vtHubWrapped = true;
+              var origDSnap = dref.onSnapshot.bind(dref);
+              dref.onSnapshot = function(onNext, onErr) {
+                if (typeof onNext === 'function') {
+                  return makeHub('doc:' + colPath + '/' + docId, function(n, e) { return origDSnap(n, e); })(onNext, onErr);
+                }
+                return origDSnap.apply(dref, arguments);
+              };
+            }
+            return dref;
+          };
+        }
+        return ref;
+      };
+    } catch (_) {}
+  })();
+
    fbAuth = firebase.auth();
    fbDb = firebase.firestore();
    fbReady = true;
@@ -15053,7 +15135,26 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
   };
 
   // Observe #admEvList mutations to attach copy buttons
-  setInterval(ppInjectEvCopyButtons, 1800);
+  (function(){
+    function startEvObs() {
+      var el = document.getElementById('admEvList');
+      if (!el) return;
+      ppInjectEvCopyButtons();
+      if (window.MutationObserver) {
+        new MutationObserver(function() { ppInjectEvCopyButtons(); }).observe(el, { childList: true, subtree: true });
+      }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startEvObs);
+    else startEvObs();
+    var _origAdmOpenObs = window.admOpen;
+    if (typeof _origAdmOpenObs === 'function') {
+      window.admOpen = function() {
+        var r = _origAdmOpenObs.apply(this, arguments);
+        setTimeout(ppInjectEvCopyButtons, 120);
+        return r;
+      };
+    }
+  })();
 
   function bindPP() {
     if (ppBound) return;
