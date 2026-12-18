@@ -2943,8 +2943,13 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;margin-bottom:14px"><button class="btn g" style="margin:0;padding:12px 8px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px" onclick="shareRideSummary()"><svg class="ic" style="width:16px;height:16px;flex:none" aria-hidden="true"><use href="#i-cam-duo"/></svg><span>Özet kartı</span></button><button class="btn o" style="margin:0;padding:12px 8px;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px" onclick="openCockpit()"><svg class="ic" style="width:16px;height:16px;flex:none" aria-hidden="true"><use href="#i-moon-duo"/></svg><span>Gece Kokpiti</span></button></div>
  <h3 id="wkt" style="margin-top:20px"></h3><div class="wk" id="wk"></div>
  <h3>Rozetler</h3><div class="bds" id="bd"></div>
- <h3>Sürüş ekle</h3>
- <input type="hidden" id="rd"><button type="button" class="cal-pick-btn" id="rdPickBtn" onclick="openCalPicker('rd')"><span class="cal-pick-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="cal-pick-txt" id="rdPickTxt">Tarih seç</span></span><span class="cal-pick-ch"><svg class="ic" aria-hidden="true"><use href="#i-chev-soft"/></svg></span></button><input id="rk" inputmode="decimal" placeholder="Mesafe (km)"><input id="rt" inputmode="decimal" placeholder="Süre (dakika, isteğe bağlı)"><input id="rn" placeholder="Not (isteğe bağlı)">
+ <div id="gpsBox" class="gps-card">
+ <div class="gps-hd"><span class="gps-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><b>GPS Sürüş Ölçer</b><span class="gps-st">Tam Ekran</span></div>
+ <p class="muted" style="margin:0 0 12px;font-size:13px">Yolda rahat okunması için GPS ölçüm doğrudan tam ekran <b>Gece Kokpiti</b> içinde çalışır. Kaydedilen sürüşler otomatik <b>GPS</b> rozeti alır.</p>
+ <button type="button" class="btn g" style="width:100%;margin:0" onclick="startGpsCockpit()">Gece Kokpiti ile Sürüşü Başlat</button>
+</div>
+<h3>Sürüş ekle</h3>
+ <input type="hidden" id="rd"><button type="button" class="cal-pick-btn" id="rdPickBtn" onclick="openCalPicker('rd')"><span class="cal-pick-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="cal-pick-txt" id="rdPickTxt">Tarih seç</span></span><span class="cal-pick-ch"><svg class="ic" aria-hidden="true"><use href="#i-chev-soft"/></svg></span></button><input id="rk" inputmode="decimal" placeholder="Mesafe (km)"><input id="rt" inputmode="decimal" placeholder="Süre (dakika, isteğe bağlı)"><input id="rn" placeholder="Not (isteğe bağlı)"><input id="rp" type="url" placeholder="Kanıt bağlantısı (Strava / Komoot / Garmin, isteğe bağlı)">
  <button class="btn o" id="rdBtn" onclick="addRide()">Sürüş ekle</button>
  <div id="rl" style="margin-top:18px"></div>
 </section>
@@ -2992,7 +2997,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
 <div id="bikelb" onclick="closeBikePhoto()"><button class="lb-x" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg></button><img id="bikelbImg" alt="" onclick="event.stopPropagation()"></div>
 <div id="vcmd" onclick="closeVoiceCmds()"><div id="vcmd-box" onclick="event.stopPropagation()"><div id="vcmd-hd"><h3 id="vcmdTitle"><svg class="ic" aria-hidden="true"><use href="#i-mic-duo"/></svg><span id="vcmdTitleTxt">Sesli Komutlar</span></h3><button id="vcmd-x" type="button" onclick="closeVoiceCmds()" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg></button></div><p id="vcmd-note"></p><button id="vcmd-mic" type="button" onclick="closeVoiceCmds();voiceListen(true)"><svg class="ic"><use href="#i-mic"/></svg><span id="vcmdMicTxt">Mikrofonla Dinle</span></button><div id="vcmd-grid"></div></div></div>
 <div id="cockpit">
- <div class="cp-top"><span class="cp-badge" id="cpGps">Kokpit</span><div style="display:flex;gap:6px;align-items:center"><button type="button" class="cp-exit" onclick="openBeacon()"><svg class="ic" aria-hidden="true"><use href="#i-flash"/></svg><span>Çakar</span></button><button type="button" class="cp-exit" onclick="closeCockpit()" aria-label="Çık"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg><span>Çık</span></button></div></div>
+ <div class="cp-top"><span class="cp-badge" id="cpGps">Kokpit</span><div style="display:flex;gap:6px;align-items:center"><button type="button" class="cp-exit" id="cpLockBtn" onclick="cpToggleLock()" aria-label="Ekran Kilidi"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Kilit</span></button><button type="button" class="cp-exit" onclick="openBeacon()"><svg class="ic" aria-hidden="true"><use href="#i-flash"/></svg><span>Çakar</span></button><button type="button" class="cp-exit cp-close-ic" onclick="closeCockpit()" aria-label="Çık"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg></button></div></div>
  <div class="cp-main">
   <div class="cp-lbl" id="cpTimeLbl">SÜRE</div>
   <div class="cp-timer" id="cpTimer">00:00:00</div>
@@ -3151,7 +3156,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <h2>Topluluk</h2>
  <div class="ctabs" id="ctabs"><button class="on" onclick="commTab(0)">Sohbet</button><button onclick="commTab(1)">Duyuru</button><button onclick="commTab(2)">Top 10</button><button onclick="commTab(3)">Rotalar</button></div>
  <div class="cst"><button type="button" class="cpill" id="liveStatPill" onclick="openOnlineModal()" style="cursor:pointer;border:0;font:inherit;color:inherit"><i class="dot" id="liveStatDot"></i><span id="liveStatTxt">Çevrimiçi yükleniyor...</span></button><button class="cinf" onclick="cmInfo()" aria-label="Bilgi"><svg class="ic"><use href="#i-info"/></svg></button></div>
- <p class="muted" id="cminfo" style="display:none;margin:0 4px 12px">Mesajlar, sıralama ve rota önerileri şimdilik yalnızca bu telefonda saklanır. Ortak sohbet sunucu bağlandığında herkes birbirinin mesajını görecek.</p>
+ <p class="muted" id="cminfo" style="display:none;margin:0 4px 12px">Mesajlar, sıralama, hikayeler ve rotalar tüm üyelerle anlık paylaşılır.</p>
  <button class="fcard" id="cfc" onclick="heroGo2()"></button>
  <div class="cpn on" id="p_chat">
     <div class="rad-wrap" id="radWrap">
@@ -11956,6 +11961,7 @@ function openBioPinSetup(){
 
 
 <style>
+#app:not(.cm-full) #roomTabs{display:none!important}
 .room-tabs{display:flex;gap:8px;margin:4px 0 8px}
 .room-tabs button{flex:1;min-height:36px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--fg,var(--ink,#f5f5f5));font-weight:800;font-size:13px;cursor:pointer;opacity:.8;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .room-tabs button.on{border-color:var(--o);background:var(--o);color:#111;opacity:1}
@@ -13996,6 +14002,335 @@ function togglePwVis(inputId, btn) {
       bio: (profile && profile.bio ? String(profile.bio).trim() : '').slice(0, 140),
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
      }, { merge: true }).catch(function(){});
+    }
+   } catch (e) {}
+   return res;
+  };
+ }
+})();
+</script>
+<style>
+.gps-card{display:block;border:1.5px solid var(--o);border-radius:18px;background:var(--card,#181818);padding:14px;margin:12px 0 18px;box-sizing:border-box}
+.gps-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.gps-ico{display:inline-flex;align-items:center;justify-content:center;color:var(--o)}
+.gps-hd b{flex:1;font-size:15px}
+.gps-st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(128,128,128,.16)}
+.gps-st.live{background:rgba(34,197,94,.22);color:#22c55e}
+.gps-grid{display:flex;gap:8px;margin-bottom:12px}
+.gps-cell{flex:1;text-align:center;background:rgba(128,128,128,.1);border:1px solid var(--line,rgba(255,255,255,.14));border-radius:12px;padding:10px 4px}
+.gps-cell b{display:block;font-size:20px;font-weight:800;line-height:1.15}
+.gps-cell small{display:block;font-size:11px;opacity:.75;margin-top:2px}
+.gps-btns{display:flex;gap:8px}
+.gps-btns .btn{flex:1;margin:0}
+.rd-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(34,197,94,.18);color:#22c55e;text-decoration:none;vertical-align:1px}
+.rd-badge.proof{background:rgba(245,158,11,.2);color:var(--o)}
+#admin .adm-kmgrid{display:flex;gap:8px;align-items:center;margin-top:8px}
+#admin .adm-kmgrid input{flex:1 1 0;min-width:0;min-height:38px;font-size:13px;border-radius:10px;padding:5px 8px;border:1px solid var(--line);background:var(--card);color:inherit}
+#admin .adm-kmgrid button{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:10px;font-weight:700;font-size:13px;border:1px solid var(--line);background:rgba(128,128,128,.18);color:inherit;cursor:pointer}
+</style>
+<script>
+(function(){
+ var ADMIN_EMAIL = 'bluejder0007@gmail.com';
+ var MIN_KM = 0.5, MAX_KM = 250;
+
+ function syncMyKmToCloud() {
+  try {
+   if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser && firebase.firestore) {
+    var u = firebase.auth().currentUser;
+    var curWk = (typeof wkKm === 'function') ? (Math.round(wkKm() * 10) / 10) : 0;
+    var curTot = (typeof ctot === 'function') ? (Math.round(ctot() * 10) / 10) : 0;
+    var curCnt = (typeof RD !== 'undefined' && Array.isArray(RD)) ? RD.length : 0;
+    firebase.firestore().collection('users').doc(u.uid).set({
+     wkKm: curWk,
+     totalKm: curTot,
+     ridesCount: curCnt,
+     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true }).catch(function(){});
+   }
+  } catch (e) {}
+ }
+
+ // ---- Ride Fairness + Optional Proof Link ----
+ var _origAddRide = window.addRide;
+ window.addRide = function() {
+  var kmEl = document.getElementById('rk');
+  var dEl = document.getElementById('rd');
+  var rpEl = document.getElementById('rp');
+  var km = kmEl ? parseFloat(String(kmEl.value).replace(',', '.')) : NaN;
+  var d = dEl ? dEl.value : '';
+  var proof = rpEl ? rpEl.value.trim() : '';
+
+  if (!(km >= MIN_KM)) { toast('Minimum sürüş mesafesi ' + MIN_KM + ' km olmalı.'); return; }
+  if (km > MAX_KM) { toast('Tek sürüş kaydı en fazla ' + MAX_KM + ' km olabilir.'); return; }
+  if (!d) { toast('Tarih seçin.'); return; }
+  if (typeof td === 'function' && d > td()) { toast('Gelecek tarihli sürüş eklenemez.'); return; }
+  if (proof && !/^https?:\/\//i.test(proof)) { toast('Kanıt bağlantısı https:// ile başlamalı.'); return; }
+
+  var wasEdit = (typeof EDIT_RIDE !== 'undefined' && EDIT_RIDE >= 0);
+  var prevLen = Array.isArray(RD) ? RD.length : 0;
+  if (_origAddRide) _origAddRide();
+  if (proof) {
+   var targetIdx = wasEdit ? -1 : ((Array.isArray(RD) && RD.length > prevLen) ? RD.length - 1 : -1);
+   if (targetIdx >= 0 && RD[targetIdx]) {
+    RD[targetIdx].proof = proof.slice(0, 300);
+    try { sv('vr', RD); } catch (e) {}
+    if (typeof renderRides === 'function') renderRides();
+   }
+  }
+  if (rpEl) rpEl.value = '';
+  syncMyKmToCloud();
+ };
+
+ var _origDelRide = window.delRide;
+ window.delRide = function(i) {
+  if (_origDelRide) _origDelRide(i);
+  syncMyKmToCloud();
+ };
+
+ // Show GPS / Proof SVG badges inside #rl ride list
+ var _origRenderRides = window.renderRides;
+ window.renderRides = function() {
+  if (_origRenderRides) _origRenderRides.apply(this, arguments);
+  var rows = document.querySelectorAll('#rl .rr');
+  if (!rows.length || !Array.isArray(RD)) return;
+  var shieldSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>';
+  // renderRides renders newest-first or array order; match by index when lengths align
+  for (var i = 0; i < rows.length && i < RD.length; i++) {
+   var r = RD[RD.length - 1 - i] || RD[i];
+   if (!r) continue;
+   var bEl = rows[i].querySelector('b');
+   if (!bEl || bEl.querySelector('.rd-badge')) continue;
+   if (r.gps) {
+    bEl.insertAdjacentHTML('beforeend', '<span class="rd-badge">' + shieldSvg + 'GPS</span>');
+   }
+   if (r.proof && /^https?:\/\//i.test(r.proof)) {
+    bEl.insertAdjacentHTML('beforeend', '<a class="rd-badge proof" href="' + esc(r.proof) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">' + shieldSvg + 'Kanıtlı</a>');
+   }
+  }
+ };
+
+ // ---- Live GPS Ride Tracker (with Haversine filter + Screen Wake Lock) ----
+ var gpsWatchId = null, gpsTimerId = null, gpsWake = null;
+ var gpsActive = false, gpsStartTs = 0, gpsDistM = 0, gpsLastPt = null, gpsCurSpd = 0;
+
+ function haversineM(lat1, lon1, lat2, lon2) {
+  var R = 6371000, rad = Math.PI / 180;
+  var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+        + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+ }
+
+ function fmtElapsed(ms) {
+  var s = Math.max(0, Math.floor(ms / 1000));
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  var p = function(x) { return x < 10 ? ('0' + x) : String(x); };
+  return h > 0 ? (h + ':' + p(m) + ':' + p(sec)) : (p(m) + ':' + p(sec));
+ }
+
+ function updateGpsUi() {
+  var kmEl = document.getElementById('gpsKm');
+  var tmEl = document.getElementById('gpsTime');
+  var spEl = document.getElementById('gpsSpd');
+  var stEl = document.getElementById('gpsStatus');
+  if (kmEl) kmEl.textContent = (gpsDistM / 1000).toFixed(2);
+  if (tmEl) tmEl.textContent = gpsActive ? fmtElapsed(Date.now() - gpsStartTs) : '00:00';
+  if (spEl) spEl.textContent = gpsActive ? gpsCurSpd.toFixed(1) : '0.0';
+  if (stEl) {
+   stEl.textContent = gpsActive ? 'GPS Canlı' : 'Hazır';
+   stEl.classList.toggle('live', gpsActive);
+  }
+ }
+
+ function releaseWake() {
+  if (gpsWake) { try { gpsWake.release(); } catch (e) {} gpsWake = null; }
+ }
+
+ window.gpsStart = function() {
+  if (gpsActive) return;
+  if (!navigator.geolocation) { toast('Bu cihazda GPS konum desteği bulunamadı.'); return; }
+  gpsActive = true;
+  gpsStartTs = Date.now();
+  gpsDistM = 0;
+  gpsLastPt = null;
+  gpsCurSpd = 0;
+  var sb = document.getElementById('gpsStartBtn'), eb = document.getElementById('gpsStopBtn');
+  if (sb) sb.style.display = 'none';
+  if (eb) eb.style.display = 'block';
+  if (navigator.wakeLock && navigator.wakeLock.request) {
+   navigator.wakeLock.request('screen').then(function(wl) { gpsWake = wl; }).catch(function(){});
+  }
+  gpsWatchId = navigator.geolocation.watchPosition(function(pos) {
+   var c = pos.coords;
+   if (!c || (c.accuracy && c.accuracy > 50)) return;
+   var pt = { lat: c.latitude, lon: c.longitude, t: pos.timestamp || Date.now() };
+   if (gpsLastPt) {
+    var d = haversineM(gpsLastPt.lat, gpsLastPt.lon, pt.lat, pt.lon);
+    var dt = Math.max(0.5, (pt.t - gpsLastPt.t) / 1000);
+    var spd = (d / dt) * 3.6;
+    if (d >= 5 && d <= 200 && spd <= 95) {
+     gpsDistM += d;
+     gpsCurSpd = (c.speed && c.speed >= 0) ? (c.speed * 3.6) : spd;
+     gpsLastPt = pt;
+    }
+   } else {
+    gpsLastPt = pt;
+   }
+   updateGpsUi();
+  }, function() {
+   toast('Konum izni alınamadı. Ayarlardan konumu açıp tekrar deneyin.');
+  }, { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 });
+  gpsTimerId = setInterval(updateGpsUi, 1000);
+  updateGpsUi();
+  toast('GPS sürüş kaydı başladı.');
+ };
+
+ window.gpsFinish = function() {
+  if (!gpsActive) return;
+  if (gpsWatchId !== null) { try { navigator.geolocation.clearWatch(gpsWatchId); } catch (e) {} gpsWatchId = null; }
+  if (gpsTimerId) { clearInterval(gpsTimerId); gpsTimerId = null; }
+  releaseWake();
+  var km = Math.round((gpsDistM / 1000) * 100) / 100;
+  var mins = Math.max(1, Math.round((Date.now() - gpsStartTs) / 60000));
+  gpsActive = false;
+  var sb = document.getElementById('gpsStartBtn'), eb = document.getElementById('gpsStopBtn');
+  if (sb) sb.style.display = 'block';
+  if (eb) eb.style.display = 'none';
+  if (km < 0.1) {
+   updateGpsUi();
+   toast('Mesafe çok kısa olduğu için kaydedilmedi.');
+   return;
+  }
+  var item = { d: (typeof td === 'function' ? td() : new Date().toISOString().slice(0, 10)), km: Math.round(km * 10) / 10, min: mins, n: 'GPS Sürüşü', gps: 1 };
+  RD.push(item);
+  try { sv('vr', RD); } catch (e) {}
+  if (typeof renderRides === 'function') renderRides();
+  syncMyKmToCloud();
+  updateGpsUi();
+  toast('GPS sürüşü kaydedildi! (' + item.km + ' km)');
+ };
+
+ // ---- Admin Panel KM Fix / Reset controls ----
+ var _prevAdmRenderU2 = window.admRenderUsers;
+ window.admRenderUsers = function() {
+  if (_prevAdmRenderU2) _prevAdmRenderU2.apply(this, arguments);
+  var rows = document.querySelectorAll('#admUserList .adm-urow');
+  rows.forEach(function(row) {
+   var btn = row.querySelector('button[onclick^="admSaveUser("]');
+   if (!btn || row.querySelector('.adm-kmgrid')) return;
+   var m = (btn.getAttribute('onclick') || '').match(/'([^']+)'/);
+   if (!m) return;
+   var uid = m[1];
+   var div = document.createElement('div');
+   div.className = 'adm-kmgrid';
+   div.innerHTML = '<input type="number" step="0.1" id="admWk_' + esc(uid) + '" placeholder="Haftalık km" aria-label="Haftalık km">'
+     + '<input type="number" step="0.1" id="admTot_' + esc(uid) + '" placeholder="Toplam km" aria-label="Toplam km">'
+     + '<button type="button" onclick="admSaveUserKm(\'' + esc(uid) + '\')">Km Düzelt</button>';
+   row.appendChild(div);
+  });
+ };
+
+ window.admSaveUserKm = function(uid) {
+  if (typeof firebase === 'undefined' || !firebase.auth || !firebase.auth().currentUser) return;
+  if ((firebase.auth().currentUser.email || '').toLowerCase() !== ADMIN_EMAIL) { toast('Yetki yok.'); return; }
+  var wkEl = document.getElementById('admWk_' + uid);
+  var totEl = document.getElementById('admTot_' + uid);
+  var upd = {};
+  if (wkEl && wkEl.value !== '') upd.wkKm = Math.max(0, Math.round(parseFloat(wkEl.value) * 10) / 10);
+  if (totEl && totEl.value !== '') upd.totalKm = Math.max(0, Math.round(parseFloat(totEl.value) * 10) / 10);
+  if (!Object.keys(upd).length) { toast('Düzeltilecek km değerini yazın.'); return; }
+  firebase.firestore().collection('users').doc(uid).set(upd, { merge: true }).then(function() {
+   if (wkEl) wkEl.value = '';
+   if (totEl) totEl.value = '';
+   toast('Üyenin km bilgisi güncellendi!');
+  }).catch(function() { toast('Güncellenemedi. Kuralları kontrol edin.'); });
+ };
+})();
+</script>
+<style>
+#cockpit .cp-top{gap:6px!important;flex-wrap:nowrap!important;align-items:center!important}
+#cockpit .cp-top .cp-badge{padding:6px 10px!important;font-size:12px!important;white-space:nowrap!important;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#cockpit .cp-top .cp-exit{padding:7px 10px!important;font-size:12px!important;gap:4px!important;white-space:nowrap!important;flex:0 0 auto}
+#cockpit .cp-top .cp-close-ic{padding:7px!important;min-width:36px!important;justify-content:center!important}
+#cockpit .cp-timer{font-size:clamp(46px,13vw,68px)!important;letter-spacing:1px}
+#cockpit .cp-box b{font-size:clamp(24px,6.5vw,32px)!important}
+#cockpit .cp-box span{font-size:15px!important;font-weight:700}
+#cpLockOv{position:fixed;inset:0;z-index:10060;display:none;background:rgba(0,0,0,.45);align-items:flex-start;justify-content:center;padding-top:26px}
+#cpLockOv.on{display:flex}
+#cpLockOv button{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;border:1.5px solid var(--o);background:#111;color:#fff;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 8px 28px rgba(0,0,0,.5)}
+</style>
+<div id="cpLockOv"><button type="button" onclick="cpToggleLock()"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.5"/></svg><span>Kilidi Aç</span></button></div>
+<script>
+(function(){
+ var cpLocked = false, cpWake = null;
+
+ function reqCpWake() {
+  if (navigator.wakeLock && navigator.wakeLock.request) {
+   navigator.wakeLock.request('screen').then(function(wl) { cpWake = wl; }).catch(function(){});
+  }
+ }
+ function relCpWake() {
+  if (cpWake) { try { cpWake.release(); } catch (e) {} cpWake = null; }
+ }
+
+ window.cpToggleLock = function() {
+  cpLocked = !cpLocked;
+  var ov = document.getElementById('cpLockOv');
+  if (ov) ov.classList.toggle('on', cpLocked);
+  toast(cpLocked ? 'Ekran kilitlendi. Açmak için üstteki butona dokun.' : 'Ekran kilidi açıldı.');
+ };
+
+ // Launch full-screen Gece Kokpiti & auto-start timer/GPS if not running
+ window.startGpsCockpit = function() {
+  if (typeof openCockpit === 'function') openCockpit();
+  reqCpWake();
+  if (typeof CP !== 'undefined' && !CP.run && typeof cpToggle === 'function') {
+   try { cpToggle(); } catch (e) {}
+  } else if (typeof cpToggle === 'function') {
+   var goBtn = document.getElementById('cpGoBtn');
+   if (goBtn && /Başlat/i.test(goBtn.textContent || '')) cpToggle();
+  }
+ };
+
+ // Keep wake lock active while cockpit is open
+ var _origOpenCp = window.openCockpit;
+ if (typeof _origOpenCp === 'function') {
+  window.openCockpit = function() {
+   reqCpWake();
+   return _origOpenCp.apply(this, arguments);
+  };
+ }
+ var _origCloseCp = window.closeCockpit;
+ if (typeof _origCloseCp === 'function') {
+  window.closeCockpit = function() {
+   cpLocked = false;
+   var ov = document.getElementById('cpLockOv');
+   if (ov) ov.classList.remove('on');
+   relCpWake();
+   return _origCloseCp.apply(this, arguments);
+  };
+ }
+
+ // Hook cpSaveRide so GPS rides get gps:1 badge & sync instantly to Firestore Top 10
+ var _origCpSave = window.cpSaveRide;
+ if (typeof _origCpSave === 'function') {
+  window.cpSaveRide = function() {
+   var prevLen = Array.isArray(RD) ? RD.length : 0;
+   var res = _origCpSave.apply(this, arguments);
+   try {
+    if (Array.isArray(RD) && RD.length > prevLen) {
+     RD[RD.length - 1].gps = 1;
+     try { sv('vr', RD); } catch (e) {}
+     if (typeof renderRides === 'function') renderRides();
+     if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser && firebase.firestore) {
+      var u = firebase.auth().currentUser;
+      firebase.firestore().collection('users').doc(u.uid).set({
+       wkKm: (typeof wkKm === 'function') ? (Math.round(wkKm() * 10) / 10) : 0,
+       totalKm: (typeof ctot === 'function') ? (Math.round(ctot() * 10) / 10) : 0,
+       ridesCount: RD.length,
+       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true }).catch(function(){});
+     }
     }
    } catch (e) {}
    return res;
