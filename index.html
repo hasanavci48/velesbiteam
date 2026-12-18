@@ -2537,7 +2537,8 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
 :root[data-t=tr]:not([data-fan="1"]) .nc{background:#1f0d11;color:#fff8f8;border:1px solid rgba(227,10,23,.42)}
 :root[data-t=tr]:not([data-fan="1"]) .er .d .dm,:root[data-t=tr]:not([data-fan="1"]) .hero .cd,:root[data-t=tr]:not([data-fan="1"]) .hc-leaf i,:root[data-t=tr]:not([data-fan="1"]) .hc-ch-acts button.pri,:root[data-t=tr]:not([data-fan="1"]) .etb button.on,:root[data-t=tr]:not([data-fan="1"]) .ctb button.on,:root[data-t=tr]:not([data-fan="1"]) #vmode.on,:root[data-t=tr]:not([data-fan="1"]) #vmode.listening,:root[data-t=tr]:not([data-fan="1"]) #vmic.listening,:root[data-t=tr]:not([data-fan="1"]) .sb-loop.on,:root[data-t=tr]:not([data-fan="1"]) .vc-btn:active,:root[data-t=tr]:not([data-fan="1"]) #tools button.on,:root[data-t=tr]:not([data-fan="1"]) #tools.open #tltog,:root[data-t=tr]:not([data-fan="1"]) .cms-bubs button.on,:root[data-t=tr]:not([data-fan="1"]) .cm-bs.on,:root[data-t=tr]:not([data-fan="1"]) .txtop .txdone,:root[data-t=tr]:not([data-fan="1"]) .cal-pick-acts button.pri,:root[data-t=tr]:not([data-fan="1"]) .bike-br.on,:root[data-t=tr]:not([data-fan="1"]) .cp-btn.go,:root[data-t=tr]:not([data-fan="1"]) .vg-snpad button:active,:root[data-t=tr]:not([data-fan="1"]) .bc-pill.on,:root[data-t=tr]:not([data-fan="1"]) .bc-p.on{color:#fff}
 :root[data-t=tr]:not([data-fan="1"]) .cm-mic.listening{color:#fff!important}
-</style></head><body>
+</style>
+</head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.5 2.5 4.5-5"/></symbol>
@@ -2832,7 +2833,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <h2 id="eventTitle">Etkinlik detayı</h2>
  <div class="evbanner"><span class="ci"><svg class="ic"><use href="#i-cal"/></svg></span><div><b id="eventDate">—</b><span class="pl"><svg class="ic"><use href="#i-pin"/></svg><span id="eventPlace">—</span></span></div></div>
  <div class="evdetail"><p class="muted" id="eventInfo" style="margin:0;white-space:pre-line">Etkinlik programı ve katılım koşulları organizatör tarafından paylaşıldığında burada gösterilecektir.</p></div>
- <div id="eventRsvpState" class="muted" style="text-align:center;margin:4px 0 12px"></div>
+ <div id="eventRsvpState" class="muted" style="text-align:center;margin:4px 0 10px"></div><div id="eventRsvpBox" class="rsvp-box" style="display:none"></div>
  <button class="btn o" id="eventRsvp" onclick="toggleRsvp()">Katılmak istiyorum</button>
  <button class="btn g" id="eventSave" style="margin-top:12px" onclick="toggleSave()">Etkinliği kaydet</button>
  <button class="btn g" id="eventIcs" style="margin-top:10px" onclick="addEventCal()"><svg class="ic" style="width:1.15em;height:1.15em;margin-right:8px;flex:none" aria-hidden="true"><use href="#i-cal"/></svg><span>Takvime ekle (.ics)</span></button>
@@ -3305,7 +3306,8 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
   <div class="fld full"><label>Yer</label><input id="admEvPlace" placeholder="Örn: Muğla / Akyaka"></div>
   <div class="fld full"><label>Açıklama / Detay (isteğe bağlı)</label><textarea id="admEvDesc" rows="2" placeholder="Buluşma saati, parkur, detaylar..."></textarea></div>
   <button type="button" class="btn g" onclick="admAddEvent()">Etkinlik Ekle</button>
-  <div id="admEvList" style="margin-top:12px"></div>
+  <label class="adm-mgmt-tog" style="display:flex;align-items:center;gap:8px;margin:14px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(128,128,128,.08)"><input type="checkbox" id="admRsvpVis" onchange="admToggleRsvpVis(this.checked)"><span>Katılımcı listesini üyelere göster</span></label>
+  <div id="admEvList" style="margin-top:10px"></div>
  </div>
 
  <div class="adm-card">
@@ -14338,4 +14340,258 @@ function togglePwVis(inputId, btn) {
  }
 })();
 </script>
+<style>
+#eventdetail .evbanner{flex:0 0 auto!important;height:auto!important;min-height:86px!important;padding:16px 18px!important;overflow:hidden!important;align-items:center!important;line-height:1.35!important}
+#eventdetail .evbanner > div{min-width:0;overflow:visible!important}
+#eventdetail .evbanner b{display:block;font-size:17px!important;line-height:1.3!important;margin-bottom:4px!important}
+#eventdetail .evbanner .pl{display:flex;align-items:center;gap:5px;line-height:1.25!important}
+#eventdetail .evdetail{flex:0 0 auto!important;height:auto!important}
+.rsvp-box{flex:0 0 auto;border:1px solid var(--line,rgba(255,255,255,.16));border-radius:16px;background:var(--card,#181818);padding:12px 14px;margin:0 0 14px}
+.rsvp-box h5{margin:0 0 8px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:6px;opacity:.92}
+.rsvp-pills{display:flex;flex-wrap:wrap;gap:6px}
+.rsvp-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.18));background:rgba(128,128,128,.12);color:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.rsvp-pill:active{transform:scale(.97)}
+</style>
+<script>
+(function(){
+ var ADMIN_EMAIL = 'bluejder0007@gmail.com';
+ var rvDb = null, rvAuth = null, rvUnsubs = [];
+ var ALL_RSVPS = [], SHOW_RSVP_LIST = false;
+
+ try {
+  if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+   rvAuth = firebase.auth();
+   rvDb = firebase.firestore();
+  }
+ } catch (e) {}
+
+ function isAdm() {
+  return !!(rvAuth && rvAuth.currentUser && (rvAuth.currentUser.email || '').toLowerCase() === ADMIN_EMAIL);
+ }
+
+ function safeKey(k) {
+  return String(k || '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || 'ev';
+ }
+
+ function curEvKey() {
+  return (typeof evKey === 'function') ? evKey() : '';
+ }
+
+ function rsvpsForCur() {
+  var k = curEvKey();
+  if (!k) return [];
+  return ALL_RSVPS.filter(function(r) { return r.evKey === k; });
+ }
+
+ function isMyCloudRsvp() {
+  if (!rvAuth || !rvAuth.currentUser) return false;
+  var uid = rvAuth.currentUser.uid, k = curEvKey();
+  return ALL_RSVPS.some(function(r) { return r.evKey === k && r.uid === uid; });
+ }
+
+ function renderRsvpUi() {
+  var btn = document.getElementById('eventRsvp');
+  var st = document.getElementById('eventRsvpState');
+  var box = document.getElementById('eventRsvpBox');
+  var list = rsvpsForCur();
+  var yes = isMyCloudRsvp();
+  if (btn) btn.textContent = yes ? 'Katılım isteğini kaldır' : 'Katılmak istiyorum';
+  if (st) {
+   if (rvAuth && rvAuth.currentUser) {
+    st.textContent = yes
+     ? 'Katılma isteğin organizatöre iletildi.'
+     : 'Katılma isteğin organizatörle paylaşılır.';
+   }
+  }
+  if (box) {
+   var canSee = isAdm() || SHOW_RSVP_LIST;
+   if (!canSee || (!list.length && !isAdm())) {
+    box.style.display = 'none';
+    return;
+   }
+   var usersSvg = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+   var lockNote = (!SHOW_RSVP_LIST && isAdm()) ? ' <small style="opacity:.65;font-weight:600">(Üyelere gizli)</small>' : '';
+   var h = '<h5>' + usersSvg + '<span>' + list.length + ' kişi katılıyor</span>' + lockNote + '</h5>';
+   if (list.length) {
+    h += '<div class="rsvp-pills">';
+    list.forEach(function(r) {
+     h += '<button type="button" class="rsvp-pill" onclick="openPublicProfile(\'' + esc(r.uid) + '\')">' + esc(r.name || 'Üye') + ' · VT-' + esc(r.raceNo || '048') + '</button>';
+    });
+    h += '</div>';
+   } else {
+    h += '<p class="muted" style="margin:0;font-size:12px">Henüz katılım talebi yok.</p>';
+   }
+   box.innerHTML = h;
+   box.style.display = 'block';
+  }
+ }
+
+ // Hook updateRsvp & toggleRsvp to use live Firestore
+ var _prevUpdateRsvp = window.updateRsvp;
+ window.updateRsvp = function() {
+  if (_prevUpdateRsvp) _prevUpdateRsvp();
+  renderRsvpUi();
+ };
+
+ var _prevToggleRsvp = window.toggleRsvp;
+ window.toggleRsvp = function() {
+  if (!rvDb || !rvAuth || !rvAuth.currentUser) {
+   if (_prevToggleRsvp) _prevToggleRsvp();
+   return;
+  }
+  var k = curEvKey();
+  if (!k) return;
+  var uid = rvAuth.currentUser.uid;
+  var docId = safeKey(k) + '__' + uid;
+  if (isMyCloudRsvp()) {
+   rvDb.collection('rsvps').doc(docId).delete().then(function() {
+    toast('Katılma isteğin kaldırıldı.');
+   }).catch(function() { toast('İşlem yapılamadı. Kuralları kontrol edin.'); });
+  } else {
+   rvDb.collection('rsvps').doc(docId).set({
+    evKey: k,
+    uid: uid,
+    name: (typeof myName === 'function' ? myName() : (nm || 'Üye')).slice(0, 50),
+    raceNo: (typeof getRaceNo === 'function' ? getRaceNo() : '048'),
+    t: Date.now()
+   }).then(function() {
+    toast('Katılma isteğin kaydedildi ve organizatöre iletildi!');
+   }).catch(function() { toast('Kaydedilemedi. Kuralları kontrol edin.'); });
+  }
+ };
+
+ // Admin toggle for showing/hiding participant list to regular members
+ window.admToggleRsvpVis = function(on) {
+  if (!isAdm() || !rvDb) { toast('Yetki yok.'); return; }
+  rvDb.collection('config').doc('club').set({
+   showRsvpList: !!on,
+   updatedAt: Date.now()
+  }, { merge: true }).then(function() {
+   toast(on ? 'Katılımcı listesi üyelere açıldı.' : 'Katılımcı listesi üyelere gizlendi.');
+  }).catch(function() { toast('Güncellenemedi. Kuralları kontrol edin.'); });
+ };
+
+ function stopRvSync() {
+  while (rvUnsubs.length) { try { rvUnsubs.pop()(); } catch (e) {} }
+ }
+
+ function startRvSync() {
+  stopRvSync();
+  if (!rvDb || !rvAuth || !rvAuth.currentUser) return;
+  try {
+   rvUnsubs.push(rvDb.collection('rsvps').limit(300).onSnapshot(function(snap) {
+    var arr = [];
+    snap.forEach(function(doc) {
+     var d = doc.data() || {};
+     if (d.evKey && d.uid) arr.push({ fid: doc.id, evKey: d.evKey, uid: d.uid, name: d.name || 'Üye', raceNo: d.raceNo || '048', t: d.t || 0 });
+    });
+    ALL_RSVPS = arr;
+    renderRsvpUi();
+   }, function(){}));
+  } catch (e) {}
+  try {
+   rvUnsubs.push(rvDb.collection('config').doc('club').onSnapshot(function(doc) {
+    SHOW_RSVP_LIST = !!(doc.exists && doc.data() && doc.data().showRsvpList);
+    var cb = document.getElementById('admRsvpVis');
+    if (cb) cb.checked = SHOW_RSVP_LIST;
+    renderRsvpUi();
+   }, function(){}));
+  } catch (e) {}
+ }
+
+ if (rvAuth) {
+  rvAuth.onAuthStateChanged(function(user) {
+   if (user) startRvSync();
+   else { stopRvSync(); ALL_RSVPS = []; SHOW_RSVP_LIST = false; }
+  });
+ }
+})();
+</script>
+<style>
+/* === FS-RESPONSIVE-FIX === */
+.cm-entry-top{flex-wrap:wrap;row-gap:8px}
+.cm-entry-top>div{flex-wrap:wrap;max-width:100%}
+.cm-entry-cnt{flex-shrink:0}
+#toplist .trow .t-pill{white-space:nowrap}
+
+:root[data-fs="1"] .rad-bar,
+:root[data-fs="2"] .rad-bar{flex-wrap:wrap;row-gap:8px;padding:10px 11px}
+:root[data-fs="1"] .rad-ico{width:40px;height:40px;flex:none}
+:root[data-fs="2"] .rad-ico{width:36px;height:36px;flex:none}
+:root[data-fs="1"] .rad-mid{flex:1 1 calc(100% - 54px);min-width:0}
+:root[data-fs="2"] .rad-mid{flex:1 1 calc(100% - 50px);min-width:0}
+:root[data-fs="1"] .rad-live,
+:root[data-fs="2"] .rad-live{font-size:10.5px;line-height:1.2}
+:root[data-fs="1"] .rad-st,
+:root[data-fs="2"] .rad-st{font-size:10px;white-space:normal}
+:root[data-fs="1"] .rad-pick,
+:root[data-fs="2"] .rad-pick{font-size:13px;line-height:1.25}
+:root[data-fs="1"] .rad-acts,
+:root[data-fs="2"] .rad-acts{width:100%;justify-content:flex-end;gap:10px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--line) 35%,transparent)}
+
+:root[data-fs="1"] .cm-entry,
+:root[data-fs="2"] .cm-entry{padding:14px 12px}
+:root[data-fs="1"] .cm-entry-top b{font-size:14.5px}
+:root[data-fs="2"] .cm-entry-top b{font-size:13.5px}
+:root[data-fs="1"] .cm-float-tog,
+:root[data-fs="2"] .cm-float-tog{font-size:11px;padding:5px 9px}
+:root[data-fs="1"] .cm-entry-cnt,
+:root[data-fs="2"] .cm-entry-cnt{font-size:10.5px;padding:4px 8px}
+
+:root[data-fs="1"] .top-tabs button{font-size:12px;padding:6px 6px;line-height:1.2}
+:root[data-fs="2"] .top-tabs button{font-size:11px;padding:6px 4px;line-height:1.2;letter-spacing:-.1px}
+
+:root[data-fs="1"] #toplist .trow,
+:root[data-fs="2"] #toplist .trow{gap:8px;padding:10px 10px}
+:root[data-fs="1"] #toplist .trow .rn,
+:root[data-fs="2"] #toplist .trow .rn{width:18px;flex:none}
+:root[data-fs="1"] #toplist .trow .cav{width:34px;height:34px;flex:none}
+:root[data-fs="2"] #toplist .trow .cav{width:30px;height:30px;flex:none}
+:root[data-fs="1"] #toplist .trow .nm{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+:root[data-fs="2"] #toplist .trow .nm{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+:root[data-fs="1"] #toplist .trow>b{font-size:13px;white-space:nowrap;flex-shrink:0}
+:root[data-fs="2"] #toplist .trow>b{font-size:12px;white-space:nowrap;flex-shrink:0}
+:root[data-fs="1"] #toplist .t-meta,
+:root[data-fs="2"] #toplist .t-meta{gap:4px}
+:root[data-fs="1"] #toplist .t-pill,
+:root[data-fs="2"] #toplist .t-pill{font-size:9px;padding:2px 6px;line-height:1.2}
+
+:root[data-fs="1"] #cfc,
+:root[data-fs="2"] #cfc{gap:10px;padding:10px 11px}
+:root[data-fs="1"] .fci{width:42px;height:42px;border-radius:13px}
+:root[data-fs="2"] .fci{width:36px;height:36px;border-radius:11px}
+:root[data-fs="1"] .fci .ic{font-size:22px}
+:root[data-fs="2"] .fci .ic{font-size:19px}
+:root[data-fs="1"] .fcg{width:34px;height:34px}
+:root[data-fs="2"] .fcg{width:30px;height:30px}
+:root[data-fs="1"] .fct small{font-size:10px;letter-spacing:.4px}
+:root[data-fs="2"] .fct small{font-size:9px;letter-spacing:.2px}
+:root[data-fs="1"] .fct b{font-size:14px;line-height:1.2}
+:root[data-fs="2"] .fct b{font-size:12.5px;line-height:1.2}
+:root[data-fs="1"] .fct em,
+:root[data-fs="2"] .fct em{font-size:11.5px;display:inline-block}
+
+:root[data-fs="1"] .two,
+:root[data-fs="2"] .two{grid-template-columns:1fr!important;gap:12px!important}
+:root[data-fs="1"] .two>* ,
+:root[data-fs="2"] .two>*{min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+:root[data-fs="1"] .fld,
+:root[data-fs="2"] .fld{min-width:0!important;max-width:100%!important}
+:root[data-fs="1"] .fld input,
+:root[data-fs="2"] .fld input,
+:root[data-fs="1"] .fld select,
+:root[data-fs="2"] .fld select,
+:root[data-fs="1"] .fld .ph-row,
+:root[data-fs="2"] .fld .ph-row,
+:root[data-fs="1"] .fld .cal-pick-btn,
+:root[data-fs="2"] .fld .cal-pick-btn{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+:root[data-fs="1"] .fld select,
+:root[data-fs="2"] .fld select{padding-right:34px!important}
+:root[data-fs="1"] .fld .ph-row input,
+:root[data-fs="2"] .fld .ph-row input{flex:1 1 auto!important;min-width:0!important}
+:root[data-fs="1"] .fld .ph-row .cc-btn,
+:root[data-fs="2"] .fld .ph-row .cc-btn{flex:none!important}
+:root[data-fs="1"] .fld label,
+:root[data-fs="2"] .fld label{white-space:normal!important;line-height:1.25!important}
+</style>
 </body></html>
