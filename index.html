@@ -2871,13 +2871,16 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  </div>
  <h4 class="mh col" data-sec="set" role="button" tabindex="0" aria-expanded="false">Ayarlar<svg class="ic mh-ch" aria-hidden="true"><use href="#i-chev"/></svg></h4>
  <div class="mcard">
-  <label class="mrow sw"><svg class="ic"><use href="#i-jersey-gs"/></svg><span class="ml">Sarı-Kırmızı modu</span><input type="checkbox" id="fn" onchange="toggleFan()"><span class="tg"></span></label>
-  <label class="mrow sw"><svg class="ic"><use href="#i-moon"/></svg><span class="ml">Gece modu</span><input type="checkbox" id="dm" onchange="toggleTheme()"><span class="tg"></span></label>
-  <label class="mrow sw"><svg class="ic"><use href="#i-pedal"/></svg><span class="ml">Siber Sürüş (HUD)</span><input type="checkbox" id="cybm" onchange="toggleCyber()"><span class="tg"></span></label>
-  <label class="mrow sw"><svg class="ic"><use href="#i-pine"/></svg><span class="ml">Muğla modu</span><input type="checkbox" id="mugm" onchange="toggleMugla()"><span class="tg"></span></label>
-  <label class="mrow sw"><svg class="ic"><use href="#i-snow"/></svg><span class="ml">Karbon &amp; Buz</span><input type="checkbox" id="icem" onchange="toggleIce()"><span class="tg"></span></label>
-  <label class="mrow sw"><svg class="ic"><use href="#i-tr"/></svg><span class="ml">Kırmızı-Beyaz modu</span><input type="checkbox" id="trm" onchange="toggleTr()"><span class="tg"></span></label>
-  <label class="mrow sw"><svg class="ic"><use href="#i-bike"/></svg><span class="ml">Karbon Pro (Yarış)</span><input type="checkbox" id="carbm" onchange="toggleCarbon()"><span class="tg"></span></label>
+  <button type="button" class="mrow" id="themePickRow" onclick="openThemeSheet()"><svg class="ic"><use href="#i-moon"/></svg><span class="ml">Tema Seç</span><span class="lang-cur-pill" id="curThemePill"><i class="vt-th-dot" id="curThemeDot"></i><span id="curThemeLbl">Gece</span></span><svg class="ic ch"><use href="#i-chev"/></svg></button>
+  <div id="origThemeInputs" style="display:none" aria-hidden="true">
+   <input type="checkbox" id="fn" onchange="toggleFan()">
+   <input type="checkbox" id="dm" onchange="toggleTheme()">
+   <input type="checkbox" id="cybm" onchange="toggleCyber()">
+   <input type="checkbox" id="mugm" onchange="toggleMugla()">
+   <input type="checkbox" id="icem" onchange="toggleIce()">
+   <input type="checkbox" id="trm" onchange="toggleTr()">
+   <input type="checkbox" id="carbm" onchange="toggleCarbon()">
+  </div>
   <button type="button" class="mrow" id="langSetRow" onclick="openLangSheet()"><svg class="ic"><use href="#i-globe"/></svg><span class="ml">Dil</span><span class="lang-cur-pill"><span class="lang-flag" id="setLangFlag">🇹🇷</span><span id="setLangName">Türkçe</span></span><svg class="ic ch"><use href="#i-chev"/></svg></button>
   <label class="mrow sw"><svg class="ic"><use href="#i-flag"/></svg><span class="ml">Özel gün teması ve simgesi</span><input type="checkbox" id="spi" onchange="toggleSpecialIcon()"><span class="tg"></span></label>
   <div class="mrow zrow"><b class="aa">Aa</b><span class="ml">Yazı boyutu</span><div class="zbs"><button class="zb" onclick="setFs(0)">Normal</button><button class="zb" onclick="setFs(1)">Büyük</button><button class="zb" onclick="setFs(2)">Çok büyük</button></div></div>
@@ -2885,7 +2888,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
   <label class="mrow sw"><svg class="ic"><use href="#i-finger"/></svg><span class="ml">Biyometrik kilit sesleri</span><input type="checkbox" id="bioSndTog" checked onchange="toggleBioSound()"><span class="tg"></span></label>
   <label class="mrow sw"><svg class="ic"><use href="#i-phone"/></svg><span class="ml">Titreşim</span><input type="checkbox" id="vvib" checked onchange="toggleVib()"><span class="tg"></span></label>
   <label class="mrow sw"><svg class="ic"><use href="#i-bell-duo"/></svg><span class="ml">Telefon bildirimleri</span><input type="checkbox" id="sysNotifTog" onchange="toggleSysNotif()"><span class="tg"></span></label>
-  <div class="mrow zrow" id="sysNotifRow" style="display:none"><svg class="ic"><use href="#i-bell-duo"/></svg><span class="ml">Bildirim testi</span><div class="zbs"><button type="button" class="zb on" onclick="testSysNotif()">Test Gönder</button></div></div>
+  <div class="mrow zrow" id="sysNotifRow" data-founder-row="1" style="display:none"><svg class="ic"><use href="#i-bell-duo"/></svg><span class="ml">Bildirim testi</span><div class="zbs"><button type="button" class="zb on" onclick="testSysNotif()">Test Gönder</button></div></div>
   <label class="mrow sw"><svg class="ic"><use href="#i-flash"/></svg><span class="ml">Dokunuş ışık efekti</span><input type="checkbox" id="vfxTog" checked onchange="toggleVfx()"><span class="tg"></span></label>
   <div class="mrow zrow" id="vfxModeRow"><svg class="ic"><use href="#i-flash"/></svg><span class="ml">Dokunuş stili <small id="vfxComboCnt" style="opacity:.7;font-weight:600"></small></span><div class="zbs" id="vfxModes"><button type="button" class="zb" onclick="setVfxMode('spark')">Kıvılcım</button><button type="button" class="zb" onclick="setVfxMode('ribbon')">Lazer İz</button><button type="button" class="zb" onclick="setVfxMode('wheel')">Jant</button><button type="button" class="zb" onclick="setVfxMode('logo')">Logo</button><button type="button" class="zb" onclick="setVfxMode('chain')">Zincir</button><button type="button" class="zb" onclick="setVfxMode('wind')">Rüzgar</button><button type="button" class="zb" onclick="setVfxMode('mascot')">Maskot</button><button type="button" class="zb" onclick="setVfxMode('pulse')">Radar</button><button type="button" class="zb" onclick="setVfxMode('confetti')">Yıldız</button><button type="button" class="zb" onclick="setVfxMode('bolt')">Şimşek</button><button type="button" class="zb" onclick="setVfxMode('all')">Tümü</button></div></div>
   <div class="mrow zrow" id="vfxHolRow"><svg class="ic"><use href="#i-flag"/></svg><span class="ml">Özel gün efekti</span><div class="zbs" id="vfxHols"><button type="button" class="zb" onclick="setVfxHol('')">Otomatik</button><button type="button" class="zb" onclick="setVfxHol('tr')">Millî Bayram</button><button type="button" class="zb" onclick="setVfxHol('ny')">Yılbaşı</button><button type="button" class="zb" onclick="setVfxHol('nov10')">10 Kasım</button></div></div>
@@ -2896,12 +2899,12 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  </div>
  <h4 class="mh col" data-sec="app" role="button" tabindex="0" aria-expanded="false">Uygulama ve veriler<svg class="ic mh-ch" aria-hidden="true"><use href="#i-chev"/></svg></h4>
  <div class="mcard">
-  <button class="mrow" onclick="installApp()"><svg class="ic"><use href="#i-download"/></svg><span class="ml">Ana ekrana ekle</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
-  <button class="mrow" onclick="backupData()"><svg class="ic"><use href="#i-download"/></svg><span class="ml-col"><span class="ml">Yedek al</span><small id="lastbk" class="ml-sub"></small></span><svg class="ic ch"><use href="#i-chev"/></svg></button>
-  <button class="mrow" onclick="document.getElementById('rf').click()"><svg class="ic"><use href="#i-upload"/></svg><span class="ml">Yedeği geri yükle</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
+  <button class="mrow" id="installAppRow" onclick="installApp()"><svg class="ic"><use href="#i-download"/></svg><span class="ml">Ana ekrana ekle</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
+  <button class="mrow" data-founder-row="1" onclick="backupData()"><svg class="ic"><use href="#i-download"/></svg><span class="ml-col"><span class="ml">Yedek al</span><small id="lastbk" class="ml-sub"></small></span><svg class="ic ch"><use href="#i-chev"/></svg></button>
+  <button class="mrow" data-founder-row="1" onclick="document.getElementById('rf').click()"><svg class="ic"><use href="#i-upload"/></svg><span class="ml">Yedeği geri yükle</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
   <button class="mrow" onclick="go('privacy')"><svg class="ic"><use href="#i-shield"/></svg><span class="ml">Gizlilik ve veriler</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
   <button class="mrow" onclick="go('about')"><svg class="ic"><use href="#i-info"/></svg><span class="ml">Hakkında ve yenilikler</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
-  <button class="mrow danger" onclick="resetAllData()"><svg class="ic"><use href="#i-trash"/></svg><span class="ml">Verileri sıfırla</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
+  <button class="mrow danger" data-founder-row="1" onclick="resetAllData()"><svg class="ic"><use href="#i-trash"/></svg><span class="ml">Verileri sıfırla</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
  </div>
  <input type="file" id="rf" accept=".json,application/json" hidden>
  <button class="btn r" style="margin-top:20px" onclick="go('login')">Çıkış yap</button>
@@ -15308,6 +15311,225 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
       }
     } catch (_) {}
   };
+})();
+</script>
+
+<style>
+/* === VT-SETTINGS-CLEANUP === */
+[data-founder-row="1"]{display:none!important}
+html.vt-is-founder [data-founder-row="1"]{display:flex!important}
+html.vt-is-founder #sysNotifRow[data-hide-nt="1"]{display:none!important}
+html.vt-is-installed #installAppRow{display:none!important}
+.vt-th-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;border:1px solid rgba(255,255,255,.35)}
+#vtThemeBg,#vtInstBg{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#vtThemeBg.on,#vtInstBg.on{display:flex}
+.vt-sheet-card{width:100%;max-width:380px;max-height:84vh;overflow-y:auto;background:var(--card,#181818);color:var(--t,#f5f5f5);border:1.5px solid var(--o,#f59e0b);border-radius:22px;padding:18px 16px 14px;box-sizing:border-box;box-shadow:0 18px 46px rgba(0,0,0,.5)}
+.vt-sheet-hd{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.vt-sheet-hd h3{margin:0;font-size:18px;font-weight:800}
+.vt-sheet-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line,rgba(255,255,255,.22));background:rgba(128,128,128,.12);color:inherit;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.vt-th-list{display:flex;flex-direction:column;gap:7px}
+.vt-th-opt{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:14px;border:1.5px solid var(--line,rgba(255,255,255,.16));background:rgba(128,128,128,.07);color:inherit;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;text-align:left;box-sizing:border-box}
+.vt-th-opt.on{border-color:var(--o,#f59e0b);background:color-mix(in srgb,var(--o,#f59e0b) 15%,transparent)}
+.vt-th-sw{width:18px;height:18px;border-radius:50%;flex:none;border:1.5px solid rgba(255,255,255,.35)}
+.vt-th-chk{margin-left:auto;width:18px;height:18px;color:var(--o,#f59e0b);flex:none;opacity:0}
+.vt-th-opt.on .vt-th-chk{opacity:1}
+.vt-inst-step{display:flex;gap:10px;align-items:flex-start;padding:10px 11px;border-radius:12px;background:rgba(128,128,128,.08);margin-bottom:8px;font-size:13.5px;line-height:1.4}
+.vt-inst-step b{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--o,#f59e0b);color:#111;font-size:12px;flex:none;margin-top:1px}
+</style>
+<div id="vtThemeBg" onclick="if(event.target===this)closeThemeSheet()">
+ <div class="vt-sheet-card" role="dialog" aria-modal="true" aria-label="Tema Seç">
+  <div class="vt-sheet-hd"><h3>Tema Seç</h3><button type="button" class="vt-sheet-x" onclick="closeThemeSheet()" aria-label="Kapat">&times;</button></div>
+  <div class="vt-th-list" id="vtThemeList"></div>
+ </div>
+</div>
+<div id="vtInstBg" onclick="if(event.target===this)closeInstSheet()">
+ <div class="vt-sheet-card" role="dialog" aria-modal="true" aria-label="Ana ekrana ekle">
+  <div class="vt-sheet-hd"><h3>Ana ekrana ekle</h3><button type="button" class="vt-sheet-x" onclick="closeInstSheet()" aria-label="Kapat">&times;</button></div>
+  <p style="margin:0 0 12px;font-size:13.5px;opacity:.85;line-height:1.4" id="vtInstIntro"></p>
+  <div id="vtInstSteps"></div>
+  <button type="button" class="btn g" style="margin-top:8px" onclick="closeInstSheet()">Tamam</button>
+ </div>
+</div>
+<script>
+(function(){
+  var FOUNDER = 'bluejder0007@gmail.com';
+  var THEMES = [
+    { id:'light',  name:'Gündüz',          dot:'#f5f5f5' },
+    { id:'dark',   name:'Gece',            dot:'#1b5e3c' },
+    { id:'cyber',  name:'Siber Sürüş (HUD)', dot:'#39ff88' },
+    { id:'carbon', name:'Karbon Pro (Yarış)', dot:'#d4ff00' },
+    { id:'ice',    name:'Karbon & Buz',    dot:'#38bdf8' },
+    { id:'mugla',  name:'Muğla',           dot:'#e88d4f' },
+    { id:'tr',     name:'Kırmızı-Beyaz',   dot:'#ff4d5a' },
+    { id:'fan',    name:'Sarı-Kırmızı',    dot:'#fdb912' },
+    { id:'bjk',    name:'Siyah-Beyaz',     dot:'#e5e7eb' }
+  ];
+
+  function curThemeId() {
+    var root = document.documentElement;
+    if (root.dataset.fan === '1') return 'fan';
+    return root.dataset.t || 'dark';
+  }
+
+  function syncThemePill() {
+    var id = curThemeId();
+    var th = THEMES.filter(function(x){ return x.id === id; })[0] || THEMES[1];
+    var lbl = document.getElementById('curThemeLbl');
+    var dot = document.getElementById('curThemeDot');
+    if (lbl) lbl.textContent = th.name;
+    if (dot) dot.style.background = th.dot;
+  }
+
+  function renderThemeList() {
+    var box = document.getElementById('vtThemeList');
+    if (!box) return;
+    var cur = curThemeId();
+    var h = '';
+    THEMES.forEach(function(t) {
+      var on = (t.id === cur);
+      h += '<button type="button" class="vt-th-opt' + (on ? ' on' : '') + '" onclick="pickVtTheme(\'' + t.id + '\')">'
+        + '<span class="vt-th-sw" style="background:' + t.dot + '"></span>'
+        + '<span>' + t.name + '</span>'
+        + '<svg class="vt-th-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
+        + '</button>';
+    });
+    box.innerHTML = h;
+  }
+
+  window.openThemeSheet = function() {
+    renderThemeList();
+    var bg = document.getElementById('vtThemeBg');
+    if (bg) bg.classList.add('on');
+  };
+  window.closeThemeSheet = function() {
+    var bg = document.getElementById('vtThemeBg');
+    if (bg) bg.classList.remove('on');
+  };
+  window.pickVtTheme = function(id) {
+    try {
+      if (id === 'fan') {
+        if (typeof setFan === 'function') setFan(true);
+        try { localStorage.setItem('vfan', '1'); } catch (_) {}
+      } else {
+        if (typeof setFan === 'function') setFan(false);
+        try { localStorage.setItem('vfan', '0'); } catch (_) {}
+        if (typeof setTheme === 'function') setTheme(id);
+        try { localStorage.setItem('vt', id); } catch (_) {}
+      }
+      if (typeof veApplySkin === 'function') try { veApplySkin(); } catch (_) {}
+      if (typeof syncThemeSwitches === 'function') try { syncThemeSwitches(); } catch (_) {}
+    } catch (_) {}
+    syncThemePill();
+    renderThemeList();
+    window.closeThemeSheet();
+  };
+
+  // Detect whether app is already installed (APK/TWA/standalone PWA)
+  function isAppInstalled() {
+    try {
+      if (window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches)) return true;
+      if (window.navigator && window.navigator.standalone === true) return true;
+      if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function syncInstalledUi() {
+    document.documentElement.classList.toggle('vt-is-installed', isAppInstalled());
+  }
+  window.addEventListener('appinstalled', function() {
+    document.documentElement.classList.add('vt-is-installed');
+    if (typeof toast === 'function') toast('VELESBITEAM ana ekrana eklendi!');
+  });
+
+  window.closeInstSheet = function() {
+    var bg = document.getElementById('vtInstBg');
+    if (bg) bg.classList.remove('on');
+  };
+
+  // Reliable browser-aware "Ana ekrana ekle"
+  var _deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault();
+    _deferredPrompt = e;
+    try { window.dp = e; } catch (_) {}
+  });
+
+  window.installApp = function() {
+    if (isAppInstalled()) {
+      if (typeof toast === 'function') toast('Uygulama zaten cihazında kurulu.');
+      syncInstalledUi();
+      return;
+    }
+    var p = _deferredPrompt || (typeof window.dp !== 'undefined' ? window.dp : null);
+    if (p && typeof p.prompt === 'function') {
+      p.prompt();
+      if (p.userChoice && typeof p.userChoice.then === 'function') {
+        p.userChoice.then(function(res) {
+          _deferredPrompt = null;
+          try { window.dp = null; } catch (_) {}
+          if (res && res.outcome === 'accepted') {
+            document.documentElement.classList.add('vt-is-installed');
+            if (typeof toast === 'function') toast('VELESBITEAM ana ekrana eklendi!');
+          }
+        }).catch(function() {});
+      } else {
+        _deferredPrompt = null;
+      }
+      return;
+    }
+    // Show clear browser-specific guide modal
+    var ua = (navigator.userAgent || '').toLowerCase();
+    var isIos = /iphone|ipad|ipod/.test(ua);
+    var intro = document.getElementById('vtInstIntro');
+    var steps = document.getElementById('vtInstSteps');
+    if (isIos) {
+      if (intro) intro.textContent = 'iPhone / iPad üzerinden uygulamayı ana ekrana eklemek için Safari’de şu iki adımı izle:';
+      if (steps) steps.innerHTML =
+        '<div class="vt-inst-step"><b>1</b><span>Ekranın altındaki <strong>Paylaş</strong> simgesine (yukarı oklu kutu) dokun.</span></div>'
+        + '<div class="vt-inst-step"><b>2</b><span>Listeden <strong>Ana Ekrana Ekle</strong> seçeneğini seç ve <strong>Ekle</strong> de.</span></div>';
+    } else {
+      if (intro) intro.textContent = 'Tarayıcıdan tek dokunuşla kurmak için:';
+      if (steps) steps.innerHTML =
+        '<div class="vt-inst-step"><b>1</b><span>Tarayıcının sağ üst köşesindeki <strong>üç nokta (⋮)</strong> menüsüne dokun.</span></div>'
+        + '<div class="vt-inst-step"><b>2</b><span><strong>Uygulamayı yükle</strong> veya <strong>Ana ekrana ekle</strong> seçeneğini seçip onayla.</span></div>';
+    }
+    var bg = document.getElementById('vtInstBg');
+    if (bg) bg.classList.add('on');
+  };
+
+  // Founder-only visibility gate for Bildirim testi, Yedek al, Yedeği geri yükle, Verileri sıfırla
+  function syncFounderRows() {
+    var f = false;
+    try {
+      var u = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+      f = !!(u && (u.email || '').toLowerCase() === FOUNDER);
+    } catch (_) {}
+    document.documentElement.classList.toggle('vt-is-founder', f);
+    var ntRow = document.getElementById('sysNotifRow');
+    if (ntRow) {
+      var allowNt = f && ('Notification' in window) && Notification.permission === 'granted';
+      ntRow.dataset.hideNt = allowNt ? '0' : '1';
+    }
+  }
+
+  // Keep pill synced whenever theme attribute changes
+  try {
+    new MutationObserver(syncThemePill).observe(document.documentElement, { attributes: true, attributeFilter: ['data-t', 'data-fan'] });
+  } catch (_) {}
+
+  function init() {
+    syncThemePill();
+    syncInstalledUi();
+    syncFounderRows();
+    try {
+      if (typeof firebase !== 'undefined' && firebase.auth) {
+        firebase.auth().onAuthStateChanged(function() { syncFounderRows(); });
+      }
+    } catch (_) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
 </script>
 </body></html>
