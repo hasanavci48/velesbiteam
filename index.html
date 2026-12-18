@@ -15121,4 +15121,92 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
   else bindPP();
 })();
 </script>
+
+<script>
+/* === FIREBASE-PW-PHONE-SYNC === */
+(function(){
+  var _origLoadPw = window.loadPw;
+  window.loadPw = function() {
+    if (_origLoadPw) _origLoadPw.apply(this, arguments);
+    try {
+      var u = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+      var w = document.getElementById('pw0w');
+      if (w && u) w.style.display = 'block';
+    } catch (_) {}
+  };
+
+  var _origSavePw = window.savePw;
+  window.savePw = function() {
+    var u = null;
+    try {
+      u = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+    } catch (_) {}
+    if (!u || !u.email) {
+      if (_origSavePw) return _origSavePw.apply(this, arguments);
+      return;
+    }
+    var v0 = (document.getElementById('pw0').value || '');
+    var v1 = (document.getElementById('pw1').value || '');
+    var v2 = (document.getElementById('pw2').value || '');
+    if (!v0) { toast('Mevcut şifreni girin.'); return; }
+    if (v1.length < 6) { toast('Yeni şifre en az 6 karakter olmalı.'); return; }
+    if (v1 !== v2) { toast('Yeni şifreler eşleşmiyor.'); return; }
+
+    var cred = firebase.auth.EmailAuthProvider.credential(u.email, v0);
+    toast('Şifre güncelleniyor...');
+    u.reauthenticateWithCredential(cred).then(function() {
+      return u.updatePassword(v1);
+    }).then(function() {
+      try {
+        if (typeof profile === 'object' && profile && typeof pwHash === 'function') {
+          profile.pw = pwHash(v1);
+          if (typeof saveLocalProfile === 'function') saveLocalProfile();
+        }
+      } catch (_) {}
+      if (typeof window.loadPw === 'function') window.loadPw();
+      if (typeof syncLoginPw === 'function') syncLoginPw();
+      toast('Şifren tüm cihazlarda güncellendi!');
+    }).catch(function(err) {
+      var code = (err && err.code) ? String(err.code) : '';
+      if (code === 'auth/wrong-password' || code === 'auth/invalid-credential' || code === 'auth/invalid-login-credentials') {
+        toast('Mevcut şifre hatalı.');
+      } else if (code === 'auth/weak-password') {
+        toast('Yeni şifre en az 6 karakter olmalı.');
+      } else if (code === 'auth/requires-recent-login') {
+        toast('Güvenlik için çıkış yapıp tekrar giriş yaparak dene.');
+      } else if (code === 'auth/too-many-requests') {
+        toast('Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.');
+      } else {
+        toast('Şifre değiştirilemedi. İnternet bağlantını kontrol et.');
+      }
+    });
+  };
+
+  var _origSavePhone = window.savePhone;
+  window.savePhone = function() {
+    var inp = document.getElementById('newph');
+    var raw = inp ? inp.value : '';
+    var d = (typeof normPhone === 'function') ? normPhone(raw) : '';
+    if (!d) {
+      toast('Geçerli bir cep telefonu girin (5xx xxx xx xx).');
+      return;
+    }
+    var formatted = (typeof fmtPhone === 'function') ? fmtPhone(d) : d;
+    if (_origSavePhone) _origSavePhone.apply(this, arguments);
+    try {
+      var u = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+      if (u && firebase.firestore) {
+        firebase.firestore().collection('users').doc(u.uid).set({
+          phone: formatted,
+          updatedAt: Date.now()
+        }, { merge: true }).then(function() {
+          toast('Telefon numaran kaydedildi ve hesabınla eşitlendi.');
+        }).catch(function() {
+          toast('Telefon yalnızca bu cihazda kaydedildi.');
+        });
+      }
+    } catch (_) {}
+  };
+})();
+</script>
 </body></html>
