@@ -3131,7 +3131,7 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <div class="two">
   <div class="fld "><label>Ad</label><input id="f_n"></div><div class="fld "><label>Soyad</label><input id="f_s"></div>
   <div class="fld "><label>Telefon</label><div class="ph-row"><button type="button" class="cc-btn" onclick="openCcPick(this)"><span class="cc-f">🇹🇷</span><span class="cc-d">+90</span><i class="cc-ar"><svg class="ic" aria-hidden="true"><use href="#i-chev-soft"/></svg></i></button><input id="f_ph" inputmode="tel"></div></div><div class="fld "><label>Doğum Tarihi</label><input type="hidden" id="f_dob"><button type="button" class="cal-pick-btn" id="f_dobPickBtn" onclick="openCalPicker('f_dob',true)"><span class="cal-pick-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="cal-pick-txt" id="f_dobPickTxt">Tarih seç</span></span><span class="cal-pick-ch"><svg class="ic" aria-hidden="true"><use href="#i-chev-soft"/></svg></span></button></div>
-  <div class="fld "><label>Şehir</label><input id="f_city"></div><div class="fld "><label>Beden Türü</label><select id="f_size"><option value="">Lütfen seçiniz</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></div>
+  <div class="fld "><label>Şehir</label><input id="f_city" list="vtCityList" placeholder="Şehir seç veya yaz..." autocomplete="off"></div><div class="fld "><label>Beden Türü</label><select id="f_size"><option value="">Lütfen seçiniz</option><option value="XS">XS</option><option value="S">S</option><option value="M">M</option><option value="L">L</option><option value="XL">XL</option><option value="XXL">XXL</option></select></div>
   <div class="fld "><label>Cinsiyet</label><select id="f_gen"><option value="">Lütfen seçiniz</option><option value="Erkek">Erkek</option><option value="Kadın">Kadın</option></select></div><div class="fld "><label>Topluluk veya Kulüp</label><input id="f_club"></div>
  </div>
  <div class="fld full"><label>Instagram</label><input id="f_ig"></div>
@@ -3217,13 +3217,14 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
  <h2>Gizlilik ve veriler</h2>
  <div class="mcard pv">
-  <p><svg class="ic"><use href="#i-lock"/></svg><span>Profilin, sürüşlerin, hikayelerin, rotaların ve sohbetin kulüp hesabınla güvenle eşitlenir. Garaj ve kişisel ayarların bu cihazda da saklanır.</span></p>
-  <p><svg class="ic"><use href="#i-users"/></svg><span>Kimlik numarası ve sağlık bilgisi istenmez.</span></p>
-  <p><svg class="ic"><use href="#i-photo"/></svg><span>Hikayeler 24 saat sonra silinir ve başka üyelere görünmez.</span></p>
-  <p><svg class="ic"><use href="#i-download"/></svg><span>Tarayıcı verisini silersen bilgilerin gider. Profil sayfasındaki Yedek al ile kopyasını saklayabilirsin.</span></p>
-  <p><svg class="ic"><use href="#i-phone"/></svg><span>Şifre, hesap güvenliği değil, basit bir cihaz içi korumadır.</span></p>
+  <p><svg class="ic"><use href="#i-lock"/></svg><span>Hesabın ve temel kulüp verilerin (ad, profil, şehir, sıralama, hikayeler, rotalar, etkinlik katılımları ve sohbet) Firebase altyapısında şifreli bağlantı ile saklanır ve tüm cihazlarında eşitlenir.</span></p>
+  <p><svg class="ic"><use href="#i-users"/></svg><span>Kimlik numarası, kart bilgisi ve sağlık bilgisi kesinlikle istenmez.</span></p>
+  <p><svg class="ic"><use href="#i-compass"/></svg><span>Konum (GPS) yalnızca sen Gece Kokpiti ile sürüş başlattığında cihazında mesafe ve hız ölçmek için kullanılır; canlı konumun diğer üyelerle paylaşılmaz.</span></p>
+  <p><svg class="ic"><use href="#i-photo"/></svg><span>Paylaşılan hikayeler 24 saat sonra otomatik olarak kaldırılır.</span></p>
+  <p><svg class="ic"><use href="#i-shield"/></svg><span>Hesap şifren Firebase Authentication ile korunur; istediğin zaman şifre değiştirme veya e-posta ile sıfırlama yapabilirsin.</span></p>
+  <p><svg class="ic"><use href="#i-trash"/></svg><span>Aşağıdaki buton yalnızca bu cihazdaki yerel kayıtları (garaj, kişisel ayarlar ve önbellek) temizler. Bulut hesabının tamamen silinmesini kulüp yöneticisinden talep edebilirsin.</span></p>
  </div>
- <button class="dng" onclick="wipeAll()">Tüm verilerimi sil</button>
+ <button class="dng" onclick="vtConfirmAction('Cihazdaki yerel veriler ve önbellek temizlensin mi? Kulüp hesabın silinmez.', function(){ wipeAllNoConfirm(); }, {title:'Yerel verileri temizle', ok:'Temizle', danger:true})">Cihazdaki yerel verileri sil</button>
 </section>
 <section class="scr" id="calc">
  <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
@@ -3332,9 +3333,9 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
 
  <div class="adm-card">
   <h4>Etkinlik Ekle</h4>
-  <div class="fld full"><label>Tarih</label><input id="admEvDate" type="date"></div>
+  <div class="fld full"><label>Tarih</label><input type="hidden" id="admEvDate"><button type="button" class="cal-pick-btn" id="admEvDatePickBtn" onclick="openCalPicker('admEvDate',true)"><span class="cal-pick-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg><span class="cal-pick-txt empty" id="admEvDatePickTxt">Tarih seç</span></span><span class="cal-pick-ch"><svg class="ic" aria-hidden="true"><use href="#i-chev-soft"/></svg></span></button></div>
   <div class="fld full"><label>Etkinlik Adı</label><input id="admEvTitle" placeholder="Örn: Akyaka Sabah Sürüşü"></div>
-  <div class="fld full"><label>Yer</label><input id="admEvPlace" placeholder="Örn: Muğla / Akyaka"></div>
+  <div class="fld full"><label>Yer</label><input id="admEvPlace" list="vtPlaceList" placeholder="Şehir / ilçe seç veya yaz..." autocomplete="off"></div>
   <div class="fld full"><label>Açıklama / Detay (isteğe bağlı)</label><textarea id="admEvDesc" rows="2" placeholder="Buluşma saati, parkur, detaylar..."></textarea></div>
   <button type="button" class="btn g" onclick="admAddEvent()">Etkinlik Ekle</button>
   <label class="adm-mgmt-tog" style="display:flex;align-items:center;gap:8px;margin:14px 0 6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(128,128,128,.08)"><input type="checkbox" id="admRsvpVis" onchange="admToggleRsvpVis(this.checked)"><span>Katılımcı listesini üyelere göster</span></label>
@@ -3392,7 +3393,14 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <header><button class="back" onclick="go('profile')" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button><img class="logo s" data-lg alt=""></header>
  <div class="abl"><img data-lg alt=""><h2>VELESBITEAM</h2><p class="muted" id="ver"></p></div>
  <h4 class="mh">Bu sürümde neler var</h4>
- <div class="mcard pv"><p><svg class="ic"><use href="#i-bike"/></svg><span>Hikaye kamerası ve düzenleyici: yazı, çizim, etiket ve emoji</span></p><p><svg class="ic"><use href="#i-cal"/></svg><span>Sürüş kayıtları, 7 günlük grafik ve madalyalar</span></p><p><svg class="ic"><use href="#i-garage"/></svg><span>Garaj ve bakım hatırlatması</span></p><p><svg class="ic"><use href="#i-qr"/></svg><span>Üye kartı ve QR</span></p><p><svg class="ic"><use href="#i-calc"/></svg><span>Araçlar: lastik basıncı, varış süresi ve kalori</span></p><p><svg class="ic"><use href="#i-lock"/></svg><span>Gizlilik sayfası ve yedek alma</span></p></div>
+ <div class="mcard pv">
+  <p><svg class="ic"><use href="#i-chat"/></svg><span>Canlı kulüp sohbeti, Yönetim Odası ve 24 saatlik hikayeler</span></p>
+  <p><svg class="ic"><use href="#i-bike"/></svg><span>Gece Kokpiti, canlı GPS sürüş ölçer, ekran kilidi, zil, korna ve çakar</span></p>
+  <p><svg class="ic"><use href="#i-cal"/></svg><span>Etkinlik takvimi, canlı katılım listesi ve anlık kulüp bildirimleri</span></p>
+  <p><svg class="ic"><use href="#i-trophy"/></svg><span>Haftalık ve toplam km Top 10 sıralama, üye profil kartları ve VT numarası</span></p>
+  <p><svg class="ic"><use href="#i-garage"/></svg><span>Garaj, bakım hatırlatmaları, haftanın rotası ve sürüş araçları</span></p>
+  <p><svg class="ic"><use href="#i-moon"/></svg><span>9 farklı tema, Türkçe/İngilizce dil desteği ve canlı kulüp radyosu</span></p>
+ </div>
  <button class="btn g" style="margin-top:16px" onclick="sendFeedback()">Geri bildirim gönder</button>
  <p class="muted" style="text-align:center;margin-top:10px">WhatsApp açılır; mesajı kime göndereceğini sen seçersin.</p>
  <button type="button" class="sig-about" onclick="vgOpenSecretSnake()" style="cursor:pointer;border:1px solid var(--soft2)"><img class="sig-badge" data-sig alt="hasanavci48"><span class="sig-name">hasanavci48</span></button>
@@ -5592,7 +5600,7 @@ function calDotsHtml(d){
 
 var CPK={id:'',y:new Date().getFullYear(),m:new Date().getMonth(),clear:false};
 function syncCalBtns(){
- ['rd','gd','f_dob'].forEach(function(id){
+ ['rd','gd','f_dob','admEvDate'].forEach(function(id){
   var inp=document.getElementById(id),txt=document.getElementById(id+'PickTxt');
   if(!inp||!txt)return;
   var v=(inp.value||'').trim();
@@ -12762,17 +12770,16 @@ function openBioPinSetup(){
    desc: desc.slice(0, 600),
    t: Date.now()
   }).then(function() {
-   ['admEvDate', 'admEvTitle', 'admEvPlace', 'admEvDesc'].forEach(function(id) { document.getElementById(id).value = ''; });
+   ['admEvDate', 'admEvTitle', 'admEvPlace', 'admEvDesc'].forEach(function(id) { document.getElementById(id).value = ''; }); if (typeof syncCalBtns === 'function') syncCalBtns();
    toast('Etkinlik yayınlandı!');
   }).catch(function() { toast('Etkinlik eklenemedi. Kuralları kontrol edin.'); });
  };
 
  window.admDelEvent = function(fid) {
   if ((!isAdm() && !window.MY_MOD) || !admDb || !fid) return;
-  if (!confirm('Bu etkinlik silinsin mi?')) return;
-  admDb.collection('events').doc(fid).delete().then(function() {
-   toast('Etkinlik silindi.');
-  }).catch(function() { toast('Etkinlik silinemedi.'); });
+  vtConfirmAction('Bu etkinlik tüm üyelerden silinsin mi?', function() {
+   admDb.collection('events').doc(fid).delete().then(function() { toast('Etkinlik silindi.'); }).catch(function() { toast('Etkinlik silinemedi.'); });
+  }, {title:'Etkinliği sil', ok:'Evet, sil', danger:true});
  };
 
  window.admAddNotif = function() {
@@ -12796,10 +12803,9 @@ function openBioPinSetup(){
 
  window.admDelNotif = function(fid) {
   if ((!isAdm() && !window.MY_MOD) || !admDb || !fid) return;
-  if (!confirm('Bu duyuru silinsin mi?')) return;
-  admDb.collection('notifs').doc(fid).delete().then(function() {
-   toast('Duyuru silindi.');
-  }).catch(function() { toast('Duyuru silinemedi.'); });
+  vtConfirmAction('Bu duyuru silinsin mi?', function() {
+   admDb.collection('notifs').doc(fid).delete().then(function() { toast('Duyuru silindi.'); }).catch(function() { toast('Duyuru silinemedi.'); });
+  }, {title:'Duyuruyu sil', ok:'Evet, sil', danger:true});
  };
 
  window.admSaveClubCfg = function() {
@@ -13168,10 +13174,9 @@ function openBioPinSetup(){
 
  window.admDelStory = function(fid) {
   if ((!isAdm() && !window.MY_MOD) || !stDb || !fid) return;
-  if (!confirm('Bu hikaye tüm üyelerin ekranından silinsin mi?')) return;
-  stDb.collection('stories').doc(fid).delete().then(function() {
-   toast('Hikaye silindi.');
-  }).catch(function() { toast('Hikaye silinemedi.'); });
+  vtConfirmAction('Bu hikaye tüm üyelerin ekranından silinsin mi?', function() {
+   stDb.collection('stories').doc(fid).delete().then(function() { toast('Hikaye silindi.'); }).catch(function() { toast('Hikaye silinemedi.'); });
+  }, {title:'Hikayeyi sil', ok:'Evet, sil', danger:true});
  };
 
  window.admClearAllStories = function() {
@@ -15058,10 +15063,9 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
 
   window.admDelRoutePanel = function(fid) {
     if (!ppCanPanel() || typeof firebase === 'undefined') return;
-    if (!confirm('Bu rota önerisi silinsin mi?')) return;
-    firebase.firestore().collection('routes').doc(fid).delete().then(function() {
-      toast('Rota silindi.');
-    }).catch(function() { toast('Rota silinemedi.'); });
+    vtConfirmAction('Bu rota önerisi silinsin mi?', function() {
+      firebase.firestore().collection('routes').doc(fid).delete().then(function() { toast('Rota silindi.'); }).catch(function() { toast('Rota silinemedi.'); });
+    }, {title:'Rotayı sil', ok:'Evet, sil', danger:true});
   };
 
   window.admCopyRsvp = function(evDate, evTitle) {
@@ -15532,4 +15536,324 @@ html.vt-is-installed #installAppRow{display:none!important}
   else init();
 })();
 </script>
+
+<datalist id="vtCityList">
+ <option value="Adana"><option value="Adıyaman"><option value="Afyonkarahisar"><option value="Ağrı"><option value="Aksaray"><option value="Amasya"><option value="Ankara"><option value="Antalya"><option value="Ardahan"><option value="Artvin"><option value="Aydın">
+ <option value="Balıkesir"><option value="Bartın"><option value="Batman"><option value="Bayburt"><option value="Bilecik"><option value="Bingöl"><option value="Bitlis"><option value="Bolu"><option value="Burdur"><option value="Bursa">
+ <option value="Çanakkale"><option value="Çankırı"><option value="Çorum"><option value="Denizli"><option value="Diyarbakır"><option value="Düzce"><option value="Edirne"><option value="Elazığ"><option value="Erzincan"><option value="Erzurum"><option value="Eskişehir">
+ <option value="Gaziantep"><option value="Giresun"><option value="Gümüşhane"><option value="Hakkari"><option value="Hatay"><option value="Iğdır"><option value="Isparta"><option value="İstanbul"><option value="İzmir">
+ <option value="Kahramanmaraş"><option value="Karabük"><option value="Karaman"><option value="Kars"><option value="Kastamonu"><option value="Kayseri"><option value="Kilis"><option value="Kırıkkale"><option value="Kırklareli"><option value="Kırşehir"><option value="Kocaeli"><option value="Konya"><option value="Kütahya">
+ <option value="Malatya"><option value="Manisa"><option value="Mardin"><option value="Mersin"><option value="Muğla"><option value="Muş"><option value="Nevşehir"><option value="Niğde"><option value="Ordu"><option value="Osmaniye">
+ <option value="Rize"><option value="Sakarya"><option value="Samsun"><option value="Siirt"><option value="Sinop"><option value="Sivas"><option value="Şanlıurfa"><option value="Şırnak">
+ <option value="Tekirdağ"><option value="Tokat"><option value="Trabzon"><option value="Tunceli"><option value="Uşak"><option value="Van"><option value="Yalova"><option value="Yozgat"><option value="Zonguldak">
+</datalist>
+<datalist id="vtPlaceList">
+ <option value="Muğla / Menteşe"><option value="Muğla / Yenice"><option value="Muğla / Akyaka"><option value="Muğla / Ula"><option value="Muğla / Marmaris"><option value="Muğla / Fethiye"><option value="Muğla / Bodrum"><option value="Muğla / Datça"><option value="Muğla / Köyceğiz"><option value="Muğla / Dalyan"><option value="Muğla / Yatağan"><option value="Muğla / Milas"><option value="Muğla / Ortaca"><option value="Muğla / Dalaman">
+ <option value="İzmir"><option value="Antalya"><option value="Aydın"><option value="Denizli"><option value="İstanbul"><option value="Ankara"><option value="Bursa">
+</datalist>
+<style>
+/* === VT-POLISH-PACK === */
+#vtCfmBg{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+#vtCfmBg.on{display:flex}
+.vt-cfm-card{width:100%;max-width:340px;background:var(--card,#181818);color:var(--t,#f5f5f5);border:1.5px solid var(--o,#f59e0b);border-radius:22px;padding:20px 18px 16px;box-sizing:border-box;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.vt-cfm-card h4{margin:0 0 8px;font-size:17px;font-weight:800}
+.vt-cfm-card p{margin:0 0 18px;font-size:14px;line-height:1.45;opacity:.88}
+.vt-cfm-btns{display:flex;gap:10px}
+.vt-cfm-btns button{flex:1;min-height:42px;border-radius:13px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;border:1.5px solid var(--line,rgba(255,255,255,.2));background:rgba(128,128,128,.12);color:inherit}
+.vt-cfm-btns button.ok{border-color:var(--o,#f59e0b);background:var(--o,#f59e0b);color:#111}
+.vt-cfm-btns button.ok.danger{border-color:#dc2626;background:#dc2626;color:#fff}
+</style>
+<div id="vtCfmBg" onclick="if(event.target===this)vtConfirmClose()">
+ <div class="vt-cfm-card" role="dialog" aria-modal="true" aria-labelledby="vtCfmTitle">
+  <h4 id="vtCfmTitle">Onay</h4>
+  <p id="vtCfmMsg"></p>
+  <div class="vt-cfm-btns">
+   <button type="button" onclick="vtConfirmClose()">Vazgeç</button>
+   <button type="button" class="ok" id="vtCfmOk">Onayla</button>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+  var _cb = null;
+  window.vtConfirmAction = function(msg, onYes, opts) {
+    opts = opts || {};
+    _cb = (typeof onYes === 'function') ? onYes : null;
+    var bg = document.getElementById('vtCfmBg');
+    var ti = document.getElementById('vtCfmTitle');
+    var ms = document.getElementById('vtCfmMsg');
+    var ok = document.getElementById('vtCfmOk');
+    if (!bg || !ti || !ms || !ok) { if (_cb) _cb(); return; }
+    ti.textContent = opts.title || 'Onay';
+    ms.textContent = String(msg || '');
+    ok.textContent = opts.ok || 'Onayla';
+    ok.classList.toggle('danger', !!opts.danger);
+    ok.onclick = function() {
+      var fn = _cb;
+      window.vtConfirmClose();
+      if (fn) fn();
+    };
+    bg.classList.add('on');
+  };
+  window.vtConfirmClose = function() {
+    _cb = null;
+    var bg = document.getElementById('vtCfmBg');
+    if (bg) bg.classList.remove('on');
+  };
+  window.wipeAllNoConfirm = function() {
+    try { localStorage.clear(); } catch (_) {}
+    if (typeof toast === 'function') toast('Yerel veriler temizlendi, yenileniyor...');
+    setTimeout(function() { location.reload(); }, 450);
+  };
+})();
+</script>
+
+<!-- === VT-CUSTOM-PICKERS === -->
+<style>
+.vt-sel-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important}
+.vt-sel-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 13px;border-radius:12px;border:1px solid var(--line,rgba(255,255,255,.16));background:var(--card2,var(--inp,rgba(128,128,128,.08)));color:var(--t,inherit);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer;box-sizing:border-box;min-height:46px;line-height:1.25;-webkit-tap-highlight-color:transparent;transition:border-color .15s ease,background .15s ease}
+.vt-sel-btn:active{transform:scale(.99);border-color:var(--o,#f59e0b)}
+.vt-sel-btn:focus-visible{outline:2px solid var(--o,#f59e0b);outline-offset:1px}
+.vt-sel-btn .vt-sel-txt{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt-sel-btn .vt-sel-txt.empty{color:var(--m,#9ca3af);font-weight:500}
+.vt-sel-btn .vt-sel-chev{width:18px;height:18px;flex:none;color:var(--m,#9ca3af);display:inline-flex;align-items:center;justify-content:center}
+.vt-sel-btn .vt-sel-chev svg{width:16px;height:16px;display:block}
+/* Compact variant for calendar picker Month/Year bar */
+.cal-pick-ym .vt-sel-btn,.cal-pick-nav .vt-sel-btn{min-height:36px;padding:6px 10px;border-radius:10px;font-size:14px;font-weight:700;gap:4px;width:auto}
+.cal-pick-ym .vt-sel-btn .vt-sel-chev,.cal-pick-nav .vt-sel-btn .vt-sel-chev{width:14px;height:14px}
+.cal-pick-ym .vt-sel-btn .vt-sel-chev svg,.cal-pick-nav .vt-sel-btn .vt-sel-chev svg{width:13px;height:13px}
+/* Compact variant inside admin member list */
+#admUserList .vt-sel-btn,.adm-u-row .vt-sel-btn{min-height:38px;padding:8px 10px;font-size:13px;border-radius:10px}
+/* Profile rank code select */
+.rk-inp.vt-sel-btn{margin-bottom:8px}
+/* Modal sheet matching vtThemeBg */
+#vtSelBg{position:fixed;inset:0;z-index:10025;background:rgba(0,0,0,.66);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#vtSelBg.on{display:flex}
+#vtSelBg .vt-sheet-card{width:100%;max-width:380px;max-height:78vh;display:flex;flex-direction:column;overflow:hidden;background:var(--card,#181818);color:var(--t,#f5f5f5);border:1.5px solid var(--o,#f59e0b);border-radius:22px;padding:16px 15px 14px;box-sizing:border-box;box-shadow:0 18px 46px rgba(0,0,0,.55)}
+#vtSelList{overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:7px;padding:2px 2px 4px;margin:0}
+.vt-sel-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 13px;border-radius:14px;border:1.5px solid var(--line,rgba(255,255,255,.15));background:rgba(128,128,128,.07);color:inherit;font:inherit;font-size:15px;font-weight:700;cursor:pointer;text-align:left;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.vt-sel-opt:active{transform:scale(.99)}
+.vt-sel-opt.on{border-color:var(--o,#f59e0b);background:color-mix(in srgb,var(--o,#f59e0b) 16%,transparent);color:var(--t,inherit)}
+.vt-sel-opt .vt-sel-opt-t{flex:1 1 auto;min-width:0;line-height:1.25}
+.vt-sel-opt .vt-sel-chk{width:18px;height:18px;flex:none;color:var(--o,#f59e0b);opacity:0}
+.vt-sel-opt.on .vt-sel-chk{opacity:1}
+</style>
+<div id="vtSelBg" onclick="if(event.target===this)window.vtSelClose()">
+ <div class="vt-sheet-card" role="dialog" aria-modal="true" aria-labelledby="vtSelTitle">
+  <div class="vt-sheet-hd">
+   <h3 id="vtSelTitle">Seçim yap</h3>
+   <button type="button" class="vt-sheet-x" aria-label="Kapat" onclick="window.vtSelClose()">&times;</button>
+  </div>
+  <div id="vtSelList"></div>
+ </div>
+</div>
+<script>
+(function(){
+  if (window.__vtCustomPickersInit) return;
+  window.__vtCustomPickersInit = true;
+
+  var ACTIVE_SEL = null;
+  var TITLES = {
+    gt: 'Bisiklet türü',
+    gm: 'Bakım süresi',
+    f_rel: 'İlişki',
+    f_size: 'Beden türü',
+    f_gen: 'Cinsiyet',
+    rtz: 'Zorluk seviyesi',
+    c_t: 'Lastik genişliği',
+    c_k: 'Lastik tipi',
+    admAlertLvl: 'Uyarı rengi',
+    rkCodeRole: 'Rütbe seç'
+  };
+
+  var CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+  var CHK_SVG = '<svg class="vt-sel-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function escHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  function trSafe(s){
+    return (typeof tr === 'function') ? tr(s) : s;
+  }
+
+  function getTitleFor(sel){
+    if (!sel) return trSafe('Seçim yap');
+    var t = sel.getAttribute('data-picker-title') || sel.getAttribute('aria-label');
+    if (t && t.trim()) return trSafe(t.trim());
+    if (sel.id && TITLES[sel.id]) return trSafe(TITLES[sel.id]);
+    if (sel.id && sel.id.indexOf('admRl_') === 0) return trSafe('Üye rütbesi');
+    if (sel.closest && sel.closest('#calPickSheet')) {
+      var oc = sel.getAttribute('onchange') || '';
+      if (oc.indexOf('null)') !== -1 && oc.indexOf('(null,') === -1) return trSafe('Ay seç');
+      if (oc.indexOf('(null,') !== -1) return trSafe('Yıl seç');
+    }
+    var box = sel.closest && sel.closest('.fld, .field, label');
+    if (box) {
+      var lbl = box.tagName === 'LABEL' ? box : box.querySelector('label');
+      if (lbl && lbl.textContent && lbl.textContent.trim()) return lbl.textContent.trim();
+    }
+    return trSafe('Seçim yap');
+  }
+
+  function syncBtn(sel){
+    if (!sel || !sel._vtBtn) return;
+    var btn = sel._vtBtn;
+    var txtEl = btn.querySelector('.vt-sel-txt');
+    if (!txtEl) return;
+    var opt = (sel.selectedIndex >= 0 && sel.options[sel.selectedIndex]) ? sel.options[sel.selectedIndex] : null;
+    var label = opt ? (opt.textContent || opt.text || '') : trSafe('Seçim yap');
+    txtEl.textContent = label;
+    var isEmpty = !opt || opt.value === '';
+    txtEl.classList.toggle('empty', isEmpty);
+    btn.disabled = !!sel.disabled;
+  }
+
+  function openSheet(sel){
+    if (!sel || sel.disabled) return;
+    ACTIVE_SEL = sel;
+    var bg = document.getElementById('vtSelBg');
+    var ti = document.getElementById('vtSelTitle');
+    var list = document.getElementById('vtSelList');
+    if (!bg || !ti || !list) return;
+
+    ti.textContent = getTitleFor(sel);
+    var curIdx = sel.selectedIndex;
+    var h = '';
+    for (var i = 0; i < sel.options.length; i++) {
+      var op = sel.options[i];
+      if (op.disabled) continue;
+      var active = (i === curIdx);
+      h += '<button type="button" class="vt-sel-opt' + (active ? ' on' : '') + '" data-idx="' + i + '">' +
+           '<span class="vt-sel-opt-t">' + escHtml(op.textContent || op.text || '') + '</span>' +
+           CHK_SVG +
+           '</button>';
+    }
+    list.innerHTML = h;
+
+    var btns = list.querySelectorAll('.vt-sel-opt');
+    var activeBtn = null;
+    btns.forEach(function(b){
+      if (b.classList.contains('on')) activeBtn = b;
+      b.onclick = function(){
+        var idx = parseInt(b.getAttribute('data-idx'), 10);
+        if (ACTIVE_SEL && !isNaN(idx) && ACTIVE_SEL.options[idx]) {
+          var targetSel = ACTIVE_SEL;
+          var changed = (targetSel.selectedIndex !== idx);
+          targetSel.selectedIndex = idx;
+          syncBtn(targetSel);
+          window.vtSelClose();
+          if (changed) {
+            try { targetSel.dispatchEvent(new Event('input', { bubbles: true })); } catch(_){}
+            try { targetSel.dispatchEvent(new Event('change', { bubbles: true })); } catch(_){}
+          }
+        } else {
+          window.vtSelClose();
+        }
+      };
+    });
+
+    bg.classList.add('on');
+    if (activeBtn && activeBtn.scrollIntoView) {
+      setTimeout(function(){
+        try { activeBtn.scrollIntoView({ block: 'center' }); } catch(_){}
+      }, 20);
+    }
+  }
+
+  window.vtSelClose = function(){
+    var bg = document.getElementById('vtSelBg');
+    if (bg) bg.classList.remove('on');
+    ACTIVE_SEL = null;
+  };
+
+  function enhanceSelect(sel){
+    if (!sel || sel.tagName !== 'SELECT' || sel._vtEnhanced) return;
+    if (sel.multiple) return;
+    if (sel.getAttribute('data-native-select') === '1') return;
+    sel._vtEnhanced = true;
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'vt-sel-btn';
+    if (sel.className) {
+      sel.className.split(/\s+/).forEach(function(c){
+        if (c && c !== 'vt-sel-native') btn.classList.add(c);
+      });
+    }
+    var st = sel.getAttribute('style');
+    if (st) btn.setAttribute('style', st);
+    btn.innerHTML = '<span class="vt-sel-txt"></span><span class="vt-sel-chev">' + CHEV_SVG + '</span>';
+    btn.setAttribute('aria-haspopup', 'dialog');
+    btn.addEventListener('click', function(e){
+      e.preventDefault();
+      e.stopPropagation();
+      openSheet(sel);
+    });
+
+    sel._vtBtn = btn;
+    sel.classList.add('vt-sel-native');
+    sel.setAttribute('tabindex', '-1');
+    sel.setAttribute('aria-hidden', 'true');
+    if (sel.parentNode) {
+      sel.parentNode.insertBefore(btn, sel.nextSibling);
+    }
+    syncBtn(sel);
+  }
+
+  function scanAll(root){
+    var scope = root || document;
+    if (scope.tagName === 'SELECT') { enhanceSelect(scope); return; }
+    if (!scope.querySelectorAll) return;
+    var list = scope.querySelectorAll('select');
+    for (var i = 0; i < list.length; i++) enhanceSelect(list[i]);
+  }
+
+  function syncAll(){
+    var list = document.querySelectorAll('select');
+    for (var i = 0; i < list.length; i++) {
+      if (!list[i]._vtEnhanced) enhanceSelect(list[i]);
+      else syncBtn(list[i]);
+    }
+  }
+
+  document.addEventListener('change', function(e){
+    if (e.target && e.target.tagName === 'SELECT') syncBtn(e.target);
+  }, true);
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') {
+      var bg = document.getElementById('vtSelBg');
+      if (bg && bg.classList.contains('on')) window.vtSelClose();
+    }
+  });
+
+  // Expose helper for programmatic resets if needed
+  window.vtSyncSelects = syncAll;
+
+  // Initial pass
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ scanAll(document); });
+  } else {
+    scanAll(document);
+  }
+
+  // Watch dynamically rendered selects (#admRl_*, #rkCodeRole, #calPickSheet month/year)
+  if (window.MutationObserver) {
+    var obs = new MutationObserver(function(muts){
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          var n = added[j];
+          if (n && n.nodeType === 1) scanAll(n);
+        }
+      }
+    });
+    obs.observe(document.body || document.documentElement, { childList: true, subtree: true });
+  }
+})();
+</script>
+<!-- === /VT-CUSTOM-PICKERS === -->
 </body></html>
