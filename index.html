@@ -3319,20 +3319,20 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
   <div id="admNtList" style="margin-top:12px"></div>
  </div>
 
- <div class="adm-card">
+ <div class="adm-card" data-founder-only="1">
   <h4>Sohbet Sabit Mesajı ve WhatsApp</h4>
   <div class="fld full"><label>Sabit Duyuru Metni</label><textarea id="admPinTxt" rows="3" placeholder="Topluluk sohbetinin en üstünde görünecek mesaj..."></textarea></div>
   <div class="fld full"><label>WhatsApp Grup Bağlantısı</label><input id="admWaUrl" type="url" placeholder="https://chat.whatsapp.com/..."></div>
   <button type="button" class="btn o" onclick="admSaveClubCfg()">Kaydet</button>
  </div>
 
- <div class="adm-card">
+ <div class="adm-card" data-founder-only="1">
   <h4>Üyeler, Rütbe ve VT Numarası</h4>
   <div class="fld full"><label>Üye Ara (isim veya VT no)</label><input id="admUserSearch" placeholder="Ara..." oninput="admRenderUsers()"></div>
   <div id="admUserList" style="margin-top:8px"></div>
  </div>
 
- <div class="adm-card">
+ <div class="adm-card" data-founder-only="1">
   <h4>Radyo Frekansları</h4>
   <div class="fld full"><label>İstasyon Adı</label><input id="admRadName" placeholder="Örn: PowerTürk"></div>
   <div class="fld full"><label>Tür / Etiket</label><input id="admRadTag" placeholder="Örn: Türkçe Pop"></div>
@@ -3344,11 +3344,11 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
  <div class="adm-card">
   <h4>Hikaye Yönetimi (24 Saatlik)</h4>
   <p class="muted" id="admHkStat" style="margin:0 0 10px">Aktif hikaye yükleniyor...</p>
-  <button type="button" class="btn" style="background:#dc2626;color:#fff;border:0;margin-bottom:10px" onclick="admClearAllStories()">Tüm Hikayeleri Sil</button>
+  <button type="button" class="btn" data-founder-only="1" style="background:#dc2626;color:#fff;border:0;margin-bottom:10px" onclick="admClearAllStories()">Tüm Hikayeleri Sil</button>
   <div id="admHkList"></div>
  </div>
 
- <div class="adm-card" style="border-color:rgba(239,68,68,.45)">
+ <div class="adm-card" data-founder-only="1" style="border-color:rgba(239,68,68,.45)">
   <h4>Sohbet Yönetimi</h4>
   <p class="muted" style="margin:0 0 10px">Sohbet mesajlarını yalnızca yönetici silebilir. Aşağıdaki butonla sohbetteki tüm mesajları kalıcı olarak temizleyebilirsin.</p>
   <button type="button" class="btn" style="background:#dc2626;color:#fff;border:0" onclick="admClearAllChat()">Sohbetteki Tüm Mesajları Sil</button>
@@ -5783,7 +5783,7 @@ function syncSysNotifUi(){
 }
 function sendPhoneNotif(title,body,tag){
  if(!('Notification' in window)||Notification.permission!=='granted'||!SYS_NOTIF_ON)return;
- var opts={body:body||'',icon:'./icon-192.png',badge:'./notif-badge.png?v=2',tag:tag||'velesbiteam',renotify:true,vibrate:[100,50,100]};
+ var opts={body:body||'',icon:'./icon-192.png',badge:'./notif-badge.png?v=3',tag:tag||'velesbiteam',renotify:true,vibrate:[100,50,100]};
  try{
   if(navigator.serviceWorker&&navigator.serviceWorker.ready){
    navigator.serviceWorker.ready.then(function(reg){
@@ -12480,7 +12480,8 @@ function openBioPinSetup(){
 
  function syncAdmCard() {
   var c = document.getElementById('admCard');
-  if (c) c.style.display = isAdm() ? 'block' : 'none';
+  if (c) c.style.display = (isAdm() || window.MY_MOD) ? 'block' : 'none';
+  if (typeof window.syncModPanelUi === 'function') window.syncModPanelUi();
  }
 
  function admStopSync() {
@@ -12624,7 +12625,8 @@ function openBioPinSetup(){
 
  // Admin actions
  window.admOpen = function() {
-  if (!isAdm()) { toast('Bu panel yalnızca yöneticiye açıktır.'); return; }
+  if (!isAdm() && !window.MY_MOD) { toast('Bu panel yalnızca yöneticilere açıktır.'); return; }
+  if (typeof window.syncModPanelUi === 'function') window.syncModPanelUi();
   var pinEl = document.getElementById('admPinTxt');
   var waEl = document.getElementById('admWaUrl');
   if (pinEl && !pinEl.value && FB_PIN_MSG) pinEl.value = FB_PIN_MSG;
@@ -12634,7 +12636,7 @@ function openBioPinSetup(){
  };
 
  window.admAddEvent = function() {
-  if (!isAdm() || !admDb) { toast('Yetki yok.'); return; }
+  if ((!isAdm() && !window.MY_MOD) || !admDb) { toast('Yetki yok.'); return; }
   var date = (document.getElementById('admEvDate').value || '').trim();
   var title = (document.getElementById('admEvTitle').value || '').trim();
   var place = (document.getElementById('admEvPlace').value || '').trim();
@@ -12653,7 +12655,7 @@ function openBioPinSetup(){
  };
 
  window.admDelEvent = function(fid) {
-  if (!isAdm() || !admDb || !fid) return;
+  if ((!isAdm() && !window.MY_MOD) || !admDb || !fid) return;
   if (!confirm('Bu etkinlik silinsin mi?')) return;
   admDb.collection('events').doc(fid).delete().then(function() {
    toast('Etkinlik silindi.');
@@ -12661,7 +12663,7 @@ function openBioPinSetup(){
  };
 
  window.admAddNotif = function() {
-  if (!isAdm() || !admDb) { toast('Yetki yok.'); return; }
+  if ((!isAdm() && !window.MY_MOD) || !admDb) { toast('Yetki yok.'); return; }
   var title = (document.getElementById('admNtTitle').value || '').trim();
   var body = (document.getElementById('admNtBody').value || '').trim();
   if (!title || !body) { toast('Lütfen başlık ve mesaj girin.'); return; }
@@ -12680,7 +12682,7 @@ function openBioPinSetup(){
  };
 
  window.admDelNotif = function(fid) {
-  if (!isAdm() || !admDb || !fid) return;
+  if ((!isAdm() && !window.MY_MOD) || !admDb || !fid) return;
   if (!confirm('Bu duyuru silinsin mi?')) return;
   admDb.collection('notifs').doc(fid).delete().then(function() {
    toast('Duyuru silindi.');
@@ -13052,7 +13054,7 @@ function openBioPinSetup(){
  }
 
  window.admDelStory = function(fid) {
-  if (!isAdm() || !stDb || !fid) return;
+  if ((!isAdm() && !window.MY_MOD) || !stDb || !fid) return;
   if (!confirm('Bu hikaye tüm üyelerin ekranından silinsin mi?')) return;
   stDb.collection('stories').doc(fid).delete().then(function() {
    toast('Hikaye silindi.');
@@ -14472,7 +14474,7 @@ function togglePwVis(inputId, btn) {
 
  // Admin toggle for showing/hiding participant list to regular members
  window.admToggleRsvpVis = function(on) {
-  if (!isAdm() || !rvDb) { toast('Yetki yok.'); return; }
+  if ((!isAdm() && !window.MY_MOD) || !rvDb) { toast('Yetki yok.'); return; }
   rvDb.collection('config').doc('club').set({
    showRsvpList: !!on,
    updatedAt: Date.now()
@@ -14624,5 +14626,119 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
     sendPhoneNotif(String(title || 'VELESBITEAM'), String(body || ''), 'vt-' + kind + '-' + sid);
   } catch(_) {}
 };
+</script>
+
+<script>
+(function(){
+  window.MY_MOD = false;
+  var FOUNDER_EMAIL = 'bluejder0007@gmail.com';
+  var modUnsub = null;
+
+  function isFounder() {
+    try {
+      var u = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+      return !!(u && (u.email || '').toLowerCase() === FOUNDER_EMAIL);
+    } catch (_) { return false; }
+  }
+  window.isFounderAdmin = isFounder;
+
+  window.syncModPanelUi = function() {
+    var f = isFounder();
+    var m = !!window.MY_MOD;
+    var allow = f || m;
+
+    var card = document.getElementById('admCard');
+    if (card) card.style.display = allow ? 'block' : 'none';
+
+    var h2 = document.querySelector('#admin h2');
+    if (h2) h2.textContent = f ? 'Yönetici Paneli' : 'Yardımcı Yönetici Paneli';
+
+    var sub = document.querySelector('#admin > p.muted');
+    if (sub) {
+      sub.textContent = f
+        ? 'Yaptığın her değişiklik tüm üyelerin telefonunda anında güncellenir.'
+        : 'Etkinlik, duyuru ve hikaye moderasyonu yapabilirsin. Üye/km ve radyo ayarları kurucuya özeldir.';
+    }
+
+    document.querySelectorAll('#admin [data-founder-only="1"]').forEach(function(el) {
+      el.style.display = f ? '' : 'none';
+    });
+
+    // If founder revoked moderator permission while moderator is inside #admin, return to profile
+    var admScr = document.getElementById('admin');
+    if (admScr && admScr.classList.contains('on') && !allow && typeof go === 'function') {
+      go('profile');
+      if (typeof toast === 'function') toast('Yardımcı panel yetkin kaldırıldı.');
+    }
+  };
+
+  window.admToggleMod = function(uid, on) {
+    if (!isFounder() || !uid || typeof firebase === 'undefined') return;
+    firebase.firestore().collection('users').doc(uid).set({ isMod: !!on }, { merge: true }).then(function() {
+      if (typeof toast === 'function') toast(on ? 'Yardımcı panel yetkisi verildi.' : 'Yardımcı panel yetkisi kaldırıldı.');
+    }).catch(function() {
+      if (typeof toast === 'function') toast('Yetki güncellenemedi.');
+    });
+  };
+
+  // Add "Yardımcı Panel Yetkisi" toggle to each member row in founder's admin member list
+  var _prevAdmRenderU3 = window.admRenderUsers;
+  window.admRenderUsers = function() {
+    if (_prevAdmRenderU3) _prevAdmRenderU3.apply(this, arguments);
+    if (!isFounder()) return;
+    var rows = document.querySelectorAll('#admUserList .adm-urow');
+    rows.forEach(function(row) {
+      if (row.querySelector('.adm-mod-tog')) return;
+      var btn = row.querySelector('button[onclick^="admSaveUser("]');
+      if (!btn) return;
+      var m = (btn.getAttribute('onclick') || '').match(/admSaveUser\('([^']+)'/);
+      if (!m) return;
+      var uid = m[1];
+      var isModOn = !!(window.VT_MOD_MAP && window.VT_MOD_MAP[uid]);
+      var lbl = document.createElement('label');
+      lbl.className = 'adm-mgmt-tog adm-mod-tog';
+      lbl.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:6px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(128,128,128,.08);font-size:12.5px;font-weight:700;cursor:pointer';
+      lbl.innerHTML = '<input type="checkbox" ' + (isModOn ? 'checked' : '') + ' onchange="admToggleMod(\'' + uid + '\', this.checked)" style="width:17px;height:17px;accent-color:var(--o)">'
+        + '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+        + '<span>Yardımcı Panel Yetkisi</span>';
+      row.appendChild(lbl);
+    });
+  };
+
+  function bindModAuth() {
+    try {
+      if (typeof firebase === 'undefined' || !firebase.auth || !firebase.firestore) return;
+      firebase.auth().onAuthStateChanged(function(user) {
+        if (modUnsub) { try { modUnsub(); } catch (_) {} modUnsub = null; }
+        if (!user) {
+          window.MY_MOD = false;
+          window.syncModPanelUi();
+          return;
+        }
+        window.syncModPanelUi();
+        window.VT_MOD_MAP = window.VT_MOD_MAP || {};
+        if (isFounder()) {
+          firebase.firestore().collection('users').onSnapshot(function(snap) {
+            var mp = {};
+            snap.forEach(function(doc) { var d = doc.data() || {}; if (d.isMod) mp[doc.id] = true; });
+            window.VT_MOD_MAP = mp;
+            document.querySelectorAll('#admUserList .adm-mod-tog input[type="checkbox"]').forEach(function(cb) {
+              var m2 = (cb.getAttribute('onchange') || '').match(/admToggleMod\('([^']+)'/);
+              if (m2) cb.checked = !!mp[m2[1]];
+            });
+          }, function() {});
+        }
+        modUnsub = firebase.firestore().collection('users').doc(user.uid).onSnapshot(function(doc) {
+          var d = (doc && doc.exists) ? (doc.data() || {}) : {};
+          window.MY_MOD = !!d.isMod;
+          window.syncModPanelUi();
+        }, function() {});
+      });
+    } catch (_) {}
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindModAuth);
+  else bindModAuth();
+})();
 </script>
 </body></html>
