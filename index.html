@@ -2543,6 +2543,21 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
 :root[data-t=tr]:not([data-fan="1"]) .er .d .dm,:root[data-t=tr]:not([data-fan="1"]) .hero .cd,:root[data-t=tr]:not([data-fan="1"]) .hc-leaf i,:root[data-t=tr]:not([data-fan="1"]) .hc-ch-acts button.pri,:root[data-t=tr]:not([data-fan="1"]) .etb button.on,:root[data-t=tr]:not([data-fan="1"]) .ctb button.on,:root[data-t=tr]:not([data-fan="1"]) #vmode.on,:root[data-t=tr]:not([data-fan="1"]) #vmode.listening,:root[data-t=tr]:not([data-fan="1"]) #vmic.listening,:root[data-t=tr]:not([data-fan="1"]) .sb-loop.on,:root[data-t=tr]:not([data-fan="1"]) .vc-btn:active,:root[data-t=tr]:not([data-fan="1"]) #tools button.on,:root[data-t=tr]:not([data-fan="1"]) #tools.open #tltog,:root[data-t=tr]:not([data-fan="1"]) .cms-bubs button.on,:root[data-t=tr]:not([data-fan="1"]) .cm-bs.on,:root[data-t=tr]:not([data-fan="1"]) .txtop .txdone,:root[data-t=tr]:not([data-fan="1"]) .cal-pick-acts button.pri,:root[data-t=tr]:not([data-fan="1"]) .bike-br.on,:root[data-t=tr]:not([data-fan="1"]) .cp-btn.go,:root[data-t=tr]:not([data-fan="1"]) .vg-snpad button:active,:root[data-t=tr]:not([data-fan="1"]) .bc-pill.on,:root[data-t=tr]:not([data-fan="1"]) .bc-p.on{color:#fff}
 :root[data-t=tr]:not([data-fan="1"]) .cm-mic.listening{color:#fff!important}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+  try {
+    await OneSignal.init({
+      appId: "32108c73-5b51-4188-b978-8034c1961624",
+      serviceWorkerParam: { scope: "/velesbiteam/" },
+      serviceWorkerPath: "/velesbiteam/sw.js",
+      notifyButton: { enable: false },
+      allowLocalhostAsSecureOrigin: true
+    });
+  } catch (e) { console.warn("OneSignal init:", e); }
+});
+</script>
 </head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
@@ -5869,6 +5884,7 @@ function toggleSysNotif(){
   Notification.requestPermission().then(function(p){
    syncSysNotifUi();
    if(p==='granted'){
+    try{window.OneSignalDeferred=window.OneSignalDeferred||[];window.OneSignalDeferred.push(function(OS){try{if(OS&&OS.User&&OS.User.PushSubscription)OS.User.PushSubscription.optIn()}catch(_){}})}catch(_){}
     toast(tr('Telefon bildirimleri açıldı!'));
     sendPhoneNotif('VELESBITEAM',tr('Bildirimler aktif! Yeni sürüş ve duyurular artık burada görünecek.'),'velesbiteam-welcome');
    }else{
