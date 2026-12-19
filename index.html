@@ -2551,10 +2551,17 @@ OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "32108c73-5b51-4188-b978-8034c1961624",
       serviceWorkerParam: { scope: "/velesbiteam/" },
-      serviceWorkerPath: "/velesbiteam/sw.js",
+      serviceWorkerPath: "velesbiteam/sw.js",
       notifyButton: { enable: false },
       allowLocalhostAsSecureOrigin: true
     });
+    if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+      try {
+        if (OneSignal.User && OneSignal.User.PushSubscription && !OneSignal.User.PushSubscription.optedIn) {
+          await OneSignal.User.PushSubscription.optIn();
+        }
+      } catch (_) {}
+    }
   } catch (e) { console.warn("OneSignal init:", e); }
 });
 </script>
