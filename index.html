@@ -2338,10 +2338,11 @@ header button.back .ic,.back .ic{width:20px;height:20px;display:block}
   box-shadow:0 12px 28px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.16);
 }
 #rides .goal-card,#rides .st{
-  background:color-mix(in srgb,var(--card) 84%,transparent);
+  background:var(--card);
   border:1px solid color-mix(in srgb,var(--t) 10%,var(--line));
-  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  backdrop-filter:none;-webkit-backdrop-filter:none;
   box-shadow:0 6px 18px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.06);
+  transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden;
 }
 
 
@@ -5973,7 +5974,7 @@ function renderRides(){setTimeout(function(){if(typeof renderChainPanel==='funct
  var B=[['İlk sürüş',RD.length>=1,'br'],['100 km',tot>=100,'br'],['500 km',tot>=500,'sv'],['1000 km',tot>=1000,'gd'],['10 sürüş',RD.length>=10,'sv']];
  document.getElementById('bd').innerHTML=B.map(function(b){return '<div class="md '+b[2]+(b[1]?'':' lk')+'"><span class="mc"><svg class="ic"><use href="#i-medal"/></svg></span><small>'+tr(b[0])+'</small></div>'}).join('');
  if(!RD.length)h=emp(tr('Henüz sürüş yok. İlk sürüşünüzü ekleyin.'));
- RD.map(function(r,i){return[r,i]}).sort(function(a,b){return a[0].d<b[0].d?1:-1}).forEach(function(x){var r=x[0];h+='<div class="rr ride-row"><b>'+r.km+' km</b><div>'+fd(r.d)+(r.min?'<small>'+r.min+' dakika</small>':'')+(r.n?'<small>'+esc(r.n)+'</small>':'')+'</div><div class="rr-acts"><button class="rs" onclick="editRide('+x[1]+')">'+tr('Düzenle')+'</button><button class="rs" onclick="rideStory('+x[1]+')">'+tr('Hikaye')+'</button><button onclick="delRide('+x[1]+')">'+tr('Sil')+'</button></div></div>'});
+ RD.map(function(r,i){return[r,i]}).sort(function(a,b){return a[0].d<b[0].d?1:-1}).forEach(function(x){var r=x[0];h+='<div class="rr ride-row" data-ri="'+x[1]+'"><b>'+r.km+' km</b><div>'+fd(r.d)+(r.min?'<small>'+r.min+' dakika</small>':'')+(r.n?'<small>'+esc(r.n)+'</small>':'')+'</div><div class="rr-acts"><button class="rs" onclick="editRide('+x[1]+')">'+tr('Düzenle')+'</button><button class="rs" onclick="rideStory('+x[1]+')">'+tr('Hikaye')+'</button><button onclick="delRide('+x[1]+')">'+tr('Sil')+'</button></div></div>'});
  renderWeek();renderGoal();document.getElementById('rl').innerHTML=h;if(typeof renderProfHub==='function')renderProfHub();if(typeof EVFLT!=='undefined'&&EVFLT==='cal'&&typeof renderEvCal==='function')renderEvCal();if(typeof window.refreshHomeCal==='function')window.refreshHomeCal()}
 
 var GOAL={period:'month',km:0},GOAL_EDIT=false;
@@ -6082,8 +6083,8 @@ function saveGoal(){
  GOAL_EDIT=false;renderGoal();toast(GOAL.km>0?'Km hedefi kaydedildi.':'Km hedefi kaldırıldı.');
 }
 var EDIT_RIDE=-1;
-function editRide(i){var r=RD[i];if(!r)return;EDIT_RIDE=i;document.getElementById('rd').value=r.d||'';syncCalBtns();document.getElementById('rk').value=r.km||'';document.getElementById('rt').value=r.min||'';document.getElementById('rn').value=r.n||'';var b=document.getElementById('rdBtn');if(b)b.textContent=tr('Güncelle');var el=document.getElementById('rk');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});if(el)el.focus()}
-function addRide(){var km=parseFloat(document.getElementById('rk').value.replace(',','.')),min=parseFloat(document.getElementById('rt').value.replace(',','.'))||0,d=document.getElementById('rd').value,n=document.getElementById('rn').value.trim();if(!(km>0)){toast('Geçerli bir mesafe girin');return}if(!d){toast('Tarih seçin');return}var item={d:d,km:Math.round(km*10)/10,min:min>0?Math.round(min):0,n:n};if(EDIT_RIDE>=0&&RD[EDIT_RIDE]){RD[EDIT_RIDE]=item;EDIT_RIDE=-1;var b=document.getElementById('rdBtn');if(b)b.textContent=tr('Sürüş ekle');sv('vr',RD);['rk','rt','rn'].forEach(function(i){document.getElementById(i).value=''});renderRides();toast('Sürüş güncellendi');return}RD.push(item);sv('vr',RD);if(GR.length){GR[0].kmSince=Math.round(((Number(GR[0].kmSince)||0)+item.km)*10)/10;sv('vg',GR);renderGarage();if(GR[0].kmLimit&&GR[0].kmSince>=GR[0].kmLimit)toast(GR[0].n+': '+tr('Zincir bakımı geldi!'))}['rk','rt','rn'].forEach(function(i){document.getElementById(i).value=''});renderRides();toast('Sürüş eklendi');try{veSay(lang==='en'?'Great ride! 💪':'Harika sürüş! 💪',2200)}catch(e){}}
+function editRide(i){var r=RD[i];if(!r)return;EDIT_RIDE=i;document.getElementById('rd').value=r.d||'';syncCalBtns();document.getElementById('rk').value=r.km||'';document.getElementById('rt').value=r.min||'';document.getElementById('rn').value=r.n||'';var _rp=document.getElementById('rp');if(_rp)_rp.value=r.proof||'';var b=document.getElementById('rdBtn');if(b)b.textContent=tr('Güncelle');var el=document.getElementById('rk');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'center'});if(el)el.focus()}
+function addRide(){var km=parseFloat(document.getElementById('rk').value.replace(',','.')),min=parseFloat(document.getElementById('rt').value.replace(',','.'))||0,d=document.getElementById('rd').value,n=document.getElementById('rn').value.trim();if(!(km>0)){toast('Geçerli bir mesafe girin');return}if(!d){toast('Tarih seçin');return}var item={d:d,km:Math.round(km*10)/10,min:min>0?Math.round(min):0,n:n};if(EDIT_RIDE>=0&&RD[EDIT_RIDE]){var _old=RD[EDIT_RIDE];if(_old.gps)item.gps=true;if(_old.proof)item.proof=_old.proof;RD[EDIT_RIDE]=item;EDIT_RIDE=-1;var b=document.getElementById('rdBtn');if(b)b.textContent=tr('Sürüş ekle');sv('vr',RD);['rd','rk','rt','rn'].forEach(function(i){var _el=document.getElementById(i);if(_el)_el.value=''});if(typeof syncCalBtns==='function')syncCalBtns();renderRides();toast('Sürüş güncellendi');return}RD.push(item);sv('vr',RD);if(GR.length){GR[0].kmSince=Math.round(((Number(GR[0].kmSince)||0)+item.km)*10)/10;sv('vg',GR);renderGarage();if(GR[0].kmLimit&&GR[0].kmSince>=GR[0].kmLimit)toast(GR[0].n+': '+tr('Zincir bakımı geldi!'))}['rk','rt','rn'].forEach(function(i){document.getElementById(i).value=''});renderRides();toast('Sürüş eklendi');try{veSay(lang==='en'?'Great ride! 💪':'Harika sürüş! 💪',2200)}catch(e){}}
 function delRide(i){var old=RD.splice(i,1)[0];if(!sv('vr',RD)){RD.splice(i,0,old);return}renderRides()}
 function renderGarage(){if(typeof renderProfHub==='function')setTimeout(renderProfHub,0);var h='';if(!GR.length)h=emp(tr('Henüz bisiklet yok. Garajınıza ilk bisikletinizi ekleyin.'));
  GR.forEach(function(g,i){var st='';if(g.d){var nx=new Date(g.d+'T12:00:00');nx.setMonth(nx.getMonth()+(Number(g.m)||3));var df=(nx-new Date())/864e5;var c=df<0?['#c62828','#fff','Bakım gecikti']:df<=14?['var(--o)','#111','Bakım yaklaşıyor']:['var(--g)','#fff','Bakım yolunda'];
@@ -14159,7 +14160,7 @@ function togglePwVis(inputId, btn) {
 })();
 </script>
 <style>
-.gps-card{display:block;border:1.5px solid var(--o);border-radius:18px;background:var(--card,#181818);padding:14px;margin:12px 0 18px;box-sizing:border-box}
+.gps-card{display:block;position:relative;border:1.5px solid var(--o);border-radius:18px;background:var(--card,#181818);padding:14px;margin:12px 0 18px;box-sizing:border-box;overflow:hidden;isolation:isolate;transform:translateZ(0);-webkit-transform:translateZ(0);backface-visibility:hidden;-webkit-backface-visibility:hidden;contain:layout paint}
 .gps-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 .gps-ico{display:inline-flex;align-items:center;justify-content:center;color:var(--o)}
 .gps-hd b{flex:1;font-size:15px}
@@ -14215,16 +14216,15 @@ function togglePwVis(inputId, btn) {
   if (typeof td === 'function' && d > td()) { toast('Gelecek tarihli sürüş eklenemez.'); return; }
   if (proof && !/^https?:\/\//i.test(proof)) { toast('Kanıt bağlantısı https:// ile başlamalı.'); return; }
 
-  var wasEdit = (typeof EDIT_RIDE !== 'undefined' && EDIT_RIDE >= 0);
+  var editIdx = (typeof EDIT_RIDE !== 'undefined' && EDIT_RIDE >= 0) ? EDIT_RIDE : -1;
   var prevLen = Array.isArray(RD) ? RD.length : 0;
   if (_origAddRide) _origAddRide();
-  if (proof) {
-   var targetIdx = wasEdit ? -1 : ((Array.isArray(RD) && RD.length > prevLen) ? RD.length - 1 : -1);
-   if (targetIdx >= 0 && RD[targetIdx]) {
-    RD[targetIdx].proof = proof.slice(0, 300);
-    try { sv('vr', RD); } catch (e) {}
-    if (typeof renderRides === 'function') renderRides();
-   }
+  var targetIdx = (editIdx >= 0 && RD[editIdx]) ? editIdx : ((Array.isArray(RD) && RD.length > prevLen) ? RD.length - 1 : -1);
+  if (targetIdx >= 0 && RD[targetIdx]) {
+   if (proof) RD[targetIdx].proof = proof.slice(0, 300);
+   else if (editIdx >= 0) delete RD[targetIdx].proof;
+   try { sv('vr', RD); } catch (e) {}
+   if (typeof renderRides === 'function') renderRides();
   }
   if (rpEl) rpEl.value = '';
   syncMyKmToCloud();
@@ -14232,20 +14232,34 @@ function togglePwVis(inputId, btn) {
 
  var _origDelRide = window.delRide;
  window.delRide = function(i) {
-  if (_origDelRide) _origDelRide(i);
-  syncMyKmToCloud();
+  var r = (typeof RD !== 'undefined' && RD[i]) ? RD[i] : null;
+  var label = r ? (r.km + ' km') : '';
+  var run = function() {
+   if (_origDelRide) _origDelRide(i);
+   syncMyKmToCloud();
+  };
+  if (typeof window.vtConfirmAction === 'function') {
+   window.vtConfirmAction(
+    (label ? label + ' — ' : '') + tr('Bu sürüş kaydı silinsin mi?'),
+    run,
+    {title: tr('Sürüş kaydını sil'), ok: tr('Sil'), danger: true}
+   );
+  } else {
+   run();
+  }
  };
 
- // Show GPS / Proof SVG badges inside #rl ride list
+ // Show GPS / Proof SVG badges inside #rl ride list matched by exact data-ri index
  var _origRenderRides = window.renderRides;
  window.renderRides = function() {
   if (_origRenderRides) _origRenderRides.apply(this, arguments);
   var rows = document.querySelectorAll('#rl .rr');
   if (!rows.length || !Array.isArray(RD)) return;
   var shieldSvg = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 9-7 10-3.5-1-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></svg>';
-  // renderRides renders newest-first or array order; match by index when lengths align
-  for (var i = 0; i < rows.length && i < RD.length; i++) {
-   var r = RD[RD.length - 1 - i] || RD[i];
+  for (var i = 0; i < rows.length; i++) {
+   var riAttr = rows[i].getAttribute('data-ri');
+   var ri = (riAttr !== null && riAttr !== '') ? parseInt(riAttr, 10) : (RD.length - 1 - i);
+   var r = RD[ri];
    if (!r) continue;
    var bEl = rows[i].querySelector('b');
    if (!bEl || bEl.querySelector('.rd-badge')) continue;
