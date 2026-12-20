@@ -2545,6 +2545,19 @@ html:root[data-fan="1"] #bioOptYes{background:linear-gradient(135deg,#fdb912,#e0
 </style>
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
+window.vtSendPush = function(title, body) {
+  try {
+    if (!body || !String(body).trim()) return;
+    fetch("https://velesbiteam-push.bluejder0007.workers.dev", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: String(title || "VELESBITEAM").slice(0, 100),
+        body: String(body).slice(0, 500)
+      })
+    }).catch(function(e) { console.warn("vtSendPush:", e); });
+  } catch (e) {}
+};
 window.OneSignalDeferred = window.OneSignalDeferred || [];
 OneSignalDeferred.push(async function(OneSignal) {
   try {
@@ -12920,6 +12933,7 @@ function openBioPinSetup(){
    t: Date.now()
   }).then(function() {
    ['admEvDate', 'admEvTitle', 'admEvPlace', 'admEvDesc'].forEach(function(id) { document.getElementById(id).value = ''; }); if (typeof syncCalBtns === 'function') syncCalBtns();
+   if (typeof window.vtSendPush === 'function') window.vtSendPush('Yeni Etkinlik: ' + title.slice(0, 60), date + ' · ' + place.slice(0, 60) + (desc ? ' — ' + desc.slice(0, 120) : ''));
    toast('Etkinlik yayınlandı!');
   }).catch(function() { toast('Etkinlik eklenemedi. Kuralları kontrol edin.'); });
  };
@@ -12946,6 +12960,7 @@ function openBioPinSetup(){
   }).then(function() {
    document.getElementById('admNtTitle').value = '';
    document.getElementById('admNtBody').value = '';
+   if (pushOn && typeof window.vtSendPush === 'function') window.vtSendPush(title, body);
    toast('Duyuru yayınlandı!');
   }).catch(function() { toast('Duyuru eklenemedi. Kuralları kontrol edin.'); });
  };
@@ -15144,6 +15159,7 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
       push: true,
       t: Date.now()
     }).then(function() {
+      if (typeof window.vtSendPush === 'function') window.vtSendPush('Haftanın Şampiyonu', nm + vt + ' bu hafta ' + km + ' km ile zirvede! Tebrikler!');
       toast('Haftanın Şampiyonu duyuruldu!');
     }).catch(function() { toast('Duyuru gönderilemedi.'); });
   };
@@ -15179,6 +15195,7 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
       alertText: txt,
       updatedAt: Date.now()
     }, { merge: true }).then(function() {
+      if (on && typeof window.vtSendPush === 'function') window.vtSendPush(lvl === 'danger' ? 'Acil Uyarı' : 'Kulüp Duyurusu', txt);
       toast(on ? 'Uyarı bandı yayınlandı.' : 'Uyarı bandı kapatıldı.');
     }).catch(function() { toast('Uyarı bandı kaydedilemedi.'); });
   };
