@@ -2691,10 +2691,11 @@ OneSignalDeferred.push(async function(OneSignal) {
 @keyframes vtMsgFlash{0%{box-shadow:0 0 0 3px #f5b942,0 0 24px rgba(245,185,66,.55)}100%{box-shadow:none}}
 
 /* Flex column alignment + WhatsApp quote box + clean own-message reactions + official rank badge */
-#cmlist{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;padding:8px 10px !important}
-.cmb.own{align-self:flex-end !important;margin-left:auto !important;margin-right:0 !important;width:82% !important;max-width:82% !important}
-.cmb.other{align-self:flex-start !important;margin-right:auto !important;margin-left:0 !important;width:82% !important;max-width:82% !important}
-.cmb.bot{align-self:center !important;margin-left:auto !important;margin-right:auto !important;width:96% !important;max-width:96% !important}
+#app.cm-full #cmlist{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;padding:8px 10px !important}
+#app:not(.cm-full) #cmlist{display:none !important}
+#app.cm-full #cmlist .cmb.own{align-self:flex-end !important;margin-left:auto !important;margin-right:0 !important;width:78% !important;max-width:78% !important}
+#app.cm-full #cmlist .cmb.other{align-self:flex-start !important;margin-right:auto !important;margin-left:0 !important;width:78% !important;max-width:78% !important}
+#app.cm-full #cmlist .cmb.bot{align-self:center !important;margin-left:auto !important;margin-right:auto !important;width:96% !important;max-width:96% !important}
 .cmb.own .cm-rxbar button.cm-em-btn:not(.has){display:none !important}
 .cmb.own .cm-rxbar button.cm-em-btn.has{opacity:.95;cursor:default}
 .cm-rp{margin:4px 0 8px !important;padding:8px 11px !important;border-radius:10px !important;border-left:4px solid #8b7cf6 !important;background:rgba(0,0,0,.32) !important;font-size:13px !important;line-height:1.35 !important;cursor:pointer !important;overflow:hidden}
