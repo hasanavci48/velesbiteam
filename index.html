@@ -7537,7 +7537,7 @@ function renderStories(){pruneHK();var l=liveHK(),last=l.length?l[l.length-1]:nu
  h+='<div class="hki"><button class="hkr '+os+'" onclick="'+(last?'openOwn()':'addStory()')+'" aria-label="'+tr('Hikayen')+'"><span class="hkc">'+(last?'<img src="'+last.img+'" alt="">':'<svg class="ic"><use href="#i-cam-add"/></svg>')+'</span></button><button class="hkp" onclick="addStory()" aria-label="'+tr('Hikaye ekle')+'"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button><small>'+ownerLbl+'</small></div>';
  h+='<div class="hki"><button class="hkr '+(HSEEN.team===TEAMV?'sn':'')+'" onclick="openTeam()" aria-label="VELESBITEAM"><span class="hkc"><img class="lg" src="'+LG+'" alt=""></span></button><small>VELESBITEAM</small></div>';
  var e=document.getElementById('hk');if(e)e.innerHTML=h}
-function openOwn(){if(typeof window.vfxClear==='function')window.vfxClear();var l=liveHK();if(!l.length)return;HV.l=l.map(function(x){return{img:x.img,cap:x.cap,t:x.t,id:x.id,loc:x.loc,km:x.km}});HV.k='own';HV.i=0;showSlide();document.getElementById('hkv').classList.add('on')}
+function openOwn(){if(typeof window.vfxClear==='function')window.vfxClear();var l=liveHK();if(!l.length)return;HV.l=l.map(function(x){return{img:x.img,cap:x.cap,t:x.t,id:x.id,loc:x.loc,km:x.km,fid:x.fid,uid:x.uid,authorName:x.authorName,likes:x.likes||{},rxu:x.rxu||{},poll:x.poll||null,pv:x.pv||{}}});HV.k='own';HV.i=0;showSlide();document.getElementById('hkv').classList.add('on')}
 function openTeam(){if(typeof window.vfxClear==='function')window.vfxClear();HV.l=TEAMS.map(function(x){return{t:x.t,s:x.s}});HV.k='team';HV.i=0;showSlide();document.getElementById('hkv').classList.add('on')}
 var HK_LIKES=(function(){try{return JSON.parse(localStorage.getItem('vhk_likes')||'{}')||{}}catch(e){return{}}})();
 function _hkSlideKey(){var s=HV.l&&HV.l[HV.i];if(!s)return'';return s.id?('id:'+s.id):(HV.k+':'+HV.i)}
@@ -7693,8 +7693,8 @@ function vtStoryFly(e,em,save){
 })();
 function showSlide(){clearTimeout(HV.t);var s=HV.l[HV.i],own=HV.k==='own',b='';
  HV.l.forEach(function(x,j){b+='<i class="'+(j<HV.i?'d':j===HV.i?'a':'')+'"><b></b></i>'});document.getElementById('hkb').innerHTML=b;
- document.getElementById('hkn').textContent=own?tr('Hikayen'):HV.k==='hl'?tn(HV.n):'VELESBITEAM';document.getElementById('hkt').textContent=own?ago(s.t):'';
- document.getElementById('hka2').innerHTML=own?'<svg class="ic"><use href="#i-user"/></svg>':'<img src="'+LG+'" alt="">';
+ var _isMem=HV.k&&HV.k.indexOf('mem_')===0;var _memU=(_isMem&&s.uid&&window.VT_USER_MAP&&window.VT_USER_MAP[s.uid])||null;document.getElementById('hkn').textContent=own?tr('Hikayen'):HV.k==='hl'?tn(HV.n):(_isMem?(s.authorName||(_memU&&_memU.name)||tr('Üye')):'VELESBITEAM');document.getElementById('hkt').textContent=(own||_isMem)&&s.t?ago(s.t):'';
+ document.getElementById('hka2').innerHTML=own?'<svg class="ic"><use href="#i-user"/></svg>':(_isMem?((_memU&&_memU.avatar)?'<img src="'+esc(_memU.avatar)+'" alt="" style="object-fit:cover">':'<svg class="ic"><use href="#i-user"/></svg>'):'<img src="'+LG+'" alt="">');
  document.getElementById('hkd').style.display=own?'block':'none';
  document.getElementById('hkc').innerHTML=s.img?'<img src="'+s.img+'" alt="">':'<div class="tsl"><img src="'+LG+'" alt=""><h3>'+esc(tr(s.t))+'</h3><p>'+esc(tr(s.s))+'</p></div>';
  var c=document.getElementById('hkcap');c.textContent=s.cap||'';c.style.display=s.cap?'block':'none';if(typeof syncStoryLike==='function')syncStoryLike();
@@ -13802,7 +13802,7 @@ function openBioPinSetup(){
   if (typeof window.vfxClear === 'function') window.vfxClear();
   var l = liveCloudStories().filter(function(s) { return s.uid === uid; });
   if (!l.length) return;
-  HV.l = l.map(function(x) { return { img: x.img, cap: (x.authorName ? (x.authorName + (x.cap ? ' — ' + x.cap : '')) : x.cap), t: x.t, id: x.id, fid: x.fid, uid: x.uid }; });
+  HV.l = l.map(function(x) { return { img: x.img, cap: x.cap||'', t: x.t, id: x.id, loc: x.loc, km: x.km, fid: x.fid, uid: x.uid, authorName: x.authorName||'', likes: x.likes||{}, rxu: x.rxu||{}, poll: x.poll||null, pv: x.pv||{} }; });
   HV.k = 'mem_' + uid;
   HV.i = 0;
   showSlide();
