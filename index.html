@@ -3387,7 +3387,7 @@ OneSignalDeferred.push(async function(OneSignal) {
   <h4>Duyuru / Bildirim Yayınla</h4>
   <div class="fld full"><label>Başlık</label><input id="admNtTitle" placeholder="Örn: Pazar Sürüşü Buluşması"></div>
   <div class="fld full"><label>Mesaj</label><textarea id="admNtBody" rows="2" placeholder="Tüm üyelere görünecek duyuru metni..."></textarea></div>
-  <label style="display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="admNtPush" checked style="width:18px;height:18px;accent-color:var(--o)"><span>Telefon bildirimi de gönder (açık uygulamalara anlık düşer)</span></label>
+  <label style="display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="admNtPush" checked style="width:18px;height:18px;accent-color:var(--o)"><span>Telefon bildirimi de gönder (açık ve kapalı telefonlara düşer)</span></label>
   <button type="button" class="btn g" onclick="admAddNotif()">Duyuru Yayınla</button>
   <div id="admNtList" style="margin-top:12px"></div>
  </div>
@@ -14913,6 +14913,7 @@ function togglePwVis(inputId, btn) {
 window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
   try {
     if (allowPush === false) return;
+    if (kind === 'ev' || kind === 'nt') return;
     if (!id || typeof sendPhoneNotif !== 'function') return;
     var numTs = Number(ts) || 0;
     if (!numTs || (Date.now() - numTs) > 10 * 60 * 1000) return;
