@@ -2673,6 +2673,17 @@ OneSignalDeferred.push(async function(OneSignal) {
 #cmScrollDown:active{transform:scale(.9)}
 #cmScrollDown.on{display:inline-flex}
 #cmScrollDown svg{width:19px;height:19px;display:block}
+
+.cmb.other{align-self:flex-start !important;margin-right:auto !important;margin-left:0 !important;background:var(--c,#1a1f1d) !important;color:var(--t,#eef3f0) !important;border:1px solid rgba(255,255,255,.10) !important;width:90% !important}
+.cmb.own{align-self:flex-end !important;margin-left:auto !important;margin-right:0 !important;width:90% !important}
+.cmb.vt-adm-card{border:1.5px solid #f5b942 !important;box-shadow:0 0 0 1px rgba(245,185,66,.22),0 6px 18px rgba(245,185,66,.16) !important}
+.cm-rxbar{margin-top:6px !important;padding-top:5px !important;gap:4px !important}
+.cm-rxbar button{min-height:22px !important;padding:1.5px 7px !important;font-size:11.5px !important}
+.cm-rxbar button.cm-rp-btn{font-size:11px !important;padding:1.5px 8px !important}
+.cm-rp{cursor:pointer !important;transition:background .15s ease}
+.cm-rp:active{background:rgba(255,140,0,.22)}
+.cmb.vt-flash{animation:vtMsgFlash 1.4s ease-out}
+@keyframes vtMsgFlash{0%{box-shadow:0 0 0 3px #f5b942,0 0 24px rgba(245,185,66,.55)}100%{box-shadow:none}}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -7886,7 +7897,7 @@ function commTab(i,dir){CTAB=i;if(i===0){if(typeof cmFullOpen==='function')cmFul
 function cmScroll(){var s=document.getElementById('cmlist');if(!s)return;var fn=function(){s.scrollTop=s.scrollHeight;};if(typeof requestAnimationFrame==='function')requestAnimationFrame(fn);setTimeout(fn,60);setTimeout(fn,200)}
 function cmInfo(){var e=document.getElementById('cminfo');e.style.display=e.style.display==='block'?'none':'block'}
 var CM_COL='',CM_BUB='';
-function cavHtml(n,isMe){n=String(n||'');if(isMe&&profile&&profile.avatar)return '<span class="cav cav-img"><img src="'+profile.avatar+'" alt=""></span>';return '<span class="cav" style="background:'+avCol(n)+'">'+esc((n.trim().charAt(0)||'?').toUpperCase())+'</span>'}
+function cavHtml(n,isMe,customAv){n=String(n||'');var _src=customAv||(isMe&&profile&&profile.avatar?profile.avatar:'');if(_src)return '<span class="cav cav-img"><img src="'+esc(_src)+'" alt=""></span>';return '<span class="cav" style="background:'+avCol(n)+'">'+esc((n.trim().charAt(0)||'?').toUpperCase())+'</span>'}
 function cmClosePop(){['emt','cmpal','cmMenu'].forEach(function(id){var el=document.getElementById(id);if(el)el.style.display='none'});var pl=document.getElementById('cmPlus');if(pl)pl.classList.remove('open')}
 function cmMenu(){var m=document.getElementById('cmMenu'),pl=document.getElementById('cmPlus'),e=document.getElementById('emt'),p=document.getElementById('cmpal');if(e)e.style.display='none';if(p)p.style.display='none';if(!m)return;var op=m.style.display!=='grid';m.style.display=op?'grid':'none';if(pl)pl.classList.toggle('open',op)}
 function cmCol(){var m=document.getElementById('cmMenu'),p=document.getElementById('cmpal'),e=document.getElementById('emt'),pl=document.getElementById('cmPlus');if(m)m.style.display='none';if(e)e.style.display='none';if(pl)pl.classList.remove('open');if(p)p.style.display=p.style.display==='flex'?'none':'flex'}
@@ -7931,7 +7942,8 @@ function cmBotText(cmd){
  return pool[Math.floor(Math.random()*pool.length)];
 }
 var VT_WA_URL='https://chat.whatsapp.com/KE5otai5EWPCv3mwbmaNKx?s=sh&p=a&iam=2';var VT_IG_URL='https://www.instagram.com/velesbiteam';var VT_X_URL='https://x.com/velesbiteam';window._vtReplyTo=null;
-function vtSetReply(id){var m=null;for(var k=0;k<CM.length;k++){if(CM[k].id===id){m=CM[k];break;}}if(!m||m.bot)return;window._vtReplyTo={n:(m.n||'Üye'),m:String(m.m||'').slice(0,120)};var b=document.getElementById('cmReplyBar'),n=document.getElementById('crbN'),t=document.getElementById('crbM');if(n)n.textContent=window._vtReplyTo.n;if(t)t.textContent=window._vtReplyTo.m;if(b)b.classList.add('on');var inp=document.getElementById('cmi');if(inp)inp.focus();}
+function vtSetReply(id){var m=null;for(var k=0;k<CM.length;k++){if(CM[k].id===id){m=CM[k];break;}}if(!m||m.bot)return;window._vtReplyTo={id:m.id,n:(m.n||'Üye'),m:String(m.m||'').slice(0,120)};var b=document.getElementById('cmReplyBar'),n=document.getElementById('crbN'),t=document.getElementById('crbM');if(n)n.textContent=window._vtReplyTo.n;if(t)t.textContent=window._vtReplyTo.m;if(b)b.classList.add('on');var inp=document.getElementById('cmi');if(inp)inp.focus();}
+function vtJumpToMsg(e,id){if(e)e.stopPropagation();if(!id)return;var el=document.querySelector('#cmlist .cmb[data-cmid="'+String(id)+'"]');if(!el){toast('Orijinal mesaj bulunamadı.');return;}el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('vt-flash');void el.offsetWidth;el.classList.add('vt-flash');setTimeout(function(){el.classList.remove('vt-flash');},1500);}
 function vtCancelReply(){window._vtReplyTo=null;var b=document.getElementById('cmReplyBar');if(b)b.classList.remove('on');}
 function vtDayLabel(ts){var d=new Date(ts||Date.now()),now=new Date(),dk=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),nk=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime(),diff=Math.round((nk-dk)/86400000);if(diff===0)return 'Bugün';if(diff===1)return 'Dün';try{return d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});}catch(e){return d.getDate()+'.'+(d.getMonth()+1);}}
 function vtActiveCount(){try{var cut=Date.now()-86400000,seen={};for(var i=0;i<CM.length;i++){var m=CM[i];if(!m||m.bot||(m.t||0)<cut)continue;var key=m.uid||m.n||'';if(key)seen[key]=1;}return Object.keys(seen).length;}catch(e){return 0;}}
@@ -8132,19 +8144,19 @@ function renderChat(){var col=CM_PIN_COL?' col':'',pinH='<div class="cmpin'+col+
  var myN=myName(),myT=tierOf(ctot()),_lastDay='';
  CM.forEach(function(m){
   var _dk=m.t?vtDayLabel(m.t):'';if(_dk&&_dk!==_lastDay){_lastDay=_dk;h+='<div class="cm-day-sep"><span>'+esc(_dk)+'</span></div>';}
-  var isBot=!!m.bot,sender=isBot?'VELESBITEAM Bot':(m.n||myN);var _isMyUid=!!(m.uid&&typeof fbAuth!=='undefined'&&fbAuth&&fbAuth.currentUser&&m.uid===fbAuth.currentUser.uid);var isAdmMsg=!isBot&&(!!m.adm||(typeof isAdm==='function'&&isAdm()&&(!!m.me||_isMyUid||(!m.uid&&sender===myN))));
+  var isBot=!!m.bot,sender=isBot?'VELESBITEAM Bot':(m.n||myN);var _myUid=(typeof firebase!=='undefined'&&firebase.auth&&firebase.auth().currentUser)?firebase.auth().currentUser.uid:'';var _isMyUid=!!(m.uid&&_myUid&&m.uid===_myUid);var _isMe=!isBot&&(!!m.me||_isMyUid||(!m.uid&&sender===myN));var _uObj=(m.uid&&window.VT_USER_MAP&&window.VT_USER_MAP[m.uid])||null;var _uRole=_uObj?String(_uObj.role||'').toLowerCase():'';var _globalAdm=(typeof window.isVelesbitAdmin==='function'&&window.isVelesbitAdmin());var isAdmMsg=!isBot&&(!!m.adm||_uRole==='founder'||_uRole==='admin'||(_isMe&&_globalAdm));
   var bcls=!isBot&&m.b&&/^(dark|amber|cyber|fan)$/.test(m.b)?' b-'+m.b:'';
   var scls=!isBot&&m.st&&/^(gold|fire|neon|ice|fan|rain)$/.test(m.st)?' st-'+m.st:'';
   var csty=!isBot&&!scls&&m.c&&/^#[0-9a-fA-F]{3,6}$/.test(m.c)?' style="color:'+m.c+'"':'';
   var spcls=m.sp?' spoil':'',spop=(m.sp&&CM_SP_OPEN[m.id])?' sp-open':'';
-  var av=isBot?'<span class="cav" style="padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--o,#ff8c00) 55%,transparent);display:inline-flex;align-items:center;justify-content:center"><img src="'+(typeof LG!=='undefined'?LG:'')+'" alt="VELESBITEAM" style="width:100%;height:100%;object-fit:cover;display:block"></span>':cavHtml(sender,!!m.me||(!m.uid&&sender===myN));
+  var av=isBot?'<span class="cav" style="padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--o,#ff8c00) 55%,transparent);display:inline-flex;align-items:center;justify-content:center"><img src="'+(typeof LG!=='undefined'?LG:'')+'" alt="VELESBITEAM" style="width:100%;height:100%;object-fit:cover;display:block"></span>':cavHtml(sender,_isMe,(_uObj&&_uObj.avatar)||m.av||'');
   var badge=isBot?' <span class="cm-bot-badge">BOT</span>':(isAdmMsg?' <span class="cm-adm-badge">KURUCU</span>':(!isBot&&myT?' 🏆':''));
   var rxH='';if(m.rx){var ks=Object.keys(m.rx);if(ks.length){rxH='<div class="cm-rxs">';ks.forEach(function(k){if(m.rx[k]>0)rxH+='<span>'+k+' '+m.rx[k]+'</span>'});rxH+='</div>';}}
   var op=CM_RX_OPEN===m.id?' rx-open':'';
   var _rx=m.rx||{},_rb=function(em){var cnt=_rx[em]||0;return '<button type="button"'+(cnt>0?' class="has"':'')+' onclick="cmReact(event,'+m.id+',\''+em+'\')">'+em+(cnt>0?'<em>'+cnt+'</em>':'')+'</button>';};
   var bar=isBot?'':'<div class="cm-rxbar">'+_rb('🔥')+_rb('🚴')+_rb('👏')+_rb('😂')+'<button type="button" class="cm-rp-btn" onclick="event.stopPropagation();vtSetReply('+m.id+')"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Yanıtla</span></button><button type="button" class="del" onclick="event.stopPropagation();cmDel('+m.id+')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>';
   var clk=m.sp&&!CM_SP_OPEN[m.id]?'CM_SP_OPEN['+m.id+']=1;renderChat()':'cmRxTog('+m.id+')';
-  var radM=typeof m.m==='string'&&m.m.match(/^(?:🎧\s*)?Şu an (.+?) dinliyorum!$/i);var rpH=(m.rp&&m.rp.m)?'<div class="cm-rp"><b>'+esc(m.rp.n||'Üye')+'</b><span>'+esc(m.rp.m)+'</span></div>':'';var msgHtml=radM?'<span class="cm-rad-msg"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg><span><b>Şu an dinliyor</b><em>'+esc(radM[1])+'</em></span></span>':(isBot&&m.kind==='social'?vtBotSocialHtml():(isBot&&m.kind==='radio'?vtBotRadioHtml():esc(m.m)));h+='<div class="cmb '+(isBot?'bot':'own')+(isAdmMsg?' vt-adm-card':'')+bcls+op+spop+'" onclick="'+clk+'"><div class="cm-user">'+av+'<b>'+esc(sender)+badge+'</b><small>'+fmtT(m.t)+'</small></div><div class="cmt'+scls+spcls+'"'+csty+'>'+msgHtml+'</div>'+rxH+bar+'</div>';
+  var radM=typeof m.m==='string'&&m.m.match(/^(?:🎧\s*)?Şu an (.+?) dinliyorum!$/i);var rpH=(m.rp&&m.rp.m)?'<div class="cm-rp" onclick="vtJumpToMsg(event,\''+esc(String(m.rp.id||''))+'\')"><b>'+esc(m.rp.n||'Üye')+'</b><span>'+esc(m.rp.m)+'</span></div>':'';var msgHtml=radM?'<span class="cm-rad-msg"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg><span><b>Şu an dinliyor</b><em>'+esc(radM[1])+'</em></span></span>':(isBot&&m.kind==='social'?vtBotSocialHtml():(isBot&&m.kind==='radio'?vtBotRadioHtml():esc(m.m)));h+='<div class="cmb '+(isBot?'bot':(_isMe?'own':'other'))+(isAdmMsg?' vt-adm-card':'')+bcls+op+spop+'" data-cmid="'+esc(String(m.id||''))+'" onclick="'+clk+'"><div class="cm-user">'+av+'<b>'+esc(sender)+badge+'</b><small>'+fmtT(m.t)+'</small></div><div class="cmt'+scls+spcls+'"'+csty+'>'+msgHtml+'</div>'+rxH+bar+'</div>';
  });
  document.getElementById('cmlist').innerHTML=h;}
 function cmSend(){var i=document.getElementById('cmi'),v=i.value.trim();if(!v)return;if(Date.now()-CMLAST<800){toast('Biraz yavaş yaz.');return}CMLAST=Date.now();
@@ -12497,7 +12509,7 @@ function openBioPinSetup(){
       bot: d.bot ? 1 : 0,
       adm: d.adm ? 1 : 0,
       kind: d.kind || '',
-      rp: (d.rp && d.rp.m) ? { n: d.rp.n || 'Üye', m: d.rp.m } : null
+      rp: (d.rp && d.rp.m) ? { id: d.rp.id || '', n: d.rp.n || 'Üye', m: d.rp.m } : null
      });
     });
     if (Array.isArray(window._vtBotMsgs) && window._vtBotMsgs.length) {
@@ -12712,7 +12724,7 @@ function openBioPinSetup(){
   if (typeof CM_STYLE !== 'undefined' && CM_STYLE) item.st = CM_STYLE;
   if (typeof CM_BUB !== 'undefined' && CM_BUB) item.b = CM_BUB;
   if (typeof CM_SPOIL !== 'undefined' && CM_SPOIL) item.sp = 1;
-  if (typeof isAdm === 'function' && isAdm()) item.adm = 1;
+  if (typeof window.isVelesbitAdmin === 'function' && window.isVelesbitAdmin()) item.adm = 1;
   if (window._vtReplyTo) { item.rp = window._vtReplyTo; if (typeof vtCancelReply === 'function') vtCancelReply(); }
   i.value = '';
   if (typeof cmSheetClose === 'function') cmSheetClose();
@@ -13947,7 +13959,9 @@ function openBioPinSetup(){
     });
     ALL_USERS = arr;
     USERS_BY_UID = map;
+    window.VT_USER_MAP = map;
     if (typeof renderTop === 'function') renderTop();
+    if (typeof renderChat === 'function') renderChat();
     // Live-update cheers count if modal is open
     var bg = document.getElementById('pubProfBg');
     if (bg && bg.classList.contains('on')) {
