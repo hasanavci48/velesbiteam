@@ -2748,6 +2748,20 @@ OneSignalDeferred.push(async function(OneSignal) {
 .hkl-hd button{width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
 .hkl-list{overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .hkl-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-size:14px;font-weight:600}
+
+.hk-qbar button{width:auto!important;min-width:42px!important;padding:0 10px!important;border-radius:99px!important;gap:4px!important}
+.hk-qbar button em{font-style:normal;font-size:12px;font-weight:800;color:#fff}
+.hk-qbar button.mine{border-color:#ff8c00!important;background:rgba(255,140,0,.28)!important}
+#hkLivePoll{position:absolute;left:18px;right:18px;bottom:82px;z-index:29;display:none;flex-direction:column;gap:8px;padding:14px;border-radius:18px;background:rgba(14,17,22,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.5);color:#fff}
+#hkLivePoll.on{display:flex}
+.hkp-q{font-size:15px;font-weight:800;text-align:center;line-height:1.25}
+.hkp-opts{display:flex;flex-direction:column;gap:7px}
+.hkp-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-align:left}
+.hkp-btn .hkp-bar{position:absolute;inset:0 auto 0 0;background:rgba(255,140,0,.34);transition:width .25s ease;pointer-events:none}
+.hkp-btn.mine{border-color:#ff8c00}
+.hkp-btn span,.hkp-btn b{position:relative;z-index:1}
+.hkp-btn b{font-size:12.5px;opacity:.9}
+.hkp-tot{font-size:11.5px;opacity:.68;text-align:center}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -3780,7 +3794,7 @@ html:root[data-fan="1"] #wmenu .wi .wi-det{stroke:rgba(253,185,18,.42)}
 <button type="button" class="vg-float-hub" id="vgFloatHub" title="Sürükle veya dokun" aria-label="hasanavci48 Oyunlar"><img class="vg-float-logo" data-sig alt="hasanavci48" draggable="false"><span class="vg-edge-tag" aria-hidden="true"><img class="vg-edge-mini" data-sig alt="" draggable="false"><b><span style="--i:0">O</span><span style="--i:1">Y</span><span style="--i:2">U</span><span style="--i:3">N</span></b></span></button>
 <button id="up" onclick="goUp()" aria-label="Yukarı çık"><svg class="ic"><use href="#i-up-duo"/></svg></button>
 <button id="fb" onclick="floatBack()" aria-label="Geri"><svg class="ic"><use href="#i-back"/></svg></button>
-<div id="hkv" role="dialog" aria-modal="true" aria-label="Hikaye"><div class="hkb" id="hkb"></div><div class="hkh"><span class="hkav" id="hka2"></span><b id="hkn"></b><small id="hkt"></small><button id="hkd" onclick="delStory()" aria-label="Sil"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button><button onclick="closeStories()" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg></button></div><div id="hkc"></div><div id="hkst"></div><p id="hkcap"></p><div class="tz l" onclick="prevSlide()"></div><div class="tz r" onclick="nextSlide()"></div><div class="hk-qbar" onclick="event.stopPropagation()"><button type="button" onclick="vtStoryFly(event,'🔥')" aria-label="Ateş">🔥</button><button type="button" onclick="vtStoryFly(event,'🚴')" aria-label="Bisiklet">🚴</button><button type="button" onclick="vtStoryFly(event,'👏')" aria-label="Alkış">👏</button><button type="button" onclick="vtStoryFly(event,'❤️');toggleStoryLike(true)" aria-label="Kalp">❤️</button></div><button id="hklk" type="button" onclick="event.stopPropagation();toggleStoryLike()" aria-label="Beğen"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span id="hklkC" onclick="event.stopPropagation();vtOpenStoryLikers()"></span></button></div>
+<div id="hkv" role="dialog" aria-modal="true" aria-label="Hikaye"><div class="hkb" id="hkb"></div><div class="hkh"><span class="hkav" id="hka2"></span><b id="hkn"></b><small id="hkt"></small><button id="hkd" onclick="delStory()" aria-label="Sil"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg></button><button onclick="closeStories()" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg></button></div><div id="hkc"></div><div id="hkst"></div><p id="hkcap"></p><div class="tz l" onclick="prevSlide()"></div><div class="tz r" onclick="nextSlide()"></div><div id="hkLivePoll" onclick="event.stopPropagation()"></div><div class="hk-qbar" onclick="event.stopPropagation()"><button type="button" data-em="🔥" onclick="vtStoryFly(event,'🔥',true)" aria-label="Ateş"><span>🔥</span><em></em></button><button type="button" data-em="🚴" onclick="vtStoryFly(event,'🚴',true)" aria-label="Bisiklet"><span>🚴</span><em></em></button><button type="button" data-em="👏" onclick="vtStoryFly(event,'👏',true)" aria-label="Alkış"><span>👏</span><em></em></button><button type="button" data-em="❤️" onclick="vtStoryFly(event,'❤️');toggleStoryLike(true)" aria-label="Kalp"><span>❤️</span></button></div><button id="hklk" type="button" onclick="event.stopPropagation();toggleStoryLike()" aria-label="Beğen"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg><span id="hklkC" onclick="event.stopPropagation();vtOpenStoryLikers()"></span></button></div>
 <div id="hka" role="dialog" aria-modal="true" aria-label="Hikaye düzenleyici">
  <div class="etb"><button onclick="cancelStory()" aria-label="Kapat"><svg class="ic" aria-hidden="true"><use href="#i-rad-close"/></svg></button><span class="sp"></span><button id="flb" onclick="edFilter()" aria-label="Filtre"><svg class="ic"><use href="#i-flt"/></svg></button><button id="rotb" onclick="edRotate()" aria-label="Döndür"><svg class="ic"><use href="#i-rot"/></svg></button><button id="crb" onclick="edCrop()" aria-label="Kırp"><svg class="ic"><use href="#i-crop"/></svg></button><button onclick="edSticker()" aria-label="Etiket"><svg class="ic"><use href="#i-smile"/></svg></button><button onclick="openTextModal(-1)" aria-label="Yazı"><svg class="ic" aria-hidden="true"><use href="#i-text-aa"/></svg></button><button id="drb" onclick="edDraw()" aria-label="Çiz"><svg class="ic"><use href="#i-pen"/></svg></button></div>
  <div class="edw"><div class="ed" id="hked"><img id="hkp2" alt=""><canvas id="drw"></canvas><div class="gd-x" id="gdx"></div><div class="gd-y" id="gdy"></div></div></div>
@@ -7538,8 +7552,10 @@ function syncStoryLike(){
   var on=!!(uid&&lm[uid]);
   b.classList.toggle('liked',on);
   if(c)c.textContent=keys.length>0?String(keys.length):'';
+  vtSyncStoryExtras(st,uid);
   return;
  }
+ vtSyncStoryExtras(null,'');
  var k=_hkSlideKey(),on2=!!(k&&HK_LIKES[k]);
  b.classList.toggle('liked',on2);
  if(c)c.textContent=on2?'1':'';
@@ -7581,7 +7597,46 @@ function vtOpenStoryLikers(){
  else{lst.innerHTML=names.map(function(n){return '<div class="hkl-row"><span style="color:#f43f5e">❤</span><span>'+esc(n)+'</span></div>';}).join('');}
  bg.classList.add('on');
 }
-function vtStoryFly(e,em){
+function vtSyncStoryExtras(st,uid){
+ // Live quick reaction counts
+ var rxm=(st&&st.rxu&&typeof st.rxu==='object')?st.rxu:{},cnt={};
+ Object.keys(rxm).forEach(function(u){var e=rxm[u];if(e)cnt[e]=(cnt[e]||0)+1;});
+ var myEm=(uid&&rxm[uid])||'';
+ document.querySelectorAll('.hk-qbar button[data-em]').forEach(function(btn){
+  var em=btn.getAttribute('data-em'),emEl=btn.querySelector('em');
+  if(emEl)emEl.textContent=cnt[em]>0?String(cnt[em]):'';
+  btn.classList.toggle('mine',myEm===em);
+ });
+ // Live interactive poll card
+ var box=document.getElementById('hkLivePoll');if(!box)return;
+ if(!st||!st.poll||!st.poll.q){box.classList.remove('on');box.innerHTML='';return;}
+ var pv=(st.pv&&typeof st.pv==='object')?st.pv:{},ca=0,cb=0,myV=(uid&&pv[uid])||'';
+ Object.keys(pv).forEach(function(u){if(pv[u]==='a')ca++;else if(pv[u]==='b')cb++;});
+ var tot=ca+cb,pa=tot?Math.round(ca/tot*100):0,pb=tot?Math.round(cb/tot*100):0;
+ box.innerHTML='<div class="hkp-q">'+esc(st.poll.q)+'</div><div class="hkp-opts">'+
+  '<button type="button" class="hkp-btn'+(myV==='a'?' mine':'')+'" onclick="vtVoteStoryPoll(event,\'a\')"><i class="hkp-bar" style="width:'+(myV?pa:0)+'%"></i><span>'+esc(st.poll.a)+'</span><b>'+(myV?pa+'%':'')+'</b></button>'+
+  '<button type="button" class="hkp-btn'+(myV==='b'?' mine':'')+'" onclick="vtVoteStoryPoll(event,\'b\')"><i class="hkp-bar" style="width:'+(myV?pb:0)+'%"></i><span>'+esc(st.poll.b)+'</span><b>'+(myV?pb+'%':'')+'</b></button>'+
+  '</div><div class="hkp-tot">'+(tot>0?tot+' oy':'İlk oyu sen ver!')+'</div>';
+ box.classList.add('on');
+}
+function vtVoteStoryPoll(e,opt){
+ if(e)e.stopPropagation();
+ var st=_vtCurStory(),uid=_vtCurUid();
+ if(!st||!st.fid||!uid||typeof firebase==='undefined'||!firebase.firestore)return;
+ if(!st.pv||typeof st.pv!=='object')st.pv={};
+ st.pv[uid]=opt;
+ syncStoryLike();
+ var db=(typeof stDb!=='undefined'&&stDb)?stDb:firebase.firestore();
+ var upd={};upd['pv.'+uid]=opt;
+ db.collection('stories').doc(String(st.fid)).update(upd).catch(function(){
+  var obj={};obj[uid]=opt;
+  db.collection('stories').doc(String(st.fid)).set({pv:obj},{merge:true}).catch(function(){
+   if(typeof toast==='function')toast('Anket oyu izni eksik (Rules: pv).');
+  });
+ });
+ if(typeof VIBON==='undefined'||VIBON)try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+}
+function vtStoryFly(e,em,save){
  if(e)e.stopPropagation();
  var x=(e&&e.clientX)||window.innerWidth/2,y=(e&&e.clientY)||(window.innerHeight-90);
  for(var i=0;i<3;i++){
@@ -7596,6 +7651,23 @@ function vtStoryFly(e,em){
     setTimeout(function(){sp.remove();},1150);
    },dl);
   })((i-1)*24,i*90);
+ }
+ if(save){
+  var st=_vtCurStory(),uid=_vtCurUid();
+  if(st&&st.fid&&uid&&typeof firebase!=='undefined'&&firebase.firestore){
+   if(!st.rxu||typeof st.rxu!=='object')st.rxu={};
+   var prev=st.rxu[uid]||'';
+   if(prev===em)delete st.rxu[uid];else st.rxu[uid]=em;
+   syncStoryLike();
+   var db=(typeof stDb!=='undefined'&&stDb)?stDb:firebase.firestore();
+   var upd={};upd['rxu.'+uid]=(prev===em)?firebase.firestore.FieldValue.delete():em;
+   db.collection('stories').doc(String(st.fid)).update(upd).catch(function(){
+    var obj={};obj[uid]=(prev===em)?firebase.firestore.FieldValue.delete():em;
+    db.collection('stories').doc(String(st.fid)).set({rxu:obj},{merge:true}).catch(function(){
+     if(typeof toast==='function')toast('Hikaye tepki izni eksik (Rules: rxu).');
+    });
+   });
+  }
  }
  if(typeof VIBON==='undefined'||VIBON)try{navigator.vibrate&&navigator.vibrate(10)}catch(_){}
 }
@@ -13706,6 +13778,19 @@ function openBioPinSetup(){
     HK = [];
     try { localStorage.removeItem('vhk'); } catch (e) {}
     if (typeof renderStories === 'function') renderStories();
+    if (typeof HV !== 'undefined' && HV.l && HV.l[HV.i] && HV.l[HV.i].fid) {
+     var _curFid = HV.l[HV.i].fid;
+     for (var _hi = 0; _hi < arr.length; _hi++) {
+      if (arr[_hi].fid === _curFid) {
+       HV.l[HV.i].likes = arr[_hi].likes || {};
+       HV.l[HV.i].rxu = arr[_hi].rxu || {};
+       HV.l[HV.i].poll = arr[_hi].poll || null;
+       HV.l[HV.i].pv = arr[_hi].pv || {};
+       break;
+      }
+     }
+     if (typeof syncStoryLike === 'function') syncStoryLike();
+    }
     admRenderStories();
     toast('Tüm hikayeler silindi.');
    });
@@ -13773,6 +13858,14 @@ function openBioPinSetup(){
     cap: cap,
     t: nowId
    };
+   if (typeof STK !== 'undefined' && Array.isArray(STK)) {
+    for (var _pi = STK.length - 1; _pi >= 0; _pi--) {
+     if (STK[_pi] && STK[_pi].t === 'pl' && STK[_pi].q) {
+      docData.poll = { q: String(STK[_pi].q).slice(0, 48), a: String(STK[_pi].a || 'Evet').slice(0, 20), b: String(STK[_pi].b || 'Hayır').slice(0, 20) };
+      break;
+     }
+    }
+   }
    return stDb.collection('stories').doc(String(nowId)).set(docData).then(function() {
     cancelStory();
     toast('Hikaye tüm üyelerle paylaşıldı!');
@@ -13826,14 +13919,17 @@ function openBioPinSetup(){
        img: d.img,
        cap: d.cap || '',
        t: d.t || Date.now(),
-       likes: (d.likes && typeof d.likes === 'object') ? d.likes : {}
+       likes: (d.likes && typeof d.likes === 'object') ? d.likes : {},
+       rxu: (d.rxu && typeof d.rxu === 'object') ? d.rxu : {},
+       poll: (d.poll && d.poll.q) ? { q: String(d.poll.q), a: String(d.poll.a || 'Evet'), b: String(d.poll.b || 'Hayır') } : null,
+       pv: (d.pv && typeof d.pv === 'object') ? d.pv : {}
       });
      }
     });
     FB_STORIES = arr;
     // Sync own stories into HK so own circle works identically
     HK = arr.filter(function(s) { return s.uid === myUid; }).map(function(s) {
-     return { id: s.id, fid: s.fid, uid: s.uid, img: s.img, cap: s.cap, t: s.t };
+     return { id: s.id, fid: s.fid, uid: s.uid, img: s.img, cap: s.cap, t: s.t, likes: s.likes || {}, rxu: s.rxu || {}, poll: s.poll || null, pv: s.pv || {} };
     });
     if (typeof renderStories === 'function') renderStories();
     admRenderStories();
