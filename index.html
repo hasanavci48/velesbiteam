@@ -1397,7 +1397,7 @@ html:root[data-fan="1"] .cm-full-rad{--cr-ac:#fdb912}
 .cm-spark{padding:0;overflow:hidden;font-size:19px;background:var(--soft);color:var(--o)!important;border:1px solid color-mix(in srgb,var(--o) 36%,transparent)!important}
 .cm-spark-img{width:28px;height:28px;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))}
 .cm-spark.has-st{background:color-mix(in srgb,var(--o) 18%,transparent);border-color:var(--o)!important}
-#cmSheet{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center}
+#cmSheet{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center}
 #cmSheet.on{display:flex}
 .cms-card{width:100%;max-width:430px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--t);border-radius:22px 22px 0 0;padding:10px 15px 16px;box-shadow:0 -10px 34px rgba(0,0,0,.38);border-top:1px solid rgba(128,128,128,.2);animation:scrIn .2s ease both;-webkit-overflow-scrolling:touch}
 .cms-prev{margin-bottom:8px;padding:6px 10px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center}
@@ -2693,8 +2693,8 @@ OneSignalDeferred.push(async function(OneSignal) {
 /* Flex column alignment + WhatsApp quote box + clean own-message reactions + official rank badge */
 #app.cm-full #cmlist{display:flex !important;flex-direction:column !important;align-items:stretch !important;gap:8px !important;padding:8px 10px !important}
 #app:not(.cm-full) #cmlist{display:none !important}
-#app.cm-full #cmlist .cmb.own{align-self:flex-end !important;margin-left:auto !important;margin-right:0 !important;width:78% !important;max-width:78% !important}
-#app.cm-full #cmlist .cmb.other{align-self:flex-start !important;margin-right:auto !important;margin-left:0 !important;width:78% !important;max-width:78% !important}
+#app.cm-full #cmlist .cmb.own{align-self:flex-end !important;margin-left:auto !important;margin-right:0 !important;width:96% !important;max-width:96% !important}
+#app.cm-full #cmlist .cmb.other{align-self:flex-start !important;margin-right:auto !important;margin-left:0 !important;width:96% !important;max-width:96% !important}
 #app.cm-full #cmlist .cmb.bot{align-self:center !important;margin-left:auto !important;margin-right:auto !important;width:96% !important;max-width:96% !important}
 .cmb.own .cm-rxbar button.cm-em-btn:not(.has){display:none !important}
 .cmb.own .cm-rxbar button.cm-em-btn.has{opacity:.95;cursor:default}
@@ -2706,6 +2706,9 @@ OneSignalDeferred.push(async function(OneSignal) {
 .cm-rk-pill{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:1.5px 7px;border-radius:99px;margin-left:5px;vertical-align:middle;line-height:1.25;background:rgba(255,255,255,.11);color:inherit;border:1px solid rgba(255,255,255,.18);white-space:nowrap}
 .cm-rk-pill svg{width:10px;height:10px;flex:0 0 10px;display:block}
 .cm-rk-pill.staff{background:linear-gradient(135deg,rgba(245,185,66,.26),rgba(224,147,25,.18));color:#f8cf6e;border-color:rgba(245,185,66,.5)}
+
+.cm-rp{padding:9px 12px !important;border-radius:11px !important;border-left:4px solid #8b7cf6 !important;background:rgba(0,0,0,.36) !important;margin:5px 0 8px !important}
+.cmb.own .cm-rp{border-left-color:#f5b942 !important;background:rgba(0,0,0,.30) !important}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -7938,7 +7941,7 @@ function cmSyncPrev(){
 }
 function syncMascotIcons(force){var d=document.documentElement.dataset,sel=d.fan==='1'?'.mv-f':(d.t==='tr'?'.mv-tr':(d.t==='bjk'?'.mv-bjk':(d.t==='fb'?'.mv-fb':'.mv-n')));var mImg=document.querySelector('#velesbit-actor '+sel)||document.querySelector('#velesbit-actor .mv-n');if(mImg&&mImg.src){['cmSparkImg','cmsMascHd','cmsMascEm','cmFloatLogo','cmEdgeMini'].forEach(function(id){var el=document.getElementById(id);if(el&&(force||!el.src))el.src=mImg.src;});}}
 syncMascotIcons();
-function cmSheetOpen(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';c.scrollTop=0;}var q=document.getElementById('cmsQuick');if(q)q.scrollLeft=0;var e=document.getElementById('cmsEms');if(e)e.scrollLeft=0;syncMascotIcons();cmSyncPrev();s.classList.add('on')}
+function cmSheetOpen(){var s=document.getElementById('cmSheet');if(!s)return;if(typeof vtBotCloseSheet==='function')try{vtBotCloseSheet();}catch(e){}var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';c.scrollTop=0;}var q=document.getElementById('cmsQuick');if(q)q.scrollLeft=0;var e=document.getElementById('cmsEms');if(e)e.scrollLeft=0;syncMascotIcons();cmSyncPrev();s.classList.add('on')}
 function cmSheetClose(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';}s.classList.remove('on')}
 (function(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card'),y0=null,dy=0;
  if(!c)return;
@@ -12767,7 +12770,7 @@ function openBioPinSetup(){
   if (typeof CM_BUB !== 'undefined' && CM_BUB) item.b = CM_BUB;
   if (typeof CM_SPOIL !== 'undefined' && CM_SPOIL) item.sp = 1;
   if (typeof window.isVelesbitAdmin === 'function' && window.isVelesbitAdmin()) item.adm = 1;
-  if (window._vtReplyTo) { item.rp = window._vtReplyTo; if (typeof vtCancelReply === 'function') vtCancelReply(); }
+  if (window._vtReplyTo && window._vtReplyTo.m) { item.rp = { id: String(window._vtReplyTo.id || ''), n: String(window._vtReplyTo.n || 'Üye'), m: String(window._vtReplyTo.m || '').slice(0, 120) }; if (typeof vtCancelReply === 'function') vtCancelReply(); }
   i.value = '';
   if (typeof cmSheetClose === 'function') cmSheetClose();
   CM_RX_OPEN = 0;
@@ -12791,7 +12794,7 @@ function openBioPinSetup(){
    return;
   }
   var found = null;
-  for (var k = 0; k < CM.length; k++) { if (CM[k].id === id) { found = CM[k]; break; } }
+  for (var k = 0; k < CM.length; k++) { if (String(CM[k].id) === String(id)) { found = CM[k]; break; } }
   if (found && found.uid && found.uid !== fbAuth.currentUser.uid) {
    toast('Yalnızca kendi mesajınızı silebilirsiniz.');
    return;
@@ -12813,7 +12816,7 @@ function openBioPinSetup(){
   }
   var myUid = fbAuth.currentUser.uid;
   var found = null;
-  for (var k = 0; k < CM.length; k++) { if (CM[k].id === id) { found = CM[k]; break; } }
+  for (var k = 0; k < CM.length; k++) { if (String(CM[k].id) === String(id)) { found = CM[k]; break; } }
   if (!found) return;
   if (found.uid && found.uid === myUid) {
    if (typeof toast === 'function') toast('Kendi mesajına tepki veremezsin.');
@@ -12834,7 +12837,7 @@ function openBioPinSetup(){
    var mObj = {};
    mObj[myUid] = (prevEm === em) ? firebase.firestore.FieldValue.delete() : em;
    fbDb.collection('chats').doc(docId).set({ rxu: mObj }, { merge: true }).catch(function(e2) {
-    if (typeof toast === 'function') toast('Tepki kaydedilemedi (izin hatası).');
+    if (typeof toast === 'function') toast('Tepki hatası: ' + ((e2 && e2.code) || (err && err.code) || 'izin'));
     try { console.warn('cmReact err', err, e2); } catch (_) {}
    });
   });
@@ -13095,7 +13098,7 @@ function openBioPinSetup(){
    return;
   }
   var found = null;
-  for (var k = 0; k < CM.length; k++) { if (CM[k].id === id) { found = CM[k]; break; } }
+  for (var k = 0; k < CM.length; k++) { if (String(CM[k].id) === String(id)) { found = CM[k]; break; } }
   window.vtConfirmAction(tr('Bu mesaj silinsin mi?'), function() {
    var docId = (found && found.fid) ? found.fid : String(id);
    admDb.collection('chats').doc(docId).delete().catch(function() {
@@ -14318,16 +14321,37 @@ function openBioPinSetup(){
    var _isAdmM = !!(m.adm || _uRoleM === 'founder' || _uRoleM === 'admin' || (_isMeM && isAdm()));
    var _badgeM = (typeof vtUserBadgeHtml === 'function') ? vtUserBadgeHtml(_uObjM, _isAdmM, _isMeM) : (_isAdmM ? ' <span class="cm-adm-badge">KURUCU</span>' : '');
    var _rpHM = (m.rp && m.rp.m) ? '<div class="cm-rp" onclick="vtJumpToMsg(event,\'' + esc(String(m.rp.id || '')) + '\')"><b>' + esc(m.rp.n || 'Üye') + '</b><span>' + esc(m.rp.m) + '</span></div>' : '';
+   var _rxM = m.rx || {}, _rxuM = (m.rxu && typeof m.rxu === 'object') ? m.rxu : {}, _myEmM = (_myUidM && _rxuM[_myUidM]) || '', _rbM = function(em){ var cnt = _rxM[em] || 0, mine = (_myEmM === em); return '<button type="button" class="cm-em-btn' + (cnt > 0 ? ' has' : '') + (mine ? ' mine' : '') + '" onclick="vtMgmtReact(event,\'' + esc(String(m.fid || '')) + '\',\'' + em + '\')">' + em + (cnt > 0 ? '<em>' + cnt + '</em>' : '') + '</button>'; }, _mgRxHtml = _rbM('🔥') + _rbM('🚴') + _rbM('👏') + _rbM('😂');
    var _rpBtnM = '<button type="button" class="cm-rp-btn" onclick="event.stopPropagation();vtSetReply(' + m.id + ')"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Yanıtla</span></button>';
    var av = (typeof cavHtml === 'function') ? cavHtml(m.n || 'Üye', _isMeM, (_uObjM && _uObjM.avatar) || '') : '';
    var delBtn = isAdm() ? '<button type="button" class="del" onclick="event.stopPropagation();delMgmtMsg(\'' + esc(m.fid) + '\')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>' : '';
-   h += '<div class="cmb ' + (_isMeM ? 'own' : 'other') + (_isAdmM ? ' vt-adm-card' : '') + '" data-cmid="' + esc(String(m.id || '')) + '"><div class="cm-user" style="cursor:pointer" onclick="event.stopPropagation();openPublicProfile(\'' + esc(m.uid || '') + '\')">' + av + '<b>' + esc(m.n || 'Üye') + _badgeM + '</b><small>' + ((typeof fmtT === 'function') ? fmtT(m.t) : '') + '</small></div>' + _rpHM + '<div class="cmt">' + esc(m.m || '') + '</div><div class="cm-rxbar" style="display:flex;justify-content:flex-end">' + _rpBtnM + delBtn + '</div></div>';
+   h += '<div class="cmb ' + (_isMeM ? 'own' : 'other') + (_isAdmM ? ' vt-adm-card' : '') + '" data-cmid="' + esc(String(m.id || '')) + '"><div class="cm-user" style="cursor:pointer" onclick="event.stopPropagation();openPublicProfile(\'' + esc(m.uid || '') + '\')">' + av + '<b>' + esc(m.n || 'Üye') + _badgeM + '</b><small>' + ((typeof fmtT === 'function') ? fmtT(m.t) : '') + '</small></div>' + _rpHM + '<div class="cmt">' + esc(m.m || '') + '</div><div class="cm-rxbar" style="display:flex">' + _mgRxHtml + _rpBtnM + delBtn + '</div></div>';
   });
   listEl.innerHTML = h;
   syncRoomTabsUi();
  };
 
- window.delMgmtMsg = function(fid) {
+ 
+window.vtMgmtReact = function(e, fid, em) {
+ if (e) e.stopPropagation();
+ if (!fid || typeof bDb === 'undefined' || !bDb || typeof bAuth === 'undefined' || !bAuth || !bAuth.currentUser) return;
+ var myUid = bAuth.currentUser.uid;
+ var found = null;
+ for (var k = 0; k < MGMT_MSGS.length; k++) { if (String(MGMT_MSGS[k].fid) === String(fid)) { found = MGMT_MSGS[k]; break; } }
+ if (!found) return;
+ if (found.uid && found.uid === myUid) { if (typeof toast === 'function') toast('Kendi mesajına tepki veremezsin.'); return; }
+ var curMap = (found.rxu && typeof found.rxu === 'object') ? found.rxu : {};
+ var prevEm = curMap[myUid] || '';
+ var upd = {};
+ upd['rxu.' + myUid] = (prevEm === em) ? firebase.firestore.FieldValue.delete() : em;
+ bDb.collection('admin_chats').doc(String(fid)).update(upd).catch(function(err) {
+  var mObj = {}; mObj[myUid] = (prevEm === em) ? firebase.firestore.FieldValue.delete() : em;
+  bDb.collection('admin_chats').doc(String(fid)).set({ rxu: mObj }, { merge: true }).catch(function(e2) {
+   if (typeof toast === 'function') toast('Tepki hatası: ' + ((e2 && e2.code) || (err && err.code) || 'izin'));
+  });
+ });
+};
+window.delMgmtMsg = function(fid) {
   if (!isAdm() || !bDb || !fid) return;
   window.vtConfirmAction('Bu yönetim mesajı silinsin mi?', function() {
    bDb.collection('admin_chats').doc(fid).delete().catch(function() { toast('Mesaj silinemedi.'); });
@@ -14355,7 +14379,7 @@ function openBioPinSetup(){
    m: v.slice(0, 400)
   };
   if (typeof window.isVelesbitAdmin === 'function' && window.isVelesbitAdmin()) _mItem.adm = 1;
-  if (window._vtReplyTo) { _mItem.rp = window._vtReplyTo; if (typeof vtCancelReply === 'function') vtCancelReply(); }
+  if (window._vtReplyTo && window._vtReplyTo.m) { _mItem.rp = { id: String(window._vtReplyTo.id || ''), n: String(window._vtReplyTo.n || 'Üye'), m: String(window._vtReplyTo.m || '').slice(0, 120) }; if (typeof vtCancelReply === 'function') vtCancelReply(); }
   bDb.collection('admin_chats').doc(String(nowId)).set(_mItem).then(function() {
    if (typeof playChatPop === 'function') playChatPop();
    if (typeof cmScroll === 'function') cmScroll();
@@ -14372,7 +14396,7 @@ function openBioPinSetup(){
     var arr = [];
     snap.forEach(function(doc) {
      var d = doc.data() || {};
-     arr.push({ fid: doc.id, id: d.id || Number(doc.id) || Date.now(), t: d.t || Date.now(), uid: d.uid || '', n: d.n || 'Üye', m: d.m || '', adm: d.adm ? 1 : 0, rp: (d.rp && d.rp.m) ? { id: d.rp.id || '', n: d.rp.n || 'Üye', m: d.rp.m } : null });
+     arr.push({ fid: doc.id, id: d.id || Number(doc.id) || Date.now(), t: d.t || Date.now(), uid: d.uid || '', n: d.n || 'Üye', m: d.m || '', adm: d.adm ? 1 : 0, rxu: (d.rxu && typeof d.rxu === 'object') ? d.rxu : null, rx: (d.rxu && typeof d.rxu === 'object') ? (function(m){var c={};Object.keys(m).forEach(function(u){var e=m[u];if(e)c[e]=(c[e]||0)+1;});return c;})(d.rxu) : {}, rp: (d.rp && d.rp.m) ? { id: d.rp.id || '', n: d.rp.n || 'Üye', m: d.rp.m } : null });
      var _myUid = (bAuth && bAuth.currentUser) ? bAuth.currentUser.uid : '';
      if (!firstLoad && d.uid && d.uid !== _myUid && typeof window.vtNotifyIfNew === 'function') {
       window.vtNotifyIfNew('mc', doc.id, d.t, 'VELESBITEAM · Yönetim Odası', String(d.n || 'Üye') + ': ' + String(d.m || '').slice(0, 120), true);
