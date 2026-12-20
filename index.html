@@ -2674,8 +2674,13 @@ OneSignalDeferred.push(async function(OneSignal) {
 #cmScrollDown.on{display:inline-flex}
 #cmScrollDown svg{width:19px;height:19px;display:block}
 
-.cmb.other{align-self:flex-start !important;margin-right:auto !important;margin-left:0 !important;background:var(--c,#1a1f1d) !important;color:var(--t,#eef3f0) !important;border:1px solid rgba(255,255,255,.10) !important;width:90% !important}
-.cmb.own{align-self:flex-end !important;margin-left:auto !important;margin-right:0 !important;width:90% !important}
+.cmb.other{align-self:flex-start !important;margin-right:auto !important;margin-left:0 !important;background:var(--c,#1a1f1d) !important;color:var(--t,#eef3f0) !important;border:1px solid rgba(255,255,255,.10) !important;width:82% !important}
+.cmb.own{align-self:flex-end !important;margin-left:auto !important;margin-right:0 !important;width:82% !important}
+.cmb.own .cm-rxbar button.cm-em-btn:not(.has){opacity:.38}
+.cm-rk-pill{display:inline-flex;align-items:center;font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:middle;line-height:1.3}
+.cm-rk-pill.gd{background:rgba(245,185,66,.22);color:#f5b942;border:1px solid rgba(245,185,66,.45)}
+.cm-rk-pill.sv{background:rgba(200,210,220,.18);color:#d7e0ea;border:1px solid rgba(200,210,220,.4)}
+.cm-rk-pill.br{background:rgba(205,127,50,.2);color:#e09a58;border:1px solid rgba(205,127,50,.4)}
 .cmb.vt-adm-card{border:1.5px solid #f5b942 !important;box-shadow:0 0 0 1px rgba(245,185,66,.22),0 6px 18px rgba(245,185,66,.16) !important}
 .cm-rxbar{margin-top:6px !important;padding-top:5px !important;gap:4px !important}
 .cm-rxbar button{min-height:22px !important;padding:1.5px 7px !important;font-size:11.5px !important}
@@ -8150,10 +8155,10 @@ function renderChat(){var col=CM_PIN_COL?' col':'',pinH='<div class="cmpin'+col+
   var csty=!isBot&&!scls&&m.c&&/^#[0-9a-fA-F]{3,6}$/.test(m.c)?' style="color:'+m.c+'"':'';
   var spcls=m.sp?' spoil':'',spop=(m.sp&&CM_SP_OPEN[m.id])?' sp-open':'';
   var av=isBot?'<span class="cav" style="padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--o,#ff8c00) 55%,transparent);display:inline-flex;align-items:center;justify-content:center"><img src="'+(typeof LG!=='undefined'?LG:'')+'" alt="VELESBITEAM" style="width:100%;height:100%;object-fit:cover;display:block"></span>':cavHtml(sender,_isMe,(_uObj&&_uObj.avatar)||m.av||'');
-  var badge=isBot?' <span class="cm-bot-badge">BOT</span>':(isAdmMsg?' <span class="cm-adm-badge">KURUCU</span>':(!isBot&&myT?' 🏆':''));
+  var _uKm=_uObj?(Number(_uObj.totalKm)||0):(_isMe&&typeof ctot==='function'?ctot():0);var _uTier=(!isBot&&typeof tierOf==='function')?tierOf(_uKm):'';var _rkLbl=_uTier==='gd'?'ALTIN':(_uTier==='sv'?'GÜMÜŞ':(_uTier==='br'?'BRONZ':''));var badge=isBot?' <span class="cm-bot-badge">BOT</span>':(isAdmMsg?' <span class="cm-adm-badge">KURUCU</span>':(_uTier?' <span class="cm-rk-pill '+_uTier+'">'+_rkLbl+'</span>':''));
   var rxH='';if(m.rx){var ks=Object.keys(m.rx);if(ks.length){rxH='<div class="cm-rxs">';ks.forEach(function(k){if(m.rx[k]>0)rxH+='<span>'+k+' '+m.rx[k]+'</span>'});rxH+='</div>';}}
   var op=CM_RX_OPEN===m.id?' rx-open':'';
-  var _rx=m.rx||{},_rb=function(em){var cnt=_rx[em]||0;return '<button type="button"'+(cnt>0?' class="has"':'')+' onclick="cmReact(event,'+m.id+',\''+em+'\')">'+em+(cnt>0?'<em>'+cnt+'</em>':'')+'</button>';};
+  var _rx=m.rx||{},_rxu=(m.rxu&&typeof m.rxu==='object')?m.rxu:{},_myEm=(_myUid&&_rxu[_myUid])||'',_rb=function(em){var cnt=_rx[em]||0,mine=(_myEm===em);return '<button type="button" class="cm-em-btn'+(cnt>0?' has':'')+(mine?' mine':'')+'" onclick="cmReact(event,'+m.id+',\''+em+'\')">'+em+(cnt>0?'<em>'+cnt+'</em>':'')+'</button>';};
   var bar=isBot?'':'<div class="cm-rxbar">'+_rb('🔥')+_rb('🚴')+_rb('👏')+_rb('😂')+'<button type="button" class="cm-rp-btn" onclick="event.stopPropagation();vtSetReply('+m.id+')"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Yanıtla</span></button><button type="button" class="del" onclick="event.stopPropagation();cmDel('+m.id+')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>';
   var clk=m.sp&&!CM_SP_OPEN[m.id]?'CM_SP_OPEN['+m.id+']=1;renderChat()':'cmRxTog('+m.id+')';
   var radM=typeof m.m==='string'&&m.m.match(/^(?:🎧\s*)?Şu an (.+?) dinliyorum!$/i);var rpH=(m.rp&&m.rp.m)?'<div class="cm-rp" onclick="vtJumpToMsg(event,\''+esc(String(m.rp.id||''))+'\')"><b>'+esc(m.rp.n||'Üye')+'</b><span>'+esc(m.rp.m)+'</span></div>':'';var msgHtml=radM?'<span class="cm-rad-msg"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg><span><b>Şu an dinliyor</b><em>'+esc(radM[1])+'</em></span></span>':(isBot&&m.kind==='social'?vtBotSocialHtml():(isBot&&m.kind==='radio'?vtBotRadioHtml():esc(m.m)));h+='<div class="cmb '+(isBot?'bot':(_isMe?'own':'other'))+(isAdmMsg?' vt-adm-card':'')+bcls+op+spop+'" data-cmid="'+esc(String(m.id||''))+'" onclick="'+clk+'"><div class="cm-user">'+av+'<b>'+esc(sender)+badge+'</b><small>'+fmtT(m.t)+'</small></div><div class="cmt'+scls+spcls+'"'+csty+'>'+msgHtml+'</div>'+rxH+bar+'</div>';
@@ -12505,7 +12510,8 @@ function openBioPinSetup(){
       st: d.st || '',
       b: d.b || '',
       sp: d.sp ? 1 : 0,
-      rx: d.rx || null,
+      rxu: (d.rxu && typeof d.rxu === 'object') ? d.rxu : null,
+      rx: (d.rxu && typeof d.rxu === 'object') ? (function(m){var c={};Object.keys(m).forEach(function(u){var e=m[u];if(e)c[e]=(c[e]||0)+1;});return c;})(d.rxu) : {},
       bot: d.bot ? 1 : 0,
       adm: d.adm ? 1 : 0,
       kind: d.kind || '',
@@ -12769,15 +12775,28 @@ function openBioPinSetup(){
    if (_origCmReact) _origCmReact(e, id, em);
    return;
   }
+  var myUid = fbAuth.currentUser.uid;
   var found = null;
   for (var k = 0; k < CM.length; k++) { if (CM[k].id === id) { found = CM[k]; break; } }
   if (!found) return;
+  if (found.uid && found.uid === myUid) {
+   if (typeof toast === 'function') toast('Kendi mesajına tepki veremezsin.');
+   return;
+  }
   var docId = found.fid ? found.fid : String(id);
+  var curMap = (found.rxu && typeof found.rxu === 'object') ? found.rxu : {};
+  var prevEm = curMap[myUid] || '';
   var upd = {};
-  upd['rx.' + em] = firebase.firestore.FieldValue.increment(1);
+  if (prevEm === em) {
+   upd['rxu.' + myUid] = firebase.firestore.FieldValue.delete();
+  } else {
+   upd['rxu.' + myUid] = em;
+  }
   if ((typeof APP_SOUNDS === 'undefined' || APP_SOUNDS.chatReact) && typeof playShiftClick === 'function') try { playShiftClick(); } catch (err) {}
   CM_RX_OPEN = 0;
-  fbDb.collection('chats').doc(docId).update(upd).catch(function(){});
+  fbDb.collection('chats').doc(docId).update(upd).catch(function(){
+   if (typeof toast === 'function') toast('Tepki kaydedilemedi.');
+  });
  };
 
  // Shared Top 10 Leaderboard
@@ -14248,11 +14267,21 @@ function openBioPinSetup(){
    syncRoomTabsUi();
    return;
   }
-  var h = '';
+  var h = '', _lastDayM = '', _myUidM = (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) ? firebase.auth().currentUser.uid : '';
   MGMT_MSGS.forEach(function(m) {
-   var av = (typeof cavHtml === 'function') ? cavHtml(m.n || 'Üye', false) : '';
-   var delBtn = isAdm() ? '<button type="button" class="del" onclick="event.stopPropagation();delMgmtMsg(\'' + esc(m.fid) + '\')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>' : '';
-   h += '<div class="cmb own" onclick="if(typeof cmRxTog===\'function\')cmRxTog(' + m.id + ')"><div class="cm-user" style="cursor:pointer" onclick="event.stopPropagation();openPublicProfile(\'' + esc(m.uid || '') + '\')">' + av + '<b>' + esc(m.n || 'Üye') + '</b><small>' + ((typeof fmtT === 'function') ? fmtT(m.t) : '') + '</small></div><div class="cmt">' + esc(m.m || '') + '</div>' + (isAdm() ? ('<div class="cm-rxbar" style="display:flex">' + delBtn + '</div>') : '') + '</div>';
+   var _dkM = (m.t && typeof vtDayLabel === 'function') ? vtDayLabel(m.t) : '';
+   if (_dkM && _dkM !== _lastDayM) { _lastDayM = _dkM; h += '<div class="cm-day-sep"><span>' + esc(_dkM) + '</span></div>'; }
+   var _isMeM = !!(m.uid && _myUidM && m.uid === _myUidM);
+   var _uObjM = (m.uid && window.VT_USER_MAP && window.VT_USER_MAP[m.uid]) || null;
+   var _uRoleM = _uObjM ? String(_uObjM.role || '').toLowerCase() : '';
+   var _isAdmM = !!(m.adm || _uRoleM === 'founder' || _uRoleM === 'admin' || (_isMeM && isAdm()));
+   var _uKmM = _uObjM ? (Number(_uObjM.totalKm) || 0) : (_isMeM && typeof ctot === 'function' ? ctot() : 0);
+   var _uTierM = (typeof tierOf === 'function') ? tierOf(_uKmM) : '';
+   var _rkLblM = _uTierM === 'gd' ? 'ALTIN' : (_uTierM === 'sv' ? 'GÜMÜŞ' : (_uTierM === 'br' ? 'BRONZ' : ''));
+   var _badgeM = _isAdmM ? ' <span class="cm-adm-badge">KURUCU</span>' : (_uTierM ? ' <span class="cm-rk-pill ' + _uTierM + '">' + _rkLblM + '</span>' : '');
+   var av = (typeof cavHtml === 'function') ? cavHtml(m.n || 'Üye', _isMeM, (_uObjM && _uObjM.avatar) || '') : '';
+   var delBtn = isAdm() ? '<button type="button" class="del" onclick="event.stopPropagation();delMgmtMsg(\'' + esc(m.fid) + '\')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>' : '';
+   h += '<div class="cmb ' + (_isMeM ? 'own' : 'other') + (_isAdmM ? ' vt-adm-card' : '') + '"><div class="cm-user" style="cursor:pointer" onclick="event.stopPropagation();openPublicProfile(\'' + esc(m.uid || '') + '\')">' + av + '<b>' + esc(m.n || 'Üye') + _badgeM + '</b><small>' + ((typeof fmtT === 'function') ? fmtT(m.t) : '') + '</small></div><div class="cmt">' + esc(m.m || '') + '</div>' + (isAdm() ? ('<div class="cm-rxbar" style="display:flex;justify-content:flex-end">' + delBtn + '</div>') : '') + '</div>';
   });
   listEl.innerHTML = h;
   syncRoomTabsUi();
