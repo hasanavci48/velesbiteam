@@ -2607,11 +2607,13 @@ OneSignalDeferred.push(async function(OneSignal) {
 @keyframes cbsUp{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
 .cbs-grab{width:40px;height:4px;border-radius:99px;background:var(--br,rgba(255,255,255,.22));margin:0 auto 12px}
 .cbs-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.cbs-title{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700}
+.cbs-title{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;min-width:0;flex:1}
+.cbs-title>div{display:flex;flex-direction:column;gap:2px;min-width:0;align-items:flex-start;text-align:left;line-height:1.25}
+.cbs-title>div>div:first-child{position:static;display:block;font-size:16px;font-weight:700;line-height:1.2;white-space:nowrap}
 .cbs-ico{width:30px;height:30px;border-radius:50%;background:var(--o,#ff8c00);color:#111;display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px}
 .cbs-ico{overflow:hidden;background:var(--c,#1a1a1f);border:1px solid color-mix(in srgb,var(--o,#ff8c00) 55%,transparent)}
 .cbs-ico img,.cbs-ico svg{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
-.cbs-sub{font-size:12px;opacity:.68;font-weight:500;margin-top:1px}
+.cbs-sub{position:static;display:block;font-size:12px;opacity:.7;font-weight:500;line-height:1.25;white-space:nowrap}
 .cbs-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--br,rgba(255,255,255,.14));background:transparent;color:var(--t,#fff);display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;cursor:pointer;padding:0}
 .cbs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cbs-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 13px;border-radius:14px;border:1px solid var(--br,rgba(255,255,255,.12));background:color-mix(in srgb,var(--t,#fff) 5%,transparent);color:var(--t,#fff);cursor:pointer;font:inherit;transition:transform .12s ease,border-color .15s ease,background .15s ease}
@@ -3300,7 +3302,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 </div>
 <div id="cmpinBox" style="flex:none"></div>
   <div id="cmlist"></div>
-  <div class="cmbar"><div class="cmrow"><button type="button" class="cme cm-spark" id="cmSpark" onclick="cmSheetOpen()" aria-label="Yazı stili ve emoji"><img id="cmSparkImg" class="cm-spark-img" alt="" draggable="false"></button><button type="button" class="cm-bot-btn" id="cmBotBtn" onclick="vtBotOpenSheet()" aria-label="VELESBITEAM Bot" title="VELESBITEAM Bot"><img data-lg alt="VELESBITEAM" draggable="false"></button><input id="cmi" maxlength="300" placeholder="Mesaj yaz..."><button class="snd" onclick="cmSend()" aria-label="Gönder"><svg class="ic"><use href="#i-send"/></svg></button></div></div>
+  <div class="cmbar"><div class="cmrow"><button type="button" class="cme cm-spark" id="cmSpark" onclick="cmSheetOpen()" aria-label="Yazı stili ve emoji"><img id="cmSparkImg" class="cm-spark-img" alt="" draggable="false"></button><input id="cmi" maxlength="300" placeholder="Mesaj yaz..."><button class="snd" onclick="cmSend()" aria-label="Gönder"><svg class="ic"><use href="#i-send"/></svg></button></div></div>
  </div>
  <div class="cpn" id="p_news"><div id="fdl"></div></div>
  <div class="cpn" id="p_top"><div class="top-tabs" id="topTabs"><button type="button" class="on" onclick="setTopMode('wk',this)">Haftalık (7 gün)</button><button type="button" onclick="setTopMode('tot',this)">Toplam Km</button></div><div class="mcard" id="toplist"></div><p class="muted" style="margin:10px 4px">Profil kartını görmek için listedeki herhangi bir üyeye dokunabilirsin.</p></div>
@@ -7906,7 +7908,7 @@ function vtBotSocialHtml(){var icLink='<svg viewBox="0 0 24 24" aria-hidden="tru
 window._vtBotMsgs=window._vtBotMsgs||[];
 function _vtPushBotMsg(obj){window._vtBotMsgs.push(obj);if(window._vtBotMsgs.length>15)window._vtBotMsgs=window._vtBotMsgs.slice(-15);CM.push(obj);CM.sort(function(a,b){return (a.t||0)-(b.t||0)});if(CM.length>200)CM=CM.slice(-200);sv('vcm',CM);renderChat();cmScroll();}
 function cmBotSocialPush(){setTimeout(function(){_vtPushBotMsg({id:Date.now()+1,t:Date.now(),n:'VELESBITEAM Bot',bot:1,kind:'social',m:'VELESBITEAM Sosyal Medya'});},380)}
-function vtBotOpenSheet(){var sh=document.getElementById('cmBotSheet');if(!sh)return;if(typeof cmSheetClose==='function')cmSheetClose();sh.classList.add('on');sh.setAttribute('aria-hidden','false');}
+function vtBotOpenSheet(){var sh=document.getElementById('cmBotSheet');if(!sh)return;var im=sh.querySelector('.cbs-ico img');if(im&&!im.getAttribute('src')&&typeof LG!=='undefined'&&LG)im.src=LG;if(typeof cmSheetClose==='function')cmSheetClose();sh.classList.add('on');sh.setAttribute('aria-hidden','false');}
 function vtBotCloseSheet(){var sh=document.getElementById('cmBotSheet');if(!sh)return;sh.classList.remove('on');sh.setAttribute('aria-hidden','true');}
 function vtBotEventMsg(){var msg='Yaklaşan etkinlikler için Etkinlikler sekmesine göz atabilirsin!';try{if(typeof EVS!=='undefined'&&EVS.length){var now=new Date(),ev=EVS[0],ed=new Date(ev[0]+'T09:00:00'),df=Math.ceil((ed-now)/86400000);if(df>=0)msg='Sıradaki etkinlik: '+ev[1]+' ('+ev[2]+') — '+df+' gün kaldı!';}}catch(e){}return msg;}
 function vtBotRulesMsg(){return 'Sohbet kuralları: Saygılı olalım, reklam ve kişisel bilgi paylaşmayalım. Hazır sorular için mesaj kutusunun yanındaki bisiklet ikonuna dokunabilirsin.';}
