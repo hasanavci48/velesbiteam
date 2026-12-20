@@ -1398,7 +1398,7 @@ html:root[data-fan="1"] .cm-full-rad{--cr-ac:#fdb912}
 .cm-spark-img{width:28px;height:28px;object-fit:contain;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.28))}
 .cm-spark.has-st{background:color-mix(in srgb,var(--o) 18%,transparent);border-color:var(--o)!important}
 #cmSheet{position:fixed;inset:0;z-index:9700;background:rgba(0,0,0,.52);display:none;align-items:flex-end;justify-content:center}
-#cmSheet.on{display:flex}
+#cmSheet.on{display:flex !important;z-index:9999 !important;pointer-events:auto !important}
 .cms-card{width:100%;max-width:430px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--t);border-radius:22px 22px 0 0;padding:10px 15px 16px;box-shadow:0 -10px 34px rgba(0,0,0,.38);border-top:1px solid rgba(128,128,128,.2);animation:scrIn .2s ease both;-webkit-overflow-scrolling:touch}
 .cms-prev{margin-bottom:8px;padding:6px 10px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center}
 .cms-prev .cmb{margin:0;max-width:100%;width:100%;padding:8px 12px;cursor:default}
@@ -2671,7 +2671,8 @@ OneSignalDeferred.push(async function(OneSignal) {
 #cmReplyBar button{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:inherit;font-size:16px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
 #cmScrollDown{position:fixed;right:16px;bottom:86px;z-index:89;width:38px;height:38px;border-radius:50%;border:1px solid color-mix(in srgb,var(--o,#ff8c00) 55%,transparent);background:color-mix(in srgb,var(--c,#18181d) 92%,transparent);color:var(--o,#ff8c00);display:none;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.38);cursor:pointer;padding:0;transition:transform .12s ease}
 #cmScrollDown:active{transform:scale(.9)}
-#cmScrollDown.on{display:inline-flex}
+#app:not(.cm-full) #cmScrollDown{display:none !important}
+#app.cm-full #cmScrollDown.on{display:inline-flex !important}
 #cmScrollDown svg{width:19px;height:19px;display:block}
 
 .cmb.other{align-self:flex-start !important;margin-right:auto !important;margin-left:0 !important;background:var(--c,#1a1f1d) !important;color:var(--t,#eef3f0) !important;border:1px solid rgba(255,255,255,.10) !important;width:82% !important}
@@ -7937,11 +7938,11 @@ function cmSyncPrev(){
  if(!pv)return;
  var n=myName(),bcls=CM_BUB?' b-'+CM_BUB:'',scls=CM_STYLE?' st-'+CM_STYLE:'',spcls=CM_SPOIL?' spoil':'';
  var sample=(inp&&inp.value.trim())||(lang==='en'?'Sample: Ride at 08:00 tomorrow! 🚴':'Örnek: Yarın 08:00\'de sürüşteyiz! 🚴');
- pv.innerHTML='<div class="cmb own'+bcls+'">'+rpH+'<div class="cmt'+scls+spcls+'">'+esc(sample)+'</div></div>';
+ pv.innerHTML='<div class="cmb own'+bcls+'"><div class="cmt'+scls+spcls+'">'+esc(sample)+'</div></div>';
 }
 function syncMascotIcons(force){var d=document.documentElement.dataset,sel=d.fan==='1'?'.mv-f':(d.t==='tr'?'.mv-tr':(d.t==='bjk'?'.mv-bjk':(d.t==='fb'?'.mv-fb':'.mv-n')));var mImg=document.querySelector('#velesbit-actor '+sel)||document.querySelector('#velesbit-actor .mv-n');if(mImg&&mImg.src){['cmSparkImg','cmsMascHd','cmsMascEm','cmFloatLogo','cmEdgeMini'].forEach(function(id){var el=document.getElementById(id);if(el&&(force||!el.src))el.src=mImg.src;});}}
 syncMascotIcons();
-function cmSheetOpen(){var s=document.getElementById('cmSheet');if(!s)return;if(typeof vtBotCloseSheet==='function')try{vtBotCloseSheet();}catch(e){}var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';c.scrollTop=0;}var q=document.getElementById('cmsQuick');if(q)q.scrollLeft=0;var e=document.getElementById('cmsEms');if(e)e.scrollLeft=0;syncMascotIcons();cmSyncPrev();s.classList.add('on')}
+function cmSheetOpen(){var s=document.getElementById('cmSheet');if(!s)return;if(s.parentElement!==document.body)document.body.appendChild(s);if(typeof vtBotCloseSheet==='function')try{vtBotCloseSheet();}catch(e){}var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';c.scrollTop=0;}var q=document.getElementById('cmsQuick');if(q)q.scrollLeft=0;var e=document.getElementById('cmsEms');if(e)e.scrollLeft=0;try{syncMascotIcons();}catch(err){}try{cmSyncPrev();}catch(err){}s.classList.add('on');}
 function cmSheetClose(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';}s.classList.remove('on')}
 (function(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card'),y0=null,dy=0;
  if(!c)return;
@@ -8200,7 +8201,7 @@ function renderChat(){var col=CM_PIN_COL?' col':'',pinH='<div class="cmpin'+col+
   var _rx=m.rx||{},_rxu=(m.rxu&&typeof m.rxu==='object')?m.rxu:{},_myEm=(_myUid&&_rxu[_myUid])||'',_rb=function(em){var cnt=_rx[em]||0,mine=(_myEm===em);return '<button type="button" class="cm-em-btn'+(cnt>0?' has':'')+(mine?' mine':'')+'" onclick="cmReact(event,'+m.id+',\''+em+'\')">'+em+(cnt>0?'<em>'+cnt+'</em>':'')+'</button>';};
   var bar=isBot?'':'<div class="cm-rxbar">'+_rb('🔥')+_rb('🚴')+_rb('👏')+_rb('😂')+'<button type="button" class="cm-rp-btn" onclick="event.stopPropagation();vtSetReply('+m.id+')"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Yanıtla</span></button><button type="button" class="del" onclick="event.stopPropagation();cmDel('+m.id+')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>';
   var clk=m.sp&&!CM_SP_OPEN[m.id]?'CM_SP_OPEN['+m.id+']=1;renderChat()':'cmRxTog('+m.id+')';
-  var radM=typeof m.m==='string'&&m.m.match(/^(?:🎧\s*)?Şu an (.+?) dinliyorum!$/i);var rpH=(m.rp&&m.rp.m)?'<div class="cm-rp" onclick="vtJumpToMsg(event,\''+esc(String(m.rp.id||''))+'\')"><b>'+esc(m.rp.n||'Üye')+'</b><span>'+esc(m.rp.m)+'</span></div>':'';var msgHtml=radM?'<span class="cm-rad-msg"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg><span><b>Şu an dinliyor</b><em>'+esc(radM[1])+'</em></span></span>':(isBot&&m.kind==='social'?vtBotSocialHtml():(isBot&&m.kind==='radio'?vtBotRadioHtml():esc(m.m)));h+='<div class="cmb '+(isBot?'bot':(_isMe?'own':'other'))+(isAdmMsg?' vt-adm-card':'')+bcls+op+spop+'" data-cmid="'+esc(String(m.id||''))+'" onclick="'+clk+'"><div class="cm-user">'+av+'<b>'+esc(sender)+badge+'</b><small>'+fmtT(m.t)+'</small></div><div class="cmt'+scls+spcls+'"'+csty+'>'+msgHtml+'</div>'+rxH+bar+'</div>';
+  var radM=typeof m.m==='string'&&m.m.match(/^(?:🎧\s*)?Şu an (.+?) dinliyorum!$/i);var rpH=(m.rp&&m.rp.m)?'<div class="cm-rp" onclick="vtJumpToMsg(event,\''+esc(String(m.rp.id||''))+'\')"><b>'+esc(m.rp.n||'Üye')+'</b><span>'+esc(m.rp.m)+'</span></div>':'';var msgHtml=radM?'<span class="cm-rad-msg"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg><span><b>Şu an dinliyor</b><em>'+esc(radM[1])+'</em></span></span>':(isBot&&m.kind==='social'?vtBotSocialHtml():(isBot&&m.kind==='radio'?vtBotRadioHtml():esc(m.m)));h+='<div class="cmb '+(isBot?'bot':(_isMe?'own':'other'))+(isAdmMsg?' vt-adm-card':'')+bcls+op+spop+'" data-cmid="'+esc(String(m.id||''))+'" onclick="'+clk+'"><div class="cm-user">'+av+'<b>'+esc(sender)+badge+'</b><small>'+fmtT(m.t)+'</small></div>'+rpH+'<div class="cmt'+scls+spcls+'"'+csty+'>'+msgHtml+'</div>'+rxH+bar+'</div>';
  });
  document.getElementById('cmlist').innerHTML=h;}
 function cmSend(){var i=document.getElementById('cmi'),v=i.value.trim();if(!v)return;if(Date.now()-CMLAST<800){toast('Biraz yavaş yaz.');return}CMLAST=Date.now();
