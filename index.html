@@ -995,7 +995,7 @@ nav svg{pointer-events:none}
 #hk .hki{width:auto;min-width:86px;gap:4px;padding-bottom:2px}
 #hk .hkr{width:62px;height:62px;padding:3px;background:linear-gradient(135deg,var(--hk-glow,var(--o)),var(--ga,var(--g)));box-shadow:0 2px 6px rgba(0,0,0,.2)}
 #hk .hkr:not(.none):not(.sn){animation:hkThemeGlow 2.1s ease-in-out infinite}
-#hk .hkr.sn:not(.none){box-shadow:0 0 0 1px color-mix(in srgb,var(--hk-glow,var(--o)) 35%,transparent),0 0 5px color-mix(in srgb,var(--hk-glow,var(--o)) 38%,transparent)}
+#hk .hkr.sn:not(.none){box-shadow:none;opacity:.72}
 #hk .hkr.sn,#hk .hkr.none{background:color-mix(in srgb,var(--line) 65%,#040200)}
 #hk .hkr .hkc{border:2px solid #040200}
 #hk .hkr .hkc .ic{font-size:28px}
@@ -7704,7 +7704,7 @@ function showSlide(){clearTimeout(HV.t);var s=HV.l[HV.i],own=HV.k==='own',b='';
 function nextSlide(){if(HV.i<HV.l.length-1){HV.i++;showSlide()}else closeStories()}
 function prevSlide(){if(HV.i>0)HV.i--;showSlide()}
 function closeStories(){clearTimeout(HV.t);var v=document.getElementById('hkv');if(!v.classList.contains('on'))return;v.classList.remove('on');
- if(HV.k==='own'){var l=liveHK();if(l.length)HSEEN.own=l[l.length-1].id}else if(HV.k==='team')HSEEN.team=TEAMV;saveSeen();renderStories()}
+ if(HV.k==='own'){var l=liveHK();if(l.length)HSEEN.own=l[l.length-1].id}else if(HV.k==='team')HSEEN.team=TEAMV;else if(HV.k&&HV.k.indexOf('mem_')===0){var _mu=HV.k.slice(4);if(HV.l&&HV.l.length)HSEEN['m_'+_mu]=HV.l[HV.l.length-1].id}saveSeen();renderStories()}
 function delStory(){window.vtConfirmAction(tr('Bu hikaye silinsin mi?'),function(){var id=HV.l[HV.i].id,old=HK.slice();HK=HK.filter(function(x){return x.id!==id});if(!sv('vhk',HK)){HK=old;return}
  HV.l.splice(HV.i,1);toast('Hikaye silindi.');if(!HV.l.length){closeStories();return}if(HV.i>=HV.l.length)HV.i=HV.l.length-1;showSlide();renderStories()},{title:tr('Hikaye sil'),ok:tr('Sil'),danger:true})}
 document.getElementById('hkf').addEventListener('change',function(e){var f=e.target.files[0];e.target.value='';if(!f)return;var r=new FileReader();
@@ -7977,11 +7977,15 @@ function renderTransform(){
 function edRotate(){if(!HP0)return;ED_ROT=(ED_ROT+1)%4;renderTransform()}
 function edCrop(){if(!HP0)return;HPC=(HPC+1)%3;renderTransform();toast(HPC===1?'9:16 Hikaye':(HPC===2?'1:1 Kare':'Orijinal oran'))}
 function openEditor(url){if(typeof window.vfxClear==='function')window.vfxClear();HP0=HP=url;HPC=0;ED_ROT=0;DR=[];DB=0;DW=.014;curFlt=0;ED_ADJ={b:100,c:100,s:100};ED_ADJK='b';drawMode=false;drCur=null;document.getElementById('crb').classList.remove('on');document.getElementById('drb').classList.remove('on');document.getElementById('flb').classList.remove('on');document.getElementById('drtb').style.display='none';document.getElementById('flwrap').classList.remove('on');document.getElementById('txov').classList.remove('on');document.getElementById('hked').classList.remove('drawing');document.getElementById('stpal').style.display='none';document.getElementById('hkcapin').value='';document.getElementById('drsz').value=.014;var r=document.getElementById('fladjRng');if(r)r.value=100;setBrush(0);setFilter(0);stkReset();setPreview();document.getElementById('hka').classList.add('on')}
-function stopCam(){if(camStream){camStream.getTracks().forEach(function(t){t.stop()});camStream=null}camTorch=false;var v=document.getElementById('camv');v.srcObject=null}
-function startCam(){stopCam();var fl=document.getElementById('camfl');fl.style.display='none';
+var _vtCamGen=0;
+function _vtStopStream(st){if(!st)return;try{st.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}catch(e){}}
+function stopCam(){_vtCamGen++;if(camStream){_vtStopStream(camStream);camStream=null}camTorch=false;var v=document.getElementById('camv');if(v){try{if(v.srcObject)_vtStopStream(v.srcObject)}catch(e){}v.srcObject=null}}
+function startCam(){stopCam();var myGen=_vtCamGen,camEl=document.getElementById('cam'),fl=document.getElementById('camfl');if(fl)fl.style.display='none';
  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camFail();return}
- navigator.mediaDevices.getUserMedia({video:{facingMode:camFace,width:{ideal:1280},height:{ideal:1280}},audio:false}).then(function(st){camStream=st;var v=document.getElementById('camv');v.style.transform=camFace==='user'?'scaleX(-1)':'none';v.srcObject=st;v.play&&v.play().catch(function(){});
-  try{var t=st.getVideoTracks()[0],cp=t.getCapabilities&&t.getCapabilities();if(cp&&cp.torch)fl.style.display='flex'}catch(e){}}).catch(camFail)}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:camFace,width:{ideal:1280},height:{ideal:1280}},audio:false}).then(function(st){if(myGen!==_vtCamGen||!camEl||!camEl.classList.contains('on')){_vtStopStream(st);return}camStream=st;var v=document.getElementById('camv');if(!v){_vtStopStream(st);return}v.style.transform=camFace==='user'?'scaleX(-1)':'none';v.srcObject=st;v.play&&v.play().catch(function(){});
+  try{var t=st.getVideoTracks()[0],cp=t.getCapabilities&&t.getCapabilities();if(cp&&cp.torch&&fl)fl.style.display='flex'}catch(e){}}).catch(function(){if(myGen===_vtCamGen&&camEl&&camEl.classList.contains('on'))camFail()})}
+document.addEventListener('visibilitychange',function(){if(document.hidden){var ce=document.getElementById('cam');if(camStream||(ce&&ce.classList.contains('on')))closeCam()}});
+window.addEventListener('pagehide',function(){if(camStream)stopCam()});
 function camFail(){closeCam();toast('Kamera açılamadı. Galeriden seçebilirsiniz.');document.getElementById('hkf').click()}
 function openCam(){if(typeof window.vfxClear==='function')window.vfxClear();document.getElementById('cam').classList.add('on');startCam()}
 function closeCam(){stopCam();document.getElementById('cam').classList.remove('on')}
