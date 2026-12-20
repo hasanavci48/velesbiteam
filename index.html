@@ -7987,6 +7987,7 @@ function vtUserBadgeHtml(uObj,isAdmMsg,isMe){
  }
  return '';
 }
+function vtSetReplyDirect(id,name,text){if(!text)return;window._vtReplyTo={id:String(id||''),n:String(name||'Üye'),m:String(text||'').slice(0,120)};var b=document.getElementById('cmReplyBar'),n=document.getElementById('crbN'),t=document.getElementById('crbM');if(n)n.textContent=window._vtReplyTo.n;if(t)t.textContent=window._vtReplyTo.m;if(b)b.classList.add('on');var inp=document.getElementById('cmi');if(inp)inp.focus();}
 function vtSetReply(id){var m=null;var _src=(typeof CHAT_ROOM!=='undefined'&&CHAT_ROOM==='mgmt'&&typeof MGMT_MSGS!=='undefined')?MGMT_MSGS:CM;for(var k=0;k<_src.length;k++){if(_src[k].id===id){m=_src[k];break;}}if(!m||m.bot)return;window._vtReplyTo={id:m.id,n:(m.n||'Üye'),m:String(m.m||'').slice(0,120)};var b=document.getElementById('cmReplyBar'),n=document.getElementById('crbN'),t=document.getElementById('crbM');if(n)n.textContent=window._vtReplyTo.n;if(t)t.textContent=window._vtReplyTo.m;if(b)b.classList.add('on');var inp=document.getElementById('cmi');if(inp)inp.focus();}
 function vtJumpToMsg(e,id){if(e)e.stopPropagation();if(!id)return;var el=document.querySelector('#cmlist .cmb[data-cmid="'+String(id)+'"]');if(!el){toast('Orijinal mesaj bulunamadı.');return;}el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('vt-flash');void el.offsetWidth;el.classList.add('vt-flash');setTimeout(function(){el.classList.remove('vt-flash');},1500);}
 function vtCancelReply(){window._vtReplyTo=null;var b=document.getElementById('cmReplyBar');if(b)b.classList.remove('on');}
@@ -14323,7 +14324,7 @@ function openBioPinSetup(){
    var _badgeM = (typeof vtUserBadgeHtml === 'function') ? vtUserBadgeHtml(_uObjM, _isAdmM, _isMeM) : (_isAdmM ? ' <span class="cm-adm-badge">KURUCU</span>' : '');
    var _rpHM = (m.rp && m.rp.m) ? '<div class="cm-rp" onclick="vtJumpToMsg(event,\'' + esc(String(m.rp.id || '')) + '\')"><b>' + esc(m.rp.n || 'Üye') + '</b><span>' + esc(m.rp.m) + '</span></div>' : '';
    var _rxM = m.rx || {}, _rxuM = (m.rxu && typeof m.rxu === 'object') ? m.rxu : {}, _myEmM = (_myUidM && _rxuM[_myUidM]) || '', _rbM = function(em){ var cnt = _rxM[em] || 0, mine = (_myEmM === em); return '<button type="button" class="cm-em-btn' + (cnt > 0 ? ' has' : '') + (mine ? ' mine' : '') + '" onclick="vtMgmtReact(event,\'' + esc(String(m.fid || '')) + '\',\'' + em + '\')">' + em + (cnt > 0 ? '<em>' + cnt + '</em>' : '') + '</button>'; }, _mgRxHtml = _rbM('🔥') + _rbM('🚴') + _rbM('👏') + _rbM('😂');
-   var _rpBtnM = '<button type="button" class="cm-rp-btn" onclick="event.stopPropagation();vtSetReply(' + m.id + ')"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Yanıtla</span></button>';
+   var _rpBtnM = '<button type="button" class="cm-rp-btn" onclick="event.stopPropagation();window.vtMgmtReply(\'' + esc(String(m.fid || '')) + '\')"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Yanıtla</span></button>';
    var av = (typeof cavHtml === 'function') ? cavHtml(m.n || 'Üye', _isMeM, (_uObjM && _uObjM.avatar) || '') : '';
    var delBtn = isAdm() ? '<button type="button" class="del" onclick="event.stopPropagation();delMgmtMsg(\'' + esc(m.fid) + '\')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button>' : '';
    h += '<div class="cmb ' + (_isMeM ? 'own' : 'other') + (_isAdmM ? ' vt-adm-card' : '') + '" data-cmid="' + esc(String(m.id || '')) + '"><div class="cm-user" style="cursor:pointer" onclick="event.stopPropagation();openPublicProfile(\'' + esc(m.uid || '') + '\')">' + av + '<b>' + esc(m.n || 'Üye') + _badgeM + '</b><small>' + ((typeof fmtT === 'function') ? fmtT(m.t) : '') + '</small></div>' + _rpHM + '<div class="cmt">' + esc(m.m || '') + '</div><div class="cm-rxbar" style="display:flex">' + _mgRxHtml + _rpBtnM + delBtn + '</div></div>';
@@ -14333,6 +14334,12 @@ function openBioPinSetup(){
  };
 
  
+window.vtMgmtReply = function(fid) {
+ var found = null;
+ for (var k = 0; k < MGMT_MSGS.length; k++) { if (String(MGMT_MSGS[k].fid) === String(fid)) { found = MGMT_MSGS[k]; break; } }
+ if (!found) return;
+ if (typeof vtSetReplyDirect === 'function') vtSetReplyDirect(found.id, found.n || 'Üye', found.m || '');
+};
 window.vtMgmtReact = function(e, fid, em) {
  if (e) e.stopPropagation();
  if (!fid || typeof bDb === 'undefined' || !bDb || typeof bAuth === 'undefined' || !bAuth || !bAuth.currentUser) return;
