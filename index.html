@@ -7854,9 +7854,11 @@ function cmBotText(cmd){
  return pool[Math.floor(Math.random()*pool.length)];
 }
 var VT_WA_URL='https://chat.whatsapp.com/KE5otai5EWPCv3mwbmaNKx?s=sh&p=a&iam=2';var VT_IG_URL='https://www.instagram.com/velesbiteam';var VT_X_URL='https://x.com/velesbiteam';function vtBotSocialHtml(){var icLink='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';return '<div class="cm-bot-title">VELESBITEAM Sosyal Medya</div>'+'<div class="cm-bot-links">'+'<a class="cm-bot-link" href="'+VT_WA_URL+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+icLink+'<span>WhatsApp Grubu</span></a>'+'<a class="cm-bot-link" href="'+VT_IG_URL+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+icLink+'<span>Instagram · @velesbiteam</span></a>'+'<a class="cm-bot-link" href="'+VT_X_URL+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+icLink+'<span>X · @velesbiteam</span></a>'+'</div>'+'<div class="cm-bot-foot">Sürüş duyuruları ve gelişmeler için bizi takip edin!</div>'}
-function cmBotSocialPush(){setTimeout(function(){CM.push({id:Date.now()+1,t:Date.now(),n:'VELESBITEAM Bot',bot:1,kind:'social',m:'VELESBITEAM Sosyal Medya'});if(CM.length>200)CM=CM.slice(-200);sv('vcm',CM);renderChat();cmScroll();},380)}
-function cmBotReply(v){var c=String(v||'').toLowerCase().trim();if(/^\/(durum|bahane|gaz|selam)/i.test(c)){cmBotPush(cmBotText(c));return true}if(/\/(sosyal|link)|whatsapp|instagram|\btwitter\b|\bsosyal\b|\bgrup\b|\btakip\b/.test(c)){cmBotSocialPush();return true}if(/\/(etkinlik|tur)|etkinlik|festival|yenice|buluşma|bulusma/.test(c)){var msg='Yaklaşan etkinlikler için Etkinlikler sekmesine göz atabilirsin!';try{if(typeof EVS!=='undefined'&&EVS.length){var now=new Date(),ev=EVS[0],ed=new Date(ev[0]+'T09:00:00'),df=Math.ceil((ed-now)/86400000);if(df>=0)msg='Sıradaki etkinlik: '+ev[1]+' ('+ev[2]+') — '+df+' gün kaldı!';}}catch(e){}cmBotPush(msg);return true}if(/^\/(help|yardim|yardım|bot)|\bkural\b/.test(c)){cmBotPush('Sohbet botu komutları: "whatsapp", "instagram", "x", "etkinlik", /durum, /gaz, /bahane');return true}return false}
-function cmBotPush(txt){setTimeout(function(){CM.push({id:Date.now()+1,t:Date.now(),n:'VELESBITEAM Bot',bot:1,m:txt});if(CM.length>200)CM=CM.slice(-200);sv('vcm',CM);renderChat();cmScroll();},380)}
+window._vtBotMsgs=window._vtBotMsgs||[];
+function _vtPushBotMsg(obj){window._vtBotMsgs.push(obj);if(window._vtBotMsgs.length>15)window._vtBotMsgs=window._vtBotMsgs.slice(-15);CM.push(obj);CM.sort(function(a,b){return (a.t||0)-(b.t||0)});if(CM.length>200)CM=CM.slice(-200);sv('vcm',CM);renderChat();cmScroll();}
+function cmBotSocialPush(){setTimeout(function(){_vtPushBotMsg({id:Date.now()+1,t:Date.now(),n:'VELESBITEAM Bot',bot:1,kind:'social',m:'VELESBITEAM Sosyal Medya'});},380)}
+function cmBotReply(v){var c=String(v||'').toLocaleLowerCase('tr-TR').trim();if(/^\/(durum|bahane|gaz|selam)/i.test(c)){cmBotPush(cmBotText(c));return true}if(/\/(sosyal|link)|whatsapp|instagram|\btwitter\b|\bx\b|\bsosyal\b|\blink\b|\bgrup\b|\btakip\b/.test(c)){cmBotSocialPush();return true}if(/\/(etkinlik|tur)|etkinlik|festival|yenice|buluşma|bulusma|\btur\b/.test(c)){var msg='Yaklaşan etkinlikler için Etkinlikler sekmesine göz atabilirsin!';try{if(typeof EVS!=='undefined'&&EVS.length){var now=new Date(),ev=EVS[0],ed=new Date(ev[0]+'T09:00:00'),df=Math.ceil((ed-now)/86400000);if(df>=0)msg='Sıradaki etkinlik: '+ev[1]+' ('+ev[2]+') — '+df+' gün kaldı!';}}catch(e){}cmBotPush(msg);return true}if(/^\/(help|yardim|yardım|bot)|\bkural\b/.test(c)){cmBotPush('Sohbet botu komutları: "whatsapp", "instagram", "x", "etkinlik", "kural", /durum, /gaz, /bahane');return true}return false}
+function cmBotPush(txt){setTimeout(function(){_vtPushBotMsg({id:Date.now()+1,t:Date.now(),n:'VELESBITEAM Bot',bot:1,m:txt});},380)}
 function cmBotAsk(){var opts=['/durum','/bahane','/gaz'];cmBotPush(cmBotText(opts[Math.floor(Math.random()*opts.length)]))}
 function cmDictate(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,btn=document.getElementById('cmMic'),inp=document.getElementById('cmi');
@@ -8025,7 +8027,7 @@ function renderChat(){var col=CM_PIN_COL?' col':'',pinH='<div class="cmpin'+col+
  var h=!CM.length?emp(tr('Sohbet burada başlar. İlk mesajı sen yaz.')):'';
  var myN=myName(),myT=tierOf(ctot());
  CM.forEach(function(m){
-  var isBot=!!m.bot,sender=isBot?'VELESBITEAM Bot':(m.n||myN);var isAdmMsg=!isBot&&(m.adm||(typeof isAdm==='function'&&isAdm()&&!!m.me));
+  var isBot=!!m.bot,sender=isBot?'VELESBITEAM Bot':(m.n||myN);var _isMyUid=!!(m.uid&&typeof fbAuth!=='undefined'&&fbAuth&&fbAuth.currentUser&&m.uid===fbAuth.currentUser.uid);var isAdmMsg=!isBot&&(!!m.adm||(typeof isAdm==='function'&&isAdm()&&(!!m.me||_isMyUid||(!m.uid&&sender===myN))));
   var bcls=!isBot&&m.b&&/^(dark|amber|cyber|fan)$/.test(m.b)?' b-'+m.b:'';
   var scls=!isBot&&m.st&&/^(gold|fire|neon|ice|fan|rain)$/.test(m.st)?' st-'+m.st:'';
   var csty=!isBot&&!scls&&m.c&&/^#[0-9a-fA-F]{3,6}$/.test(m.c)?' style="color:'+m.c+'"':'';
@@ -12386,9 +12388,15 @@ function openBioPinSetup(){
       b: d.b || '',
       sp: d.sp ? 1 : 0,
       rx: d.rx || null,
-      bot: d.bot ? 1 : 0
+      bot: d.bot ? 1 : 0,
+      adm: d.adm ? 1 : 0,
+      kind: d.kind || ''
      });
     });
+    if (Array.isArray(window._vtBotMsgs) && window._vtBotMsgs.length) {
+     arr = arr.concat(window._vtBotMsgs).sort(function(a, b) { return (a.t || 0) - (b.t || 0); });
+     if (arr.length > 200) arr = arr.slice(-200);
+    }
     CM = arr;
     try { sv('vcm', CM); } catch (e) {}
     if (typeof renderChat === 'function') renderChat();
@@ -12597,6 +12605,7 @@ function openBioPinSetup(){
   if (typeof CM_STYLE !== 'undefined' && CM_STYLE) item.st = CM_STYLE;
   if (typeof CM_BUB !== 'undefined' && CM_BUB) item.b = CM_BUB;
   if (typeof CM_SPOIL !== 'undefined' && CM_SPOIL) item.sp = 1;
+  if (typeof isAdm === 'function' && isAdm()) item.adm = 1;
   i.value = '';
   if (typeof cmSheetClose === 'function') cmSheetClose();
   CM_RX_OPEN = 0;
@@ -12606,7 +12615,9 @@ function openBioPinSetup(){
   }).catch(function() {
    toast('Mesaj gönderilemedi.');
   });
-  if (/^\/(durum|bahane|gaz|selam)/i.test(v) && typeof cmBotPush === 'function' && typeof cmBotText === 'function') {
+  if (typeof cmBotReply === 'function') {
+   cmBotReply(v);
+  } else if (/^\/(durum|bahane|gaz|selam)/i.test(v) && typeof cmBotPush === 'function' && typeof cmBotText === 'function') {
    cmBotPush(cmBotText(v));
   }
  };
