@@ -3078,6 +3078,7 @@ OneSignalDeferred.push(async function(OneSignal) {
  <div class="prof-hub" id="profHub"></div>
  <div class="prof-bio-card" id="profBioCard"></div>
  <div id="admCard" style="display:none;margin:0 0 14px"><button type="button" class="mrow" style="border:1.5px solid var(--o);border-radius:14px;width:100%;font-weight:800" onclick="admOpen()"><svg class="ic"><use href="#i-pin-shield"/></svg><span class="ml">Yönetici Paneli</span><svg class="ic ch"><use href="#i-chev"/></svg></button></div>
+ <button type="button" class="mrow" id="vtTourReplayBtn" onclick="window.vtStartTour(true)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span class="ml">Tanıtım Turunu Göster</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
  <h4 class="mh col" data-sec="acc" role="button" tabindex="0" aria-expanded="false">Hesabım<svg class="ic mh-ch" aria-hidden="true"><use href="#i-chev"/></svg></h4>
  <div class="mcard"><button class="mrow" onclick="go('myprofile')"><svg class="ic"><use href="#i-user"/></svg><span class="ml">Profilim</span><svg class="ic ch"><use href="#i-chev"/></svg></button><button class="mrow" onclick="go('family')"><svg class="ic"><use href="#i-users"/></svg><span class="ml">Aile üyeleri</span><svg class="ic ch"><use href="#i-chev"/></svg></button><button class="mrow" onclick="go('pw')"><svg class="ic"><use href="#i-lock"/></svg><span class="ml">Şifre değiştir</span><svg class="ic ch"><use href="#i-chev"/></svg></button><button class="mrow" onclick="go('phone')"><svg class="ic"><use href="#i-phone"/></svg><span class="ml">Telefon değiştir</span><svg class="ic ch"><use href="#i-chev"/></svg></button><button class="mrow" onclick="go('qr')"><svg class="ic"><use href="#i-qr"/></svg><span class="ml">QR oluştur</span><svg class="ic ch"><use href="#i-chev"/></svg></button></div>
  <h4 class="mh col" data-sec="rides" role="button" tabindex="0" aria-expanded="false">Sürüşlerim<svg class="ic mh-ch" aria-hidden="true"><use href="#i-chev"/></svg></h4>
@@ -8524,7 +8525,7 @@ function playFollowFx(kind,arg){
  }catch(e){}
 }
 function followPick(k){playFollowFx('pick',k);FSH.sel=k;var x=document.getElementById('fshX'),g=document.getElementById('fshIG');x.classList.toggle('on',k==='x');g.classList.toggle('on',k==='ig');x.setAttribute('aria-checked',k==='x');g.setAttribute('aria-checked',k==='ig')}
-function followOpen(){var f=document.getElementById('fsh');if(!f||FSH.open)return;f.querySelector('.fsh-card').style.transform='';f.classList.add('on');f.setAttribute('aria-hidden','false');FSH.open=true;try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}playFollowFx('open');if(typeof VIBON==='undefined'||VIBON)try{navigator.vibrate&&navigator.vibrate([18,30,22,30,14])}catch(x){}}
+function followOpen(){if(window.vtTourActive)return;var f=document.getElementById('fsh');if(!f||FSH.open)return;f.querySelector('.fsh-card').style.transform='';f.classList.add('on');f.setAttribute('aria-hidden','false');FSH.open=true;try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch(e){}playFollowFx('open');if(typeof VIBON==='undefined'||VIBON)try{navigator.vibrate&&navigator.vibrate([18,30,22,30,14])}catch(x){}}
 function followClose(later){var f=document.getElementById('fsh');if(!f)return;f.querySelector('.fsh-card').style.transform='';f.classList.remove('on');f.setAttribute('aria-hidden','true');FSH.open=false;if(later){playFollowFx('later');var st=followState();st.later=Date.now();followSave(st)}}
 function followGo(){playFollowFx('go');var u=FSH.sel==='x'?'https://x.com/velesbiteam':'https://www.instagram.com/velesbiteam';var a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();var st=followState();st.done=Date.now();followSave(st);followClose(0);toast('Teşekkürler! 🚲')}
 function followMaybe(){if(FSH.open||FSH.pending||!inApp)return;var st=followState();if(st.done)return;if(st.later&&new Date(st.later).toDateString()===new Date().toDateString())return;FSH.pending=true;setTimeout(function(){FSH.pending=false;var cur=document.querySelector('.scr.on');if(!inApp||!cur||cur.id!=='home'||FSH.open)return;if(['cam','hka','hkv'].some(function(i){var e=document.getElementById(i);return e&&e.classList.contains('on')}))return;followOpen()},2200)}
@@ -12193,7 +12194,7 @@ function startBioCooldown(){
 function offerBioOptInMaybe(){
  if(BIO.on||BIO.asked)return;
  setTimeout(function(){
-  if(!inApp||BIO.on||BIO.asked)return;
+  if(!inApp||BIO.on||BIO.asked||window.vtTourActive)return;
   var el=document.getElementById('bioOptIn');if(!el)return;
   var t=document.getElementById('bioOptT'),d=document.getElementById('bioOptD'),y=document.getElementById('bioOptYes'),n=document.getElementById('bioOptNo');
   if(t)t.textContent=tr('Hızlı Biyometrik Kilit');
@@ -16946,4 +16947,266 @@ html.vt-is-installed #installAppRow{display:none!important}
  </div>
 </div>
 <div id="hkLikersBg" onclick="if(event.target===this)this.classList.remove('on')"><div class="hkl-card"><div class="hkl-hd"><span>Beğenenler</span><button type="button" onclick="document.getElementById('hkLikersBg').classList.remove('on')">&times;</button></div><div class="hkl-list" id="hkLikersList"></div></div></div>
+
+<style id="vt-tour-css">
+#vtTourOv{position:fixed;inset:0;z-index:10050;display:none;pointer-events:auto;font-family:inherit}
+#vtTourOv.on{display:block}
+#vtTourBackdrop{position:fixed;inset:0;background:rgba(0,0,0,.62);transition:opacity .22s ease;pointer-events:auto}
+#vtTourOv.spot #vtTourBackdrop{background:transparent}
+#vtTourSpot{position:fixed;border-radius:18px;pointer-events:none;box-shadow:0 0 0 9999px rgba(0,0,0,.68),0 0 0 2.5px var(--o,#f7920a),0 0 22px color-mix(in srgb,var(--o,#f7920a) 65%,transparent);transition:top .28s cubic-bezier(.22,.8,.36,1),left .28s cubic-bezier(.22,.8,.36,1),width .28s cubic-bezier(.22,.8,.36,1),height .28s cubic-bezier(.22,.8,.36,1),border-radius .28s ease;z-index:10051;display:none}
+#vtTourOv.spot #vtTourSpot{display:block}
+#vtTourCard{position:fixed;z-index:10052;width:min(316px,calc(100vw - 32px));background:var(--card,#171412);color:var(--t,#f5f2ee);border:1.5px solid color-mix(in srgb,var(--o,#f7920a) 60%,var(--line,rgba(255,255,255,.18)));border-radius:18px;padding:13px 15px 12px;box-shadow:0 16px 42px rgba(0,0,0,.55);transition:top .26s cubic-bezier(.22,.8,.36,1),left .26s cubic-bezier(.22,.8,.36,1),transform .26s ease,opacity .22s ease;box-sizing:border-box}
+#vtTourCard.centered{top:50%!important;left:50%!important;transform:translate(-50%,-50%)}
+.vt-tc-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.vt-tc-step{font-size:11.5px;font-weight:800;letter-spacing:.4px;color:var(--o,#f7920a);text-transform:uppercase}
+.vt-tc-x{background:transparent;border:0;color:var(--t,#f5f2ee);opacity:.65;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.vt-tc-x:active{opacity:1;background:color-mix(in srgb,var(--t,#fff) 12%,transparent)}
+.vt-tc-hero{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.vt-tc-hero img{width:44px;height:44px;border-radius:12px;object-fit:contain;background:rgba(0,0,0,.22);padding:4px;flex:none}
+.vt-tc-title{font-size:17px;font-weight:800;line-height:1.25;margin:0;color:var(--t,#f5f2ee)}
+.vt-tc-body{font-size:13px;line-height:1.42;margin:0 0 11px;opacity:.9;color:var(--t,#f5f2ee)}
+.vt-tc-dots{display:flex;gap:5px;align-items:center;margin-bottom:10px}
+.vt-tc-dots i{display:block;height:5px;width:5px;border-radius:99px;background:color-mix(in srgb,var(--t,#fff) 24%,transparent);transition:all .22s ease}
+.vt-tc-dots i.a{width:18px;background:var(--o,#f7920a)}
+.vt-tc-dots i.d{background:color-mix(in srgb,var(--o,#f7920a) 55%,transparent)}
+.vt-tc-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.vt-tc-btns{display:flex;align-items:center;gap:8px;margin-left:auto}
+.vt-tc-btn{border:0;border-radius:11px;padding:8px 13px;font-size:13px;font-weight:800;cursor:pointer;transition:transform .12s ease,opacity .15s ease;font-family:inherit}
+.vt-tc-btn:active{transform:scale(.96)}
+.vt-tc-btn.pri{background:var(--o,#f7920a);color:#111}
+.vt-tc-btn.sec{background:color-mix(in srgb,var(--t,#fff) 10%,transparent);color:var(--t,#f5f2ee)}
+.vt-tc-btn.ghost{background:transparent;color:var(--t,#f5f2ee);opacity:.72;padding:10px 8px}
+</style>
+<script id="vt-tour-js">
+(function(){
+ var LS_KEY='vt_tour_v1';
+ var STEPS=[
+  {screen:'home',sel:'#hk',pad:6,radius:20,title:'Hikâyeler',body:'Fotoğraf, anket ve tepkiyle kulüp içi anlarını paylaş; diğer üyelerin hikâyelerine kalp at.'},
+  {screen:'home',sel:'#hcWrap',pad:8,radius:18,title:'Saat, Takvim & Kronometre',body:'Buraya dokunarak takvime, kronometreye ve zincir/lastik bakım hatırlatıcısına ulaşabilirsin.'},
+  {screen:'home',sel:'#vedge-tab',pad:8,radius:14,title:'Hızlı Kenar Paneli',body:'Sağ kenardaki kulakçığa dokunarak Sesli Mod, Sesli Komut (mikrofon) ve Maskot aç/kapa araçlarına ulaş.'},
+  {screen:'events',sel:'#evflt',pad:6,radius:16,title:'Etkinlikler & Takvim',body:'Yaklaşan sürüşleri, kayıtlı etkinliklerini ve kulüp takvimini bu sekmeden takip et.'},
+  {screen:'feed',onEnter:function(){try{if(typeof commTab==='function')commTab(0);}catch(e){}},sel:'#radBar',pad:6,radius:16,title:'Canlı Radyo & Sohbet',body:'Velesbiteam Canlı Radyo çubuğu burada; hemen altında tüm üyelerle anlık sohbet edebilirsin.'},
+  {screen:'calc',sel:'#calc .ctools',pad:8,radius:18,title:'Sürüş Araçları',body:'Canlı hız göstergesi olan Gece Kokpiti, çakar fener ve zil/korna seslerini tek dokunuşla aç.'},
+  {screen:'profile',sel:'#profHub',pad:6,radius:18,title:'Garaj, Çark & Profil',body:'Bisiklet bakımını, kilometre rütbeni, şans çarkını, tema modlarını ve bildirim ayarlarını buradan yönet.'}
+ ];
+ window.vtTourActive=false;
+ function hideOtherPopups(){
+  try{var b=document.getElementById('bioOptIn');if(b&&b.classList.contains('on'))b.classList.remove('on');}catch(e){}
+  try{var f=document.getElementById('fsh');if(f&&f.classList.contains('on')){f.classList.remove('on');f.setAttribute('aria-hidden','true');if(typeof FSH!=='undefined')FSH.open=false;}}catch(e){}
+ }
+ var ov,spot,card,cur=-1,active=false,resizeTm=0;
+
+ function ensureDom(){
+  if(ov)return;
+  ov=document.createElement('div');
+  ov.id='vtTourOv';
+  ov.setAttribute('role','dialog');
+  ov.setAttribute('aria-modal','true');
+  ov.setAttribute('aria-label','Uygulama tanıtım turu');
+  ov.innerHTML='<div id="vtTourBackdrop"></div><div id="vtTourSpot"></div><div id="vtTourCard"></div>';
+  document.body.appendChild(ov);
+  spot=document.getElementById('vtTourSpot');
+  card=document.getElementById('vtTourCard');
+  document.getElementById('vtTourBackdrop').addEventListener('click',function(){
+   if(cur===-1)closeTour(true);
+  });
+  window.addEventListener('resize',function(){
+   if(!active)return;
+   clearTimeout(resizeTm);
+   resizeTm=setTimeout(function(){if(cur>=0)renderStep(cur,false);},80);
+  });
+ }
+
+ function markDone(){
+  try{localStorage.setItem(LS_KEY,'1');}catch(e){}
+ }
+
+ function isDone(){
+  try{return localStorage.getItem(LS_KEY)==='1';}catch(e){return false;}
+ }
+
+ function closeTour(save){
+  active=false;window.vtTourActive=false;cur=-1;
+  if(save)markDone();
+  if(ov){ov.classList.remove('on','spot');}
+  try{var h=document.getElementById('home');if(h&&!h.classList.contains('on')&&typeof go==='function')go('home');}catch(e){}
+ }
+
+ function renderWelcome(){
+  ensureDom();
+  hideOtherPopups();
+  active=true;window.vtTourActive=true;cur=-1;
+  ov.classList.add('on');
+  ov.classList.remove('spot');
+  card.classList.add('centered');
+  card.style.top='';card.style.left='';
+  var logoHtml=(typeof LG==='string'&&LG)?'<img src="'+LG+'" alt="VELESBITEAM">':'';
+  card.innerHTML=
+   '<div class="vt-tc-top"><span class="vt-tc-step">İlk Kullanım Rehberi</span>'
+   +'<button type="button" class="vt-tc-x" id="vtTourX" aria-label="Kapat">'
+   +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>'
+   +'<div class="vt-tc-hero">'+logoHtml+'<h3 class="vt-tc-title">VELESBITEAM’e Hoş Geldin</h3></div>'
+   +'<p class="vt-tc-body">Hikâyeler, saat/takvim, sürüş araçları, radyo ve sohbet gibi tüm özellikleri 7 kısa adımda görmek ister misin?</p>'
+   +'<div class="vt-tc-actions">'
+   +'<button type="button" class="vt-tc-btn ghost" id="vtTourSkip">Şimdi Değil</button>'
+   +'<div class="vt-tc-btns"><button type="button" class="vt-tc-btn pri" id="vtTourGo">Turu Başlat</button></div>'
+   +'</div>';
+  document.getElementById('vtTourX').onclick=function(){closeTour(true);};
+  document.getElementById('vtTourSkip').onclick=function(){closeTour(true);};
+  document.getElementById('vtTourGo').onclick=function(){
+   if(typeof go==='function')go('home');
+   setTimeout(function(){renderStep(0,true);},220);
+  };
+ }
+
+ function positionTooltip(rect,isSpot){
+  if(!isSpot||!rect){
+   card.classList.add('centered');
+   card.style.top='';card.style.left='';
+   return;
+  }
+  card.classList.remove('centered');
+  var vw=window.innerWidth,vh=window.innerHeight;
+  var cw=Math.min(316,vw-32);
+  var ch=card.offsetHeight||170;
+  var left=rect.left+(rect.width/2)-(cw/2);
+  if(left<16)left=16;
+  if(left+cw>vw-16)left=vw-cw-16;
+  var isLow=(rect.top>vh*0.6);
+  var spaceBelow=vh-rect.bottom-18;
+  var spaceAbove=rect.top-26;
+  var top;
+  if(isLow&&spaceAbove>=ch+8){top=rect.top-ch-26;}
+  else if(spaceBelow>=ch+12){top=rect.bottom+18;}
+  else if(spaceAbove>=ch+8){top=rect.top-ch-24;}
+  else{top=Math.max(16,Math.min(vh-ch-16,(vh-ch)/2));}
+  card.style.left=Math.round(left)+'px';
+  card.style.top=Math.round(top)+'px';
+ }
+
+ function renderStep(idx,shouldScroll){
+  ensureDom();
+  hideOtherPopups();
+  active=true;window.vtTourActive=true;cur=idx;
+  var st=STEPS[idx];
+  if(st.screen&&typeof go==='function'){
+   var scrEl=document.getElementById(st.screen);
+   if(scrEl&&!scrEl.classList.contains('on')){
+    go(st.screen);
+    if(st.onEnter)st.onEnter();
+    setTimeout(function(){renderStep(idx,shouldScroll);},260);
+    return;
+   }
+   if(st.onEnter)st.onEnter();
+  }
+  var dots='';
+  for(var i=0;i<STEPS.length;i++){
+   dots+='<i class="'+(i===idx?'a':(i<idx?'d':''))+'"></i>';
+  }
+  var isLast=(idx===STEPS.length-1);
+  card.innerHTML=
+   '<div class="vt-tc-top"><span class="vt-tc-step">Adım '+(idx+1)+' / '+STEPS.length+'</span>'
+   +'<button type="button" class="vt-tc-x" id="vtTourX" aria-label="Kapat">'
+   +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>'
+   +'<h3 class="vt-tc-title" style="margin-bottom:6px">'+st.title+'</h3>'
+   +'<p class="vt-tc-body">'+st.body+'</p>'
+   +'<div class="vt-tc-dots">'+dots+'</div>'
+   +'<div class="vt-tc-actions">'
+   +'<button type="button" class="vt-tc-btn ghost" id="vtTourSkip">Atla</button>'
+   +'<div class="vt-tc-btns">'
+   +(idx>0?'<button type="button" class="vt-tc-btn sec" id="vtTourPrev">Geri</button>':'')
+   +'<button type="button" class="vt-tc-btn pri" id="vtTourNext">'+(isLast?'Tamam':'İleri')+'</button>'
+   +'</div></div>';
+
+  document.getElementById('vtTourX').onclick=function(){closeTour(true);};
+  document.getElementById('vtTourSkip').onclick=function(){closeTour(true);};
+  if(idx>0){
+   document.getElementById('vtTourPrev').onclick=function(){renderStep(idx-1,true);};
+  }
+  document.getElementById('vtTourNext').onclick=function(){
+   if(isLast){closeTour(true);}
+   else{renderStep(idx+1,true);}
+  };
+
+  ov.classList.add('on');
+  var el=null;
+  if(st.sel){
+   var _qs=document.querySelectorAll(st.sel);
+   for(var _q=0;_q<_qs.length;_q++){
+    var _qr=_qs[_q].getBoundingClientRect();
+    if(_qr.width>8&&_qr.height>8&&_qr.bottom>0&&_qr.top<window.innerHeight){el=_qs[_q];break;}
+   }
+   if(!el&&_qs.length)el=_qs[0];
+  }
+  var applySpot=function(){
+   var r=el?el.getBoundingClientRect():null;
+   var valid=r&&r.width>8&&r.height>8&&r.bottom>0&&r.top<window.innerHeight;
+   if(valid){
+    var p=st.pad||6;
+    var sr={
+     top:Math.max(4,r.top-p),
+     left:Math.max(4,r.left-p),
+     width:Math.min(window.innerWidth-8,r.width+p*2),
+     height:Math.min(window.innerHeight-8,r.height+p*2)
+    };
+    sr.bottom=sr.top+sr.height;
+    ov.classList.add('spot');
+    spot.style.borderRadius=(st.radius||16)+'px';
+    spot.style.top=sr.top+'px';
+    spot.style.left=sr.left+'px';
+    spot.style.width=sr.width+'px';
+    spot.style.height=sr.height+'px';
+    positionTooltip(sr,true);
+   }else{
+    ov.classList.remove('spot');
+    positionTooltip(null,false);
+   }
+  };
+
+  if(el&&shouldScroll){
+   var isFixed=(st.sel.indexOf('#nav')===0);
+   if(!isFixed){
+    try{el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
+    setTimeout(applySpot,290);
+    return;
+   }
+  }
+  applySpot();
+ }
+
+ window.vtStartTour=function(force){
+  if(!force&&isDone())return;
+  if(force){
+   if(typeof go==='function')go('home');
+   setTimeout(function(){renderStep(0,true);},260);
+   return;
+  }
+  renderWelcome();
+ };
+
+ function canAutoShow(){
+  if(active||isDone())return false;
+  var home=document.getElementById('home');
+  var nav=document.getElementById('nav');
+  if(!home||!home.classList.contains('on'))return false;
+  if(nav&&nav.style.display==='none')return false;
+  var busy=['hkv','hka','cam','wov','bioOptIn','fsh'];
+  for(var i=0;i<busy.length;i++){
+   var b=document.getElementById(busy[i]);
+   if(b&&b.classList.contains('on'))return false;
+  }
+  return true;
+ }
+
+ var checks=0;
+ var poll=setInterval(function(){
+  checks++;
+  if(isDone()||checks>40){clearInterval(poll);return;}
+  if(canAutoShow()){
+   clearInterval(poll);
+   setTimeout(function(){if(canAutoShow())renderWelcome();},850);
+  }
+ },1200);
+})();
+</script>
 </body></html>
