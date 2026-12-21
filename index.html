@@ -14286,6 +14286,7 @@ function openBioPinSetup(){
     window.VT_USER_MAP = map;
     if (typeof renderTop === 'function') renderTop();
     if (typeof renderChat === 'function') renderChat();
+    if (typeof window.vtRenderPosts === 'function') window.vtRenderPosts();
     // Live-update cheers count if modal is open
     var bg = document.getElementById('pubProfBg');
     if (bg && bg.classList.contains('on')) {
@@ -18149,6 +18150,7 @@ body.akis-open #velesbit-stage,body.akis-open #velesbit-actor,body.akis-open #ve
   }).join('')+'</div>'
    +(mine.length>6?'<div class="vt-pp-foot"><button type="button" class="vt-pp-more" onclick="window.vtJumpToAkis()">Tümü ›</button></div>':'');
  }
+ window.vtRenderPosts=renderAll;
  function renderAll(){
   renderPosts();
   renderHomeTeaser();
@@ -18355,6 +18357,7 @@ body.akis-open #velesbit-stage,body.akis-open #velesbit-actor,body.akis-open #ve
   }catch(e){}
   renderHomeTeaser();
   startPostsSub();
+  if(window.VT_USER_MAP&&Object.keys(window.VT_USER_MAP).length)renderAll();
   try{
    if(typeof firebase!=='undefined'&&firebase.auth){
     firebase.auth().onAuthStateChanged(function(){renderAll();});
