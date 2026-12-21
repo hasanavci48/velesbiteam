@@ -16987,7 +16987,8 @@ html.vt-is-installed #installAppRow{display:none!important}
   {screen:'events',sel:'#evflt',pad:6,radius:16,title:'Etkinlikler & Takvim',body:'Yaklaşan sürüşleri, kayıtlı etkinliklerini ve kulüp takvimini bu sekmeden takip et.'},
   {screen:'feed',onEnter:function(){try{var a=document.getElementById('app');if(a)a.classList.remove('cm-full');var pc=document.getElementById('p_chat');if(pc&&!pc.classList.contains('on')){document.querySelectorAll('#feed .cpn').forEach(function(n){n.classList.remove('on')});pc.classList.add('on');}document.querySelectorAll('#ctabs button').forEach(function(b,i){b.classList.toggle('on',i===0)});if(typeof radSyncUi==='function')radSyncUi();}catch(e){}},sel:'#radBar,#cmEntryCard',union:true,pad:6,radius:18,title:'Canlı Radyo & Sohbet',body:'Velesbiteam Canlı Radyo çubuğu ve hemen altındaki Kulüp Sohbeti giriş kartı burada yer alıyor.'},
   {screen:'calc',sel:'#calc .ctools',pad:8,radius:18,title:'Sürüş Araçları',body:'Canlı hız göstergesi olan Gece Kokpiti, çakar fener ve zil/korna seslerini tek dokunuşla aç.'},
-  {screen:'profile',sel:'#profHub',pad:6,radius:18,title:'Garaj, Çark & Profil',body:'Bisiklet bakımını, kilometre rütbeni, şans çarkını, tema modlarını ve bildirim ayarlarını buradan yönet.'}
+  {screen:'profile',sel:'#profHub',pad:6,radius:18,title:'Garaj, Çark & Profil',body:'Bisiklet bakımını, kilometre rütbeni, şans çarkını, tema modlarını ve bildirim ayarlarını buradan yönet.'},
+  {screen:'home',sel:'#wheel',noScroll:true,pad:4,radius:999,title:'Dönen Tekerlek & Oyunlar',body:'Kısa dokunarak hızlı menüyü aç, basılı tutarak ise 7’den fazla mini oyunun olduğu Oyun Merkezi’ne doğrudan geçiş yap.'}
  ];
  window.vtTourActive=false;
  function hideOtherPopups(){
@@ -17046,7 +17047,7 @@ html.vt-is-installed #installAppRow{display:none!important}
    +'<button type="button" class="vt-tc-x" id="vtTourX" aria-label="Kapat">'
    +'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>'
    +'<div class="vt-tc-hero">'+logoHtml+'<h3 class="vt-tc-title">VELESBITEAM’e Hoş Geldin</h3></div>'
-   +'<p class="vt-tc-body">Hikâyeler, saat/takvim, sürüş araçları, radyo ve sohbet gibi tüm özellikleri 7 kısa adımda görmek ister misin?</p>'
+   +'<p class="vt-tc-body">Hikâyeler, saat/takvim, sürüş araçları, radyo ve sohbet gibi tüm özellikleri 8 kısa adımda görmek ister misin?</p>'
    +'<div class="vt-tc-actions">'
    +'<button type="button" class="vt-tc-btn ghost" id="vtTourSkip">Şimdi Değil</button>'
    +'<div class="vt-tc-btns"><button type="button" class="vt-tc-btn pri" id="vtTourGo">Turu Başlat</button></div>'
@@ -17172,12 +17173,13 @@ html.vt-is-installed #installAppRow{display:none!important}
   };
 
   if(el&&shouldScroll){
-   var isFixed=(st.sel.indexOf('#nav')===0);
+   var isFixed=(st.noScroll||st.sel.indexOf('#nav')===0||st.sel==='#wheel');
    if(!isFixed){
     try{el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}
-    setTimeout(applySpot,290);
+    setTimeout(applySpot,300);
     return;
    }
+   setTimeout(applySpot,160);
   }
   applySpot();
  }
