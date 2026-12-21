@@ -12583,6 +12583,36 @@ function openBioPinSetup(){
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script id="vt-sub-hub">
+(function(){
+ var _h={};
+ window.vtSub=function(key,makeRef,onNext,onErr){
+  var ent=_h[key];
+  if(!ent){ent=_h[key]={ref:null,unsub:null,subs:[],hasLast:false,last:null};}
+  var sub={next:onNext,err:onErr};
+  ent.subs.push(sub);
+  if(ent.hasLast){try{if(onNext)onNext(ent.last);}catch(e){}}
+  if(!ent.unsub){
+   try{
+    ent.ref=makeRef();
+    ent.unsub=ent.ref.onSnapshot(function(snap){
+     ent.hasLast=true;ent.last=snap;
+     ent.subs.slice().forEach(function(x){try{if(x.next)x.next(snap);}catch(e){}});
+    },function(err){
+     ent.subs.slice().forEach(function(x){try{if(x.err)x.err(err);}catch(e){}});
+    });
+   }catch(e){}
+  }
+  return function(){
+   ent.subs=ent.subs.filter(function(x){return x!==sub;});
+   if(!ent.subs.length&&ent.unsub){
+    try{ent.unsub();}catch(e){}
+    ent.unsub=null;ent.hasLast=false;ent.last=null;
+   }
+  };
+ };
+})();
+</script>
 <script>
 (function(){
  var FB_CFG = {
@@ -12787,7 +12817,7 @@ function openBioPinSetup(){
 
   // Shared Routes
   try {
-   var unsubRt = fbDb.collection('routes').orderBy('t', 'desc').limit(100).onSnapshot(function(snap) {
+   var unsubRt = window.vtSub('routes_all', function(){ return fbDb.collection('routes').orderBy('t', 'desc').limit(100); }, function(snap) {
     var arr = [];
     snap.forEach(function(doc) {
      var d = doc.data() || {};
@@ -13261,7 +13291,7 @@ function openBioPinSetup(){
 
   // Live Club Config (pinned chat message + WhatsApp link)
   try {
-   admUnsubs.push(admDb.collection('config').doc('club').onSnapshot(function(doc) {
+   admUnsubs.push(window.vtSub('club_cfg', function(){ return admDb.collection('config').doc('club'); }, function(doc) {
     if (doc.exists) {
      var d = doc.data() || {};
      if (typeof d.waUrl === 'string' && d.waUrl.trim()) WAURL = d.waUrl.trim();
@@ -13599,7 +13629,7 @@ function openBioPinSetup(){
 
   // Real-time sync of current user's own raceNo & role (so admin changes appear instantly on their phone!)
   try {
-   extUnsubs.push(extDb.collection('users').doc(curUid).onSnapshot(function(doc) {
+   extUnsubs.push(window.vtSub('user_me_' + curUid, function(){ return extDb.collection('users').doc(curUid); }, function(doc) {
     if (!doc.exists) return;
     var d = doc.data() || {};
     var changed = false;
@@ -14219,7 +14249,7 @@ function openBioPinSetup(){
   if (ppUnsub) { try { ppUnsub(); } catch (e) {} ppUnsub = null; }
   if (!ppDb || !ppAuth || !ppAuth.currentUser) return;
   try {
-   ppUnsub = ppDb.collection('users').limit(100).onSnapshot(function(snap) {
+   ppUnsub = window.vtSub('users_100', function(){ return ppDb.collection('users').limit(100); }, function(snap) {
     var arr = [], map = {};
     snap.forEach(function(doc) {
      var d = doc.data() || {};
@@ -14678,7 +14708,7 @@ window.delMgmtMsg = function(fid) {
 
   // Watch own mgmtChat permission live
   try {
-   bUnsubs.push(bDb.collection('users').doc(curUid).onSnapshot(function(doc) {
+   bUnsubs.push(window.vtSub('user_me_' + curUid, function(){ return bDb.collection('users').doc(curUid); }, function(doc) {
     var d = doc.exists ? (doc.data() || {}) : {};
     var nextMgmt = !!d.mgmtChat;
     if (nextMgmt !== MY_MGMT) {
@@ -14692,7 +14722,7 @@ window.delMgmtMsg = function(fid) {
 
   // Watch all users for live online counter + rich public profile map
   try {
-   bUnsubs.push(bDb.collection('users').limit(100).onSnapshot(function(snap) {
+   bUnsubs.push(window.vtSub('users_100', function(){ return bDb.collection('users').limit(100); }, function(snap) {
     var arr = [], map = {};
     snap.forEach(function(doc) {
      var d = doc.data() || {};
@@ -15272,7 +15302,7 @@ function togglePwVis(inputId, btn) {
   stopRvSync();
   if (!rvDb || !rvAuth || !rvAuth.currentUser) return;
   try {
-   rvUnsubs.push(rvDb.collection('rsvps').limit(300).onSnapshot(function(snap) {
+   rvUnsubs.push(window.vtSub('rsvps_all', function(){ return rvDb.collection('rsvps').limit(300); }, function(snap) {
     var arr = [];
     snap.forEach(function(doc) {
      var d = doc.data() || {};
@@ -15283,7 +15313,7 @@ function togglePwVis(inputId, btn) {
    }, function(){}));
   } catch (e) {}
   try {
-   rvUnsubs.push(rvDb.collection('config').doc('club').onSnapshot(function(doc) {
+   rvUnsubs.push(window.vtSub('club_cfg', function(){ return rvDb.collection('config').doc('club'); }, function(doc) {
     SHOW_RSVP_LIST = !!(doc.exists && doc.data() && doc.data().showRsvpList);
     var cb = document.getElementById('admRsvpVis');
     if (cb) cb.checked = SHOW_RSVP_LIST;
@@ -15500,7 +15530,7 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
         window.syncModPanelUi();
         window.VT_MOD_MAP = window.VT_MOD_MAP || {};
         if (isFounder()) {
-          firebase.firestore().collection('users').onSnapshot(function(snap) {
+          window.vtSub('users_all', function(){ return firebase.firestore().collection('users'); }, function(snap) {
             var mp = {};
             snap.forEach(function(doc) { var d = doc.data() || {}; if (d.isMod) mp[doc.id] = true; });
             window.VT_MOD_MAP = mp;
@@ -15510,7 +15540,7 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
             });
           }, function() {});
         }
-        modUnsub = firebase.firestore().collection('users').doc(user.uid).onSnapshot(function(doc) {
+        modUnsub = window.vtSub('user_me_' + user.uid, function(){ return firebase.firestore().collection('users').doc(user.uid); }, function(doc) {
           var d = (doc && doc.exists) ? (doc.data() || {}) : {};
           window.MY_MOD = !!d.isMod;
           window.syncModPanelUi();
@@ -15836,14 +15866,14 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
       ppBound = true;
       var db = firebase.firestore();
 
-      db.collection('config').doc('club').onSnapshot(function(doc) {
+      window.vtSub('club_cfg', function(){ return db.collection('config').doc('club'); }, function(doc) {
         ppCfg = (doc && doc.exists) ? (doc.data() || {}) : {};
         ppRenderAlertBanner();
         ppRenderFeaturedRouteBanner();
         ppRenderRoutesAdmin();
       }, function() {});
 
-      db.collection('users').onSnapshot(function(snap) {
+      window.vtSub('users_all', function(){ return db.collection('users'); }, function(snap) {
         var arr = [], mp = {};
         snap.forEach(function(doc) {
           var d = doc.data() || {};
@@ -15863,7 +15893,7 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
         });
       }, function() {});
 
-      db.collection('rsvps').onSnapshot(function(snap) {
+      window.vtSub('rsvps_all', function(){ return db.collection('rsvps').limit(300); }, function(snap) {
         var arr = [];
         snap.forEach(function(doc) {
           var d = doc.data() || {};
@@ -15874,7 +15904,7 @@ window.vtNotifyIfNew = function(kind, id, ts, title, body, allowPush) {
         ppRenderStats();
       }, function() {});
 
-      db.collection('routes').onSnapshot(function(snap) {
+      window.vtSub('routes_all', function(){ return db.collection('routes').orderBy('t', 'desc').limit(100); }, function(snap) {
         var arr = [];
         snap.forEach(function(doc) {
           var d = doc.data() || {};
