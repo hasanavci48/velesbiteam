@@ -17511,6 +17511,40 @@ html.vt-is-installed #installAppRow{display:none!important}
 /* v2.7 Clean Topluluk tab grouping: Duyuru · Top 10 · Rotalar | Akış · Sohbet */
 #ctabs button[onclick="commTab(4)"]{position:relative;margin-left:6px}
 #ctabs button[onclick="commTab(4)"]::before{content:"";position:absolute;left:-4px;top:24%;bottom:24%;width:1px;background:var(--line,rgba(255,255,255,.22));opacity:.7}
+
+/* v2.8 Twin Profile-Card Vitrin: Karelerim + N KARE straddling top border */
+#profPostsBox.vt-pp-box{position:relative!important;margin:20px 0 16px!important;padding:22px 12px 13px!important;border-radius:18px!important;border:1.5px solid color-mix(in srgb,var(--o,#f59a1b) 55%,var(--line,rgba(255,255,255,.14)))!important;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.022) 0,rgba(255,255,255,.022) 4px,transparent 4px,transparent 10px),linear-gradient(155deg,color-mix(in srgb,var(--o,#f59a1b) 8%,var(--card,#171412)),var(--card,#171412))!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05)!important;overflow:visible!important}
+.vt-pp-pill-l{position:absolute;top:-13px;left:14px;display:inline-flex;align-items:center;padding:5px 14px;border-radius:999px;background:linear-gradient(135deg,var(--o,#f59a1b),color-mix(in srgb,var(--o,#f59a1b) 78%,#d97706));color:#111;font:800 12.5px/1.1 inherit;letter-spacing:.25px;box-shadow:0 4px 12px color-mix(in srgb,var(--o,#f59a1b) 35%,rgba(0,0,0,.4));border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.vt-pp-pill-r{position:absolute;top:-12px;right:14px;display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:999px;background:var(--card,#171412);color:var(--o,#f59a1b);border:1.5px solid color-mix(in srgb,var(--o,#f59a1b) 62%,transparent);font:800 10.5px/1.15 inherit;letter-spacing:.45px;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.vt-pp-pill-r:active{transform:scale(.94)}
+.vt-pp-single{background:rgba(0,0,0,.22)!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:13px!important;padding:9px!important}
+.vt-pp-foot{display:flex;justify-content:flex-end;margin-top:8px}
+.vt-pp-more{border:0;background:transparent;color:var(--o,#f59a1b);font:800 11.5px/1 inherit;cursor:pointer;padding:2px 4px;letter-spacing:.15px}
+
+/* v3.0 Frameless Floating VELESBITEAM Mascot FAB (Zero rings, zero borders, zero pills) */
+.vt-fab-main{position:relative!important;width:64px!important;height:64px!important;padding:0!important;border-radius:0!important;border:0!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;cursor:pointer;transition:transform .22s cubic-bezier(.18,.89,.32,1.25),opacity .26s ease,filter .22s ease!important}
+.vt-fab-main img{width:64px!important;height:64px!important;object-fit:contain!important;display:block!important;border:0!important;border-radius:0!important;background:transparent!important;filter:drop-shadow(0 6px 14px rgba(0,0,0,.58))!important;pointer-events:none!important;user-select:none!important;-webkit-user-drag:none!important}
+.vt-fab-main:active{transform:scale(.9)!important}
+#vtAkisFabWrap.open .vt-fab-main{transform:scale(1.12)!important}
+#vtAkisFabWrap.scrolling:not(.open) .vt-fab-main{opacity:.24!important;pointer-events:none!important}
+
+/* v3.1 Compact Mascot Speech Bubble (Replaces huge pills — light backdrop, crisp readable text) */
+#vtAkisFabBg{background:rgba(0,0,0,.24)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#vtAkisFabWrap{gap:11px!important}
+.vt-fab-menu{gap:0!important;transform:translateY(10px) scale(.9)!important}
+#vtAkisFabWrap.open .vt-fab-menu{transform:translateY(0) scale(1)!important}
+.vt-fab-bbl{position:relative;min-width:210px;max-width:236px;padding:11px 11px 10px;border-radius:16px;background:color-mix(in srgb,var(--card,#171412) 96%,#000 4%);border:1.5px solid color-mix(in srgb,var(--o,#f59a1b) 56%,var(--line,rgba(255,255,255,.16)));box-shadow:0 10px 28px rgba(0,0,0,.46);color:#f5f2eb;box-sizing:border-box}
+.vt-fab-bbl::after{content:"";position:absolute;right:24px;bottom:-8px;width:13px;height:13px;background:color-mix(in srgb,var(--card,#171412) 96%,#000 4%);border-right:1.5px solid color-mix(in srgb,var(--o,#f59a1b) 56%,var(--line,rgba(255,255,255,.16)));border-bottom:1.5px solid color-mix(in srgb,var(--o,#f59a1b) 56%,var(--line,rgba(255,255,255,.16)));transform:rotate(45deg)}
+.vt-fab-bh{font:800 13px/1.15 inherit;color:#f5f2eb!important;margin:0 0 2px;letter-spacing:.1px}
+.vt-fab-bs{font:600 10.8px/1.2 inherit;color:rgba(245,242,235,.72)!important;margin:0 0 9px;white-space:nowrap}
+.vt-fab-br{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.vt-fab-b{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:11px;padding:8px 6px;border:1px solid color-mix(in srgb,var(--g,#2d6a4f) 55%,rgba(255,255,255,.12));background:linear-gradient(135deg,var(--g,#1f4d36),var(--gb,var(--g,#2d6a4f)));color:#fff!important;font:800 12.2px/1 inherit;cursor:pointer;white-space:nowrap}
+.vt-fab-b.story{border-color:rgba(255,255,255,.16);background:linear-gradient(135deg,var(--o,#f59a1b),#d97706);color:#111!important}
+.vt-fab-b:active{transform:scale(.94)}
+#vtAkisFabWrap.guard .vt-fab-bbl,#vtAkisFabWrap.guard .vt-fab-b{pointer-events:none!important}
+:root[data-t=light] .vt-fab-bbl,:root[data-t=light] .vt-fab-bbl::after{background:#fff}
+:root[data-t=light] .vt-fab-bh{color:#18181b!important}
+:root[data-t=light] .vt-fab-bs{color:#52525b!important}
 </style>
 <script id="vt-posts-js">
 (function(){
@@ -18065,15 +18099,15 @@ html.vt-is-installed #installAppRow{display:none!important}
   var mine=POSTS.filter(function(p){return p.uid===uid;});
   if(!mine.length){box.style.display='none';return;}
   box.style.display='block';
-  var hd='<div class="vt-pp-hd"><b>'+_ic('i-camera',15)+'<span>Gönderilerim ('+mine.length+')</span></b>'
-   +'<div class="vt-pp-acts"><button type="button" class="add" onclick="window.vtOpenPostModal()">+ Paylaş</button><button type="button" onclick="window.vtJumpToAkis()">Tümü ›</button></div></div>';
+  var pills='<span class="vt-pp-pill-l">Karelerim</span>'
+   +'<button type="button" class="vt-pp-pill-r" onclick="window.vtJumpToAkis()">'+mine.length+' KARE</button>';
   if(mine.length===1){
    var p=mine[0],lk=_likeCnt(p);
    var meta=[];
    if(p.bike)meta.push('<span>'+_ic('i-bike',12)+' '+_esc(p.bike)+'</span>');
    meta.push('<span>'+_ago(p.t)+'</span>');
    if(lk)meta.push('<span style="color:var(--o,#f59a1b)"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><use href="#i-heart"/></svg> '+lk+'</span>');
-   box.innerHTML=hd
+   box.innerHTML=pills
     +'<button type="button" class="vt-pp-single" onclick="window.vtJumpToAkis()">'
     +'<div class="vt-pp-sthumb"><img src="'+p.img+'" alt="" loading="lazy"></div>'
     +'<div class="vt-pp-sinfo"><b>'+_esc(p.cap||(p.bike||'Son paylaşımın'))+'</b>'
@@ -18081,16 +18115,17 @@ html.vt-is-installed #installAppRow{display:none!important}
    return;
   }
   var cls=mine.length===2?'vt-pp-grid g2':'vt-pp-grid';
-  box.innerHTML=hd+'<div class="'+cls+'">'+mine.slice(0,6).map(function(p){
+  box.innerHTML=pills+'<div class="'+cls+'">'+mine.slice(0,6).map(function(p){
    return '<button type="button" class="vt-pp-cell" onclick="window.vtJumpToAkis()"><img src="'+p.img+'" alt="" loading="lazy"></button>';
-  }).join('')+'</div>';
+  }).join('')+'</div>'
+   +(mine.length>6?'<div class="vt-pp-foot"><button type="button" class="vt-pp-more" onclick="window.vtJumpToAkis()">Tümü ›</button></div>':'');
  }
-
  function renderAll(){
   renderPosts();
   renderHomeTeaser();
   renderProfilePosts();
   if(OPEN_CMT_ID)renderComments();
+  _syncFabRing();
   if(document.getElementById('vtPostModal')&&document.getElementById('vtPostModal').classList.contains('on'))_updateLimitBanner();
  }
 
@@ -18126,17 +18161,31 @@ html.vt-is-installed #installAppRow{display:none!important}
    return cnt;
   }catch(e){return 0;}
  }
+ function _getMascotSrc(){
+  try{
+   var m1=document.getElementById('cmEdgeMini');
+   if(m1&&m1.src)return m1.src;
+   var m2=document.querySelector('#velesbit-actor img');
+   if(m2&&m2.src)return m2.src;
+   var m3=document.querySelector('#splash img');
+   if(m3&&m3.src)return m3.src;
+  }catch(e){}
+  return '';
+ }
+ function _syncFabRing(){
+  var bm=document.getElementById('vtFabMascBtnImg');
+  if(bm){var ms=_getMascotSrc();if(ms&&bm.src!==ms)bm.src=ms;}
+ }
  function _syncFabLabels(){
-  var pm=document.getElementById('vtFabPostSub'),sm=document.getElementById('vtFabStorySub');
-  if(_isAdm()){
-   if(pm)pm.textContent='Yönetici · Sınırsız';
-   if(sm)sm.textContent='24 saat · Sınırsız';
-   return;
-  }
+  _syncFabRing();
+  var mg=document.getElementById('vtFabMascImg');
+  if(mg){var ms=_getMascotSrc();if(ms)mg.src=ms;}
+  var sub=document.getElementById('vtFabBblSub');
+  if(!sub)return;
+  if(_isAdm()){sub.textContent='Yönetici · Sınırsız';return;}
   var pLeft=Math.max(0,DAILY_POST_LIMIT-_todayPostCnt(_uid()));
   var sLeft=Math.max(0,2-_todayStoryCnt());
-  if(pm)pm.textContent='Bugün kalan: '+pLeft+'/'+DAILY_POST_LIMIT;
-  if(sm)sm.textContent='24 saat · Kalan: '+sLeft+'/2';
+  sub.textContent='Gönderi: '+pLeft+'/2 · Hikâye: '+sLeft+'/2';
  }
  function _closeFab(){
   var w=document.getElementById('vtAkisFabWrap'),b=document.getElementById('vtAkisFabBg');
@@ -18154,17 +18203,15 @@ html.vt-is-installed #installAppRow{display:none!important}
   w.id='vtAkisFabWrap';
   w.innerHTML=''
    +'<div class="vt-fab-menu">'
-   +'<button type="button" class="vt-fab-item" id="vtFabPostBtn">'
-   +'<span class="vt-fab-iic">'+_ic('i-camera',18)+'</span>'
-   +'<span class="vt-fab-itx"><b>Gönderi Paylaş</b><small id="vtFabPostSub">Fotoğraf veya Sürüş Kartı</small></span>'
-   +'</button>'
-   +'<button type="button" class="vt-fab-item story" id="vtFabStoryBtn">'
-   +'<span class="vt-fab-iic">'+_ic('i-star',17)+'</span>'
-   +'<span class="vt-fab-itx"><b>Hikâye Ekle</b><small id="vtFabStorySub">24 saat görünür</small></span>'
-   +'</button>'
-   +'</div>'
+   +'<div class="vt-fab-bbl">'
+   +'<div class="vt-fab-bh">Ne paylaşıyoruz?</div>'
+   +'<div class="vt-fab-bs" id="vtFabBblSub">Yönetici · Sınırsız</div>'
+   +'<div class="vt-fab-br">'
+   +'<button type="button" class="vt-fab-b" id="vtFabPostBtn">'+_ic('i-camera',14)+'<span>Gönderi</span></button>'
+   +'<button type="button" class="vt-fab-b story" id="vtFabStoryBtn">'+_ic('i-star',13)+'<span>Hikâye</span></button>'
+   +'</div></div></div>'
    +'<button type="button" class="vt-fab-main" id="vtFabMainBtn" aria-label="Paylaş">'
-   +_ic('i-plus',25)
+   +'<img id="vtFabMascBtnImg" alt="VELESBITEAM">'
    +'</button>';
   document.body.appendChild(w);
 
@@ -18264,6 +18311,8 @@ html.vt-is-installed #installAppRow{display:none!important}
  }
  function init(){
   _ensureFab();
+  _syncFabRing();
+  setTimeout(_syncFabRing,900);
   _bindAkisSwipe();
   _syncAkisOpenClass();
   try{
