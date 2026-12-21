@@ -8479,7 +8479,7 @@ function veIsSpeaking(){return !!_veSpeaking||(window.speechSynthesis&&window.sp
 var _veMem=null,_veLastScr='';
 function veLoadMem(){if(_veMem)return _veMem;try{_veMem=JSON.parse(localStorage.getItem('ve_mem')||'{}')||{}}catch(e){_veMem={}}if(!_veMem.seen)_veMem.seen={};if(!_veMem.last)_veMem.last=[];if(!_veMem.visits)_veMem.visits=0;return _veMem}
 function veSaveMem(){try{localStorage.setItem('ve_mem',JSON.stringify(veLoadMem()))}catch(e){}}
-function veIsBusyUI(){var ae=document.activeElement;if(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))return true;if(typeof FSH!=='undefined'&&FSH.open)return true;if(typeof VG!=='undefined'&&VG.on)return true;if(['cam','hka','hkv'].some(function(i){var el=document.getElementById(i);return el&&el.classList.contains('on')}))return true;return false}
+function veIsBusyUI(){var _va=document.getElementById('app');if(_va&&(_va.classList.contains('akis-full')||_va.classList.contains('cm-full')))return true;var ae=document.activeElement;if(ae&&(/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)||ae.isContentEditable))return true;if(typeof FSH!=='undefined'&&FSH.open)return true;if(typeof VG!=='undefined'&&VG.on)return true;if(['cam','hka','hkv'].some(function(i){var el=document.getElementById(i);return el&&el.classList.contains('on')}))return true;return false}
 function veSmartCtx(){var nm='';try{if(typeof profile!=='undefined'&&profile&&profile.name)nm=String(profile.name).trim().split(/\s+/)[0]}catch(e){}var tot=0,wk=0,daysLast=999,now=new Date(),d0=new Date(now);d0.setDate(d0.getDate()-((d0.getDay()+6)%7));d0.setHours(0,0,0,0);try{if(typeof RD!=='undefined'&&Array.isArray(RD)){RD.forEach(function(r){var km=Number(r&&r.km)||0;tot+=km;if(r&&r.d){var dt=new Date(r.d+'T12:00:00');if(dt>=d0)wk+=km;var dd=Math.floor((now-dt)/86400000);if(dd>=0&&dd<daysLast)daysLast=dd}})}}catch(e){}var evName='',evDays=null;try{if(typeof EVS!=='undefined'&&Array.isArray(EVS)&&EVS.length){var best=null;EVS.forEach(function(ev){var ed=new Date(ev[0]+'T09:00:00');var df=Math.ceil((ed-now)/86400000);if(df>=0&&(!best||df<best.d))best={n:ev[1],d:df}});if(best){evName=best.n;evDays=best.d}}}catch(e){}return{name:nm,tot:Math.round(tot),wk:Math.round(wk),rides:(typeof RD!=='undefined'&&Array.isArray(RD))?RD.length:0,daysLast:daysLast,evName:evName,evDays:evDays,hr:now.getHours()}}
 function veContextLine(scrId){var c=veSmartCtx(),hi=c.name?c.name+', ':'';if(scrId==='events'&&c.evName&&c.evDays!==null)return c.evName+' etkinliğine '+c.evDays+' gün kaldı!';if(scrId==='rides'){if(c.rides===0)return hi+'ilk sürüş kaydını eklemeye hazır mısın?';if(c.wk>0)return hi+'bu hafta '+c.wk+' km pedal bastın, süpersin!';if(c.daysLast>=3&&c.daysLast<90)return hi+c.daysLast+' gündür sürüş yok, kısa bir tur iyi gelir!';return hi+'toplam '+c.tot+' km! İstikrar harika.'}if(scrId==='profile'&&c.tot>0)return hi+'toplam '+c.tot+' km ile sağlam gidiyorsun!';if(scrId==='garage')return 'Bisikletler hazır, zincir bakımını unutma!';if(scrId==='feed')return 'Kulüpte yeni neler var, birlikte bakalım!';if(scrId==='home'){if(c.evName&&c.evDays!==null&&c.evDays<=30)return hi+c.evName+' için '+c.evDays+' gün kaldı!';if(c.hr<11)return 'Günaydın'+(c.name?' '+c.name:'')+'! Keyifli pedallar.';if(c.hr>=19)return 'İyi akşamlar'+(c.name?' '+c.name:'')+'! Akşam sürüşünde ışığını unutma.'}return ''}
 function veBellThenSpeak(text,onDone){var useBell=typeof veBell==='function'&&VESOUND===2&&VS.talk===2&&!veIsBusyUI();if(useBell){veBell();setTimeout(function(){veSpeak(text,onDone)},420)}else{veSpeak(text,onDone)}}
@@ -8487,7 +8487,7 @@ function veStopAudio(){clearTimeout(_veSpeakGuard);if(_veAudio){try{_veAudio.one
 function veNormVoiceKey(s){return String(s||'').replace(/\u0130/g,'i').replace(/I/g,'\u0131').toLowerCase().replace(/[^a-z\u00e7\u011f\u0131\u00f6\u015f\u00fc0-9]+/g,'')}
 function vePickBestVoice(vs,want){var best=null,bestScore=-1;for(var i=0;i<vs.length;i++){var v=vs[i];if(!v.lang||v.lang.toLowerCase().indexOf(want)!==0)continue;var nm=(v.name||'').toLowerCase(),sc=1;if(/neural|natural|wavenet|studio|premium|enhanced/.test(nm))sc+=10;if(/google/.test(nm))sc+=6;if(/yelda|tolga|emre|filiz|eda|selin|sibel|siri|samantha|aria|jenny/.test(nm))sc+=4;if(/network|online/.test(nm))sc+=2;if(sc>bestScore){bestScore=sc;best=v}}return best}
 function veSpeak(text,onDone){if(VS.hidden||VESOUND!==2||VS.talk!==2||veRadioOn()||(typeof bioLocked==='function'&&bioLocked())||(typeof VG!=='undefined'&&VG.on)){if(onDone)onDone(false);return}try{var clean=String(text||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').replace(/\s+/g,' ').trim();if(!clean){if(onDone)onDone(false);return}veStopAudio();if(window.speechSynthesis)try{window.speechSynthesis.cancel()}catch(e){}var finished=false;function finish(ok){if(finished)return;finished=true;clearTimeout(_veSpeakGuard);_veAudio=null;_veSpeaking=false;if(ok)_veLastSpeechEnd=Date.now();if(onDone)onDone(ok)}_veSpeaking=true;_veSpeakGuard=setTimeout(function(){finish(true)},Math.max(4500,clean.length*110));var k=veNormVoiceKey(clean);if(lang!=='en'&&VE_VOICE_CLIPS[k]){var au=new Audio(VE_VOICE_CLIPS[k]);au.volume=0.95;_veAudio=au;au.onended=function(){finish(true)};au.onerror=function(){finish(false)};au.play().catch(function(){finish(false)});return}if(!window.speechSynthesis){finish(false);return}var u=new SpeechSynthesisUtterance(clean),want=(lang==='en'?'en':'tr');u.lang=want==='en'?'en-US':'tr-TR';u.rate=0.99;u.pitch=1.01;u.onend=function(){finish(true)};u.onerror=function(){finish(false)};var v=vePickBestVoice(window.speechSynthesis.getVoices(),want);if(v)u.voice=v;window.speechSynthesis.speak(u)}catch(e){_veSpeaking=false;if(onDone)onDone(false)}}
-function veSay(text,dur,force,silent){if(!veBubble)return;if(VS.talk===0&&!force){if(silent)return;veBubbleT.textContent=VEMOJIS[Math.floor(Math.random()*VEMOJIS.length)];veBubble.classList.add('visible','emoji-only');veFitBubble();clearTimeout(veBubbleTimer);veBubbleTimer=setTimeout(function(){veBubble.classList.remove('visible','emoji-only')},1100);return}if(!force&&(veIsSpeaking()||(!silent&&VS.talk===2&&VESOUND===2&&Date.now()-_veLastSpeechEnd<1200)))return;veBubble.classList.remove('emoji-only');veBubbleT.textContent=text;veBubble.classList.add('visible');veFitBubble();clearTimeout(veBubbleTimer);var willSpeak=!silent&&VS.talk===2&&VESOUND===2&&!VS.hidden&&!veIsBusyUI()&&!veRadioOn()&&!(typeof bioLocked==='function'&&bioLocked())&&!(typeof VG!=='undefined'&&VG.on);if(willSpeak){var _nk=veNormVoiceKey(String(text||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,''));var _withBell=(_nk==='velesbiteamyolda'||_nk==='selambenvelesbit');veBubbleTimer=setTimeout(function(){if(!veIsSpeaking())veBubble.classList.remove('visible')},Math.max(dur||3000,6500));(_withBell?veBellThenSpeak:veSpeak)(text,function(ok){clearTimeout(veBubbleTimer);veBubbleTimer=setTimeout(function(){veBubble.classList.remove('visible')},ok?500:Math.max(1800,dur||2600))})}else{veBubbleTimer=setTimeout(function(){veBubble.classList.remove('visible')},dur||2800)}}
+function veSay(text,dur,force,silent){var _va=document.getElementById('app');if(_va&&(_va.classList.contains('akis-full')||_va.classList.contains('cm-full')))return;if(!veBubble)return;if(VS.talk===0&&!force){if(silent)return;veBubbleT.textContent=VEMOJIS[Math.floor(Math.random()*VEMOJIS.length)];veBubble.classList.add('visible','emoji-only');veFitBubble();clearTimeout(veBubbleTimer);veBubbleTimer=setTimeout(function(){veBubble.classList.remove('visible','emoji-only')},1100);return}if(!force&&(veIsSpeaking()||(!silent&&VS.talk===2&&VESOUND===2&&Date.now()-_veLastSpeechEnd<1200)))return;veBubble.classList.remove('emoji-only');veBubbleT.textContent=text;veBubble.classList.add('visible');veFitBubble();clearTimeout(veBubbleTimer);var willSpeak=!silent&&VS.talk===2&&VESOUND===2&&!VS.hidden&&!veIsBusyUI()&&!veRadioOn()&&!(typeof bioLocked==='function'&&bioLocked())&&!(typeof VG!=='undefined'&&VG.on);if(willSpeak){var _nk=veNormVoiceKey(String(text||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,''));var _withBell=(_nk==='velesbiteamyolda'||_nk==='selambenvelesbit');veBubbleTimer=setTimeout(function(){if(!veIsSpeaking())veBubble.classList.remove('visible')},Math.max(dur||3000,6500));(_withBell?veBellThenSpeak:veSpeak)(text,function(ok){clearTimeout(veBubbleTimer);veBubbleTimer=setTimeout(function(){veBubble.classList.remove('visible')},ok?500:Math.max(1800,dur||2600))})}else{veBubbleTimer=setTimeout(function(){veBubble.classList.remove('visible')},dur||2800)}}
 var veBubbleTimer=null,VBELL_CTX=null,VESOUND=2;try{var _vs=localStorage.getItem('vesound');VESOUND=_vs===null?2:(_vs==='0'?0:(_vs==='1'?2:Math.min(3,Math.max(0,+_vs||0))))}catch(e){}
 function veSetSound(i){VESOUND=i;try{localStorage.setItem('vesound',String(i))}catch(e){}if(i!==2){if(typeof veStopAudio==='function')veStopAudio();if(window.speechSynthesis)try{window.speechSynthesis.cancel()}catch(e){}}veSyncSettings();if(i>0)veBell();var SM=['Velesbit sesi kapalı.','Sadece zil açık.','Zil ve sesli okuma açık.','Havalı korna açık! 📣'];toast(SM[i]||SM[0])}
 function veBell(){if((typeof APP_SOUNDS!=='undefined'&&!APP_SOUNDS.mascot)||!inApp||VS.hidden||!VESOUND||(typeof veRadioOn==='function'&&veRadioOn())||!veStage||!veStage.classList.contains('show')||(typeof bioLocked==='function'&&bioLocked())||(typeof FSH!=='undefined'&&FSH.open)||(typeof VG!=='undefined'&&VG.on))return;try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!window.VBELL_CTX)window.VBELL_CTX=new AC();var ctx=window.VBELL_CTX;if(ctx.state==='suspended')ctx.resume();var now=ctx.currentTime;if(VESOUND===3){[[0,0.12],[0.16,0.24]].forEach(function(h){var off=h[0],dur=h[1];[340,428].forEach(function(freq){var o=ctx.createOscillator(),f=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(freq,now+off);f.type='lowpass';f.frequency.setValueAtTime(1450,now+off);g.gain.setValueAtTime(0.001,now+off);g.gain.exponentialRampToValueAtTime(0.11,now+off+0.015);g.gain.setValueAtTime(0.11,now+off+dur-0.03);g.gain.exponentialRampToValueAtTime(0.0001,now+off+dur);o.connect(f);f.connect(g);g.connect(ctx.destination);o.start(now+off);o.stop(now+off+dur+0.02)})});return}var parts=[[1,0.16,0.95],[1.004,0.11,0.92],[1.56,0.065,0.55],[2.18,0.055,0.38],[2.92,0.035,0.22],[3.74,0.02,0.14]];[0,0.14].forEach(function(off,idx){var f0=idx===0?2340:2480,dur=idx===0?0.65:1.05;var tap=ctx.createOscillator(),tg=ctx.createGain();tap.type='triangle';tap.frequency.setValueAtTime(5200,now+off);tap.frequency.exponentialRampToValueAtTime(1800,now+off+0.012);tg.gain.setValueAtTime(0.001,now+off);tg.gain.exponentialRampToValueAtTime(0.14,now+off+0.002);tg.gain.exponentialRampToValueAtTime(0.0001,now+off+0.014);tap.connect(tg);tg.connect(ctx.destination);tap.start(now+off);tap.stop(now+off+0.016);parts.forEach(function(p){var o=ctx.createOscillator(),g=ctx.createGain(),d=dur*p[2];o.type='sine';o.frequency.setValueAtTime(f0*p[0],now+off);g.gain.setValueAtTime(0.0001,now+off);g.gain.exponentialRampToValueAtTime(p[1],now+off+0.004);g.gain.exponentialRampToValueAtTime(0.0001,now+off+d);o.connect(g);g.connect(ctx.destination);o.start(now+off);o.stop(now+off+d+0.02);});});}catch(e){}}
@@ -17574,6 +17574,674 @@ body.akis-open #velesbit-stage,body.akis-open #velesbit-actor,body.akis-open #ve
 #vtPostModal .vt-pm-pick img{width:100%!important;max-height:260px!important;object-fit:contain!important;background:#0a0a0a!important}
 .vt-pc-media img{object-fit:contain!important;background:#0a0a0a!important;max-height:420px!important}
 #app.akis-full .vt-pc-media img{object-fit:contain!important;background:#0a0a0a!important;max-height:440px!important}
+
+/* v3.5 Native VELESBITEAM Single-Capsule Tab Bar & Full 11-Theme Cohesion */
+
+/* 1. Single-piece capsule filter bar matching .ctabs (NO separate bordered boxes!) */
+#p_akis .vt-pk-chips{
+  display:grid!important;
+  grid-template-columns:repeat(4,1fr)!important;
+  gap:2px!important;
+  padding:4px!important;
+  border-radius:26px!important;
+  background:var(--soft,rgba(255,255,255,.07))!important;
+  border:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+#p_akis .vt-pk-chips button{
+  border:0!important;
+  border-radius:22px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:var(--t)!important;
+  opacity:.74!important;
+  padding:8px 4px!important;
+  font-family:inherit!important;
+  font-size:11.6px!important;
+  font-weight:700!important;
+  line-height:1.15!important;
+  transition:background .18s ease,color .18s ease,opacity .18s ease!important;
+}
+#p_akis .vt-pk-chips button svg{opacity:.82!important}
+#p_akis .vt-pk-chips button.on{
+  background:var(--g)!important;
+  color:#fff!important;
+  opacity:1!important;
+  border:0!important;
+  box-shadow:0 2px 10px color-mix(in srgb,var(--g) 38%,transparent)!important;
+}
+#p_akis .vt-pk-chips button.on svg{opacity:1!important}
+:root[data-t=dark] #p_akis .vt-pk-chips button.on,
+:root[data-t=bjk] #p_akis .vt-pk-chips button.on{
+  background:var(--o)!important;
+  color:#111!important;
+  box-shadow:0 2px 10px color-mix(in srgb,var(--o) 35%,transparent)!important;
+}
+:root[data-t=light] #p_akis .vt-pk-chips button.on{
+  background:var(--g)!important;
+  color:#fff!important;
+}
+:root[data-t=ice] #p_akis .vt-pk-chips button.on{
+  background:var(--g)!important;
+  color:#fff!important;
+}
+:root[data-t=cyber] #p_akis .vt-pk-chips button.on{
+  background:var(--o)!important;
+  color:#111!important;
+}
+:root[data-t=fb] #p_akis .vt-pk-chips button.on{
+  background:var(--g)!important;
+  color:#fff!important;
+}
+:root[data-t=gs] #p_akis .vt-pk-chips button.on{
+  background:var(--g)!important;
+  color:#fff!important;
+}
+
+/* 2. Akış fullscreen chrome, cards, buttons — 100% bound to active theme variables across ALL 11 themes */
+#app.akis-full .vt-ak-top{
+  background:color-mix(in srgb,var(--bg) 94%,transparent)!important;
+  border-bottom:1px solid var(--line)!important;
+}
+.vt-ak-back{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+}
+.vt-pk-title{color:var(--t)!important}
+.vt-pcard{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.16)!important;
+}
+.vt-pcard.week{
+  border:1.5px solid var(--o)!important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--o) 26%,transparent),0 6px 20px color-mix(in srgb,var(--o) 16%,transparent)!important;
+}
+.vt-pcard.founder:not(.week){
+  border:1.5px solid color-mix(in srgb,var(--o) 58%,var(--line))!important;
+  box-shadow:0 4px 18px color-mix(in srgb,var(--o) 12%,transparent)!important;
+}
+.vt-pc-av{
+  background:var(--soft)!important;
+  border-color:var(--line)!important;
+  color:var(--t)!important;
+}
+.vt-pc-name,.vt-pc-cap,.vt-pc-btn,.vt-pc-del,.vt-pc-rm b{color:var(--t)!important}
+.vt-pc-sub,.vt-pc-rm small{color:var(--muted,var(--t))!important;opacity:.72!important}
+.vt-pc-media{background:var(--soft)!important}
+.vt-pc-ride{
+  background:var(--soft)!important;
+  border-bottom:1px solid var(--line)!important;
+}
+.vt-pc-badge svg,.vt-pc-rm-loc svg{color:var(--o)!important}
+.vt-pc-btn.saved{color:var(--o)!important}
+.vt-pc-btn.saved svg.vt-ic{fill:var(--o)!important;stroke:var(--o)!important}
+.vt-pk-empty{
+  background:var(--card)!important;
+  border-color:var(--line)!important;
+  color:var(--t)!important;
+}
+.vt-pk-add{
+  background:var(--o)!important;
+  color:#111!important;
+  box-shadow:0 4px 14px color-mix(in srgb,var(--o) 32%,transparent)!important;
+}
+
+/* 3. Home Haftanın Karesi teaser — 100% active theme tokens */
+.vt-ft-box{
+  background:var(--card)!important;
+  border:1px solid color-mix(in srgb,var(--g) 48%,var(--line))!important;
+  box-shadow:0 4px 16px rgba(0,0,0,.14)!important;
+}
+.vt-ft-hd b,.vt-ft-info b,.vt-ft-info p{color:var(--t)!important}
+.vt-ft-hd b svg{color:var(--o)!important;fill:var(--o)!important}
+.vt-ft-all{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+}
+.vt-ft-add{background:var(--o)!important;color:#111!important}
+.vt-ft-stat{color:var(--o)!important}
+.vt-ft-thumb{background:var(--soft)!important;border-color:var(--line)!important}
+
+/* 4. Profile Karelerim vitrin — 100% active theme tokens */
+#profPostsBox.vt-pp-box{
+  border-color:color-mix(in srgb,var(--o) 52%,var(--line))!important;
+  background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--t) 3%,transparent) 0,color-mix(in srgb,var(--t) 3%,transparent) 4px,transparent 4px,transparent 10px),var(--card)!important;
+}
+.vt-pp-pill-l{
+  background:var(--o)!important;
+  color:#111!important;
+  border-color:color-mix(in srgb,var(--t) 18%,transparent)!important;
+}
+.vt-pp-pill-r{
+  background:var(--card)!important;
+  color:var(--o)!important;
+  border-color:color-mix(in srgb,var(--o) 58%,var(--line))!important;
+}
+.vt-pp-single{
+  background:var(--soft)!important;
+  border-color:var(--line)!important;
+  color:var(--t)!important;
+}
+.vt-pp-sinfo b{color:var(--t)!important}
+.vt-pp-smeta{color:var(--muted,var(--t))!important}
+.vt-pp-cell{background:var(--soft)!important;border-color:var(--line)!important}
+
+/* 5. Gönderi Paylaş & Yorumlar modals + Mascot Speech Bubble — 100% active theme tokens */
+.vt-pm-card{
+  background:var(--card)!important;
+  color:var(--t)!important;
+  border-top:1.5px solid color-mix(in srgb,var(--o) 45%,var(--line))!important;
+}
+.vt-pm-x{background:var(--soft)!important;color:var(--t)!important}
+#vtPostModal .vt-pm-hd b,#vtPostCmtBg .vt-pm-hd b,
+#vtPostModal .vt-pm-wm,#vtPostModal .vt-pm-wm label,#vtPostModal .vt-pm-wm span,
+#vtPostModal .vt-pm-fld label,#vtPostModal .vt-pm-pick span{color:var(--t)!important}
+.vt-pm-modes{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  gap:2px!important;
+  padding:4px!important;
+  border-radius:22px!important;
+  background:var(--soft)!important;
+  border:0!important;
+}
+.vt-pm-modes button{
+  border:0!important;
+  border-radius:18px!important;
+  background:transparent!important;
+  color:var(--t)!important;
+  opacity:.72!important;
+  padding:9px 8px!important;
+}
+.vt-pm-modes button.on{
+  background:var(--g)!important;
+  color:#fff!important;
+  opacity:1!important;
+  border:0!important;
+}
+:root[data-t=dark] .vt-pm-modes button.on,:root[data-t=bjk] .vt-pm-modes button.on{background:var(--o)!important;color:#111!important}
+.vt-pm-wm{background:var(--soft)!important;border-color:var(--line)!important}
+.vt-pm-pick{background:var(--soft)!important;border-color:color-mix(in srgb,var(--o) 48%,var(--line))!important}
+.vt-pm-fld input,.vt-pm-fld textarea{
+  background:var(--soft)!important;
+  border-color:var(--line)!important;
+  color:var(--t)!important;
+}
+.vt-pm-go{background:var(--o)!important;color:#111!important}
+.vt-pm-limit{
+  background:var(--soft)!important;
+  border-color:var(--line)!important;
+  color:var(--t)!important;
+}
+.vt-pm-limit.adm{
+  background:color-mix(in srgb,var(--o) 14%,var(--soft))!important;
+  border-color:color-mix(in srgb,var(--o) 52%,var(--line))!important;
+  color:var(--o)!important;
+}
+.vt-cmt-it{background:var(--soft)!important;color:var(--t)!important}
+.vt-cmt-it b{color:var(--o)!important}
+.vt-cmt-it small{color:var(--muted,var(--t))!important}
+.vt-cmt-it p{color:var(--t)!important}
+.vt-cmt-in input{background:var(--soft)!important;border-color:var(--line)!important;color:var(--t)!important}
+.vt-cmt-in button{background:var(--o)!important;color:#111!important}
+
+/* Mascot Speech Bubble */
+.vt-fab-bbl{
+  background:var(--card)!important;
+  border:1.5px solid color-mix(in srgb,var(--o) 50%,var(--line))!important;
+  color:var(--t)!important;
+}
+.vt-fab-bbl::after{
+  background:var(--card)!important;
+  border-right-color:color-mix(in srgb,var(--o) 50%,var(--line))!important;
+  border-bottom-color:color-mix(in srgb,var(--o) 50%,var(--line))!important;
+}
+.vt-fab-bh{color:var(--t)!important}
+.vt-fab-bs{color:var(--muted,var(--t))!important;opacity:.8!important}
+.vt-fab-b{
+  background:var(--g)!important;
+  color:#fff!important;
+  border:0!important;
+}
+.vt-fab-b.story{
+  background:var(--o)!important;
+  color:#111!important;
+  border:0!important;
+}
+</style>
+<style id="vt-unified-theme-css">
+/* =====================================================================
+   v4.0 SINGLE SOURCE OF TRUTH — VELESBITEAM UNIFIED DESIGN SYSTEM
+   Carbon / Ice Standard Across All 11 Themes:
+     - 5 Pill Bars = 1 Identical Soft Capsule + 1 Active Rule (var(--g) + #fff):
+         1. Topluluk (#ctabs)
+         2. Top 10 (#topTabs)
+         3. Akış (.vt-pk-chips)
+         4. Gönderi Paylaş (.vt-pm-modes)
+         5. Sohbet Odaları (#roomTabs: Genel Sohbet · Yönetim)
+     - Genel Sohbet & Yönetim Odası = 1 Unified Message Geometry & Theme Tokens
+     - Removes ALL forced gold boxes (.vt-adm-card), hardcoded #ffd875 names,
+       conflicting width/align rules (96%/82%/stretch), and dead var(--c) fallbacks
+   ===================================================================== */
+
+/* 1. Tur — Subtle missing color tokens ONLY (zero layout/shape/size change) */
+:root:not([data-t]):not([data-fan="1"]),
+:root[data-t=light]:not([data-fan="1"]){
+  --muted:#5c635f;
+}
+:root[data-t=dark]:not([data-fan="1"]){
+  --muted:#a69f92;
+  --soft:#2f2a22;
+  --soft2:#4a443a;
+  --navbg:#1d1a15;
+  --g:#265c40;
+  --o:#e09a3c;
+}
+:root[data-t=cyber]:not([data-fan="1"]){
+  --muted:#7fa893;
+}
+
+/* ── 1. SHARED SINGLE-PIECE SOFT CAPSULE (ALL 6 TAB BARS incl. Etkinlikler #evflt) ── */
+#ctabs,
+#evflt,
+#topTabs.top-tabs,
+#p_akis .vt-pk-chips,
+#vtPostModal .vt-pm-modes,
+#roomTabs.room-tabs{
+  background:var(--soft)!important;
+  border:0!important;
+  border-radius:26px!important;
+  padding:4px!important;
+  gap:2px!important;
+  box-shadow:none!important;
+}
+
+#roomTabs.room-tabs{
+  margin:8px 12px 4px!important;
+}
+html:root[data-fan="1"] #ctabs,
+html:root[data-fan="1"] #evflt{
+  background:var(--soft)!important;
+  border:0!important;
+}
+
+/* Shared inactive button inside all 5 capsules */
+html:root[data-fan="1"] #ctabs button,
+html:root[data-fan="1"] #evflt button,
+#ctabs button,
+#evflt button,
+#topTabs.top-tabs button,
+#p_akis .vt-pk-chips button,
+#vtPostModal .vt-pm-modes button,
+#roomTabs.room-tabs button{
+  background:transparent!important;
+  border:0!important;
+  border-radius:22px!important;
+  box-shadow:none!important;
+  color:var(--t)!important;
+  opacity:.74!important;
+  font-family:inherit!important;
+  font-weight:700!important;
+  min-height:36px!important;
+  transition:background .18s ease,color .18s ease,opacity .18s ease!important;
+}
+
+#topTabs.top-tabs{
+  display:grid!important;
+  grid-template-columns:1fr 1fr!important;
+  margin:4px 0 12px!important;
+}
+#topTabs.top-tabs button{
+  padding:8px 10px!important;
+  font-size:13px!important;
+}
+
+/* Shared ACTIVE tab rule across ALL 11 themes (high specificity defeats old theme-specific orange overrides!) */
+html:root[data-fan="1"] #ctabs button.on,
+html:root[data-fan="1"] #evflt button.on,
+:root[data-t] #ctabs button.on,
+:root[data-t] #evflt button.on,
+:root[data-t] #topTabs.top-tabs button.on,
+:root[data-t] #p_akis .vt-pk-chips button.on,
+:root[data-t] #vtPostModal .vt-pm-modes button.on,
+:root[data-t] #roomTabs.room-tabs button.on,
+:root[data-fan="1"] #ctabs button.on,
+:root[data-fan="1"] #evflt button.on,
+:root[data-fan="1"] #topTabs.top-tabs button.on,
+:root[data-fan="1"] #p_akis .vt-pk-chips button.on,
+:root[data-fan="1"] #vtPostModal .vt-pm-modes button.on,
+:root[data-fan="1"] #roomTabs.room-tabs button.on,
+#ctabs button.on,
+#evflt button.on,
+#topTabs.top-tabs button.on,
+#p_akis .vt-pk-chips button.on,
+#vtPostModal .vt-pm-modes button.on,
+#roomTabs.room-tabs button.on{
+  background:var(--g)!important;
+  color:#fff!important;
+  opacity:1!important;
+  border:0!important;
+  box-shadow:0 2px 10px color-mix(in srgb,var(--g) 38%,transparent)!important;
+}
+
+/* Subtle rim only on Siyah-Beyaz (bjk) so active pill pops on dark slate */
+:root[data-t=bjk]:not([data-fan="1"]) #ctabs button.on,
+:root[data-t=bjk]:not([data-fan="1"]) #evflt button.on,
+:root[data-t=bjk]:not([data-fan="1"]) #topTabs.top-tabs button.on,
+:root[data-t=bjk]:not([data-fan="1"]) #p_akis .vt-pk-chips button.on,
+:root[data-t=bjk]:not([data-fan="1"]) #vtPostModal .vt-pm-modes button.on,
+:root[data-t=bjk]:not([data-fan="1"]) #roomTabs.room-tabs button.on{
+  background:#2b303a!important;
+  color:#fff!important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 10px rgba(0,0,0,.35)!important;
+}
+
+/* Unread badge inside Yönetim tab */
+#roomTabs.room-tabs .rt-badge{
+  background:var(--o)!important;
+  color:#111!important;
+  font-size:10.5px!important;
+  font-weight:800!important;
+  border-radius:999px!important;
+  padding:1px 6px!important;
+}
+:root[data-t=bjk]:not([data-fan="1"]) #roomTabs.room-tabs .rt-badge{
+  background:#fff!important;
+  color:#111!important;
+}
+
+/* ── 2. SOHBET ENTRY CARD (Topluluk → Sohbet preview) ── */
+#cmEntryCard,
+.cm-entry{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  border-radius:22px!important;
+  box-shadow:0 2px 12px rgba(0,0,0,.08)!important;
+}
+.cm-entry .cm-entry-top b{color:var(--t)!important}
+.cm-entry .cm-float-tog,
+.cm-entry .cm-entry-cnt{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+}
+.cm-entry .cm-entry-btn{
+  background:var(--g)!important;
+  color:#fff!important;
+  border:0!important;
+  border-radius:16px!important;
+  box-shadow:0 2px 10px color-mix(in srgb,var(--g) 32%,transparent)!important;
+}
+:root[data-t=bjk]:not([data-fan="1"]) .cm-entry .cm-entry-btn{
+  background:#2b303a!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+}
+
+/* ── 3. FULLSCREEN SOHBET HEADER & PINNED NOTICE ── */
+#app.cm-full .cm-full-hd{
+  background:color-mix(in srgb,var(--bg) 94%,transparent)!important;
+  border-bottom:1px solid var(--line)!important;
+  color:var(--t)!important;
+  backdrop-filter:blur(12px)!important;
+  -webkit-backdrop-filter:blur(12px)!important;
+}
+#app.cm-full .cm-full-back{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+  border-radius:50%!important;
+}
+#app.cm-full .cm-full-title,
+#app.cm-full .cm-full-sub,
+#app.cm-full .cm-full-meta b,
+#app.cm-full .cm-full-meta small{
+  color:var(--t)!important;
+}
+#app.cm-full #cmpinBox{
+  background:transparent!important;
+  padding:4px 12px 2px!important;
+}
+#app.cm-full .cmpin{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  border-left:3px solid var(--g)!important;
+  color:var(--t)!important;
+  border-radius:16px!important;
+  margin-bottom:6px!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.08)!important;
+}
+#app.cm-full .cmpin small,
+#app.cm-full .cmpin p{
+  color:var(--t)!important;
+}
+#app.cm-full .cmpin .cmpin-wa,
+#app.cm-full .cmpin .cmpin-tog{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+}
+#app.cm-full .cmpin .btn.o{
+  background:var(--g)!important;
+  color:#fff!important;
+  border:0!important;
+  border-radius:20px!important;
+}
+
+/* ── 4. UNIFIED MESSAGE BUBBLES (Genel Sohbet & Yönetim Odası) ── */
+#app.cm-full #cmlist{
+  padding:8px 12px 10px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+}
+/* Base unified geometry — kills conflicting 96% / 82% / stretch / center rules */
+#app.cm-full #cmlist .cmb{
+  margin:0!important;
+  padding:11px 14px!important;
+  border-radius:18px!important;
+  box-shadow:0 2px 8px rgba(0,0,0,.08)!important;
+}
+/* Own messages: clean right-aligned, var(--g) + #fff */
+#app.cm-full #cmlist .cmb.own{
+  align-self:flex-end!important;
+  margin-left:auto!important;
+  margin-right:0!important;
+  width:auto!important;
+  max-width:84%!important;
+  min-width:140px!important;
+  border-radius:18px 18px 6px 18px!important;
+}
+#app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
+  background:var(--g)!important;
+  color:#fff!important;
+  border:1px solid color-mix(in srgb,var(--g) 78%,var(--line))!important;
+}
+#app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) .cm-user b,
+#app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) .cmt,
+#app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) small{
+  color:#fff!important;
+}
+:root[data-t=bjk]:not([data-fan="1"]) #app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
+  background:#262b34!important;
+  border-color:rgba(255,255,255,.22)!important;
+}
+/* Other messages: clean left-aligned, var(--card) + 1px var(--line) */
+#app.cm-full #cmlist .cmb.other{
+  align-self:flex-start!important;
+  margin-right:auto!important;
+  margin-left:0!important;
+  width:auto!important;
+  max-width:84%!important;
+  min-width:140px!important;
+  background:var(--card)!important;
+  color:var(--t)!important;
+  border:1px solid var(--line)!important;
+  border-radius:18px 18px 18px 6px!important;
+}
+#app.cm-full #cmlist .cmb.other .cm-user b,
+#app.cm-full #cmlist .cmb.other .cmt{
+  color:var(--t)!important;
+}
+/* Bot card: clean full-width neutral card matching pinned notice */
+#app.cm-full #cmlist .cmb.bot{
+  align-self:stretch!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin:0!important;
+  background:var(--card)!important;
+  color:var(--t)!important;
+  border:1px solid var(--line)!important;
+  border-left:3px solid var(--g)!important;
+  border-radius:16px!important;
+}
+#app.cm-full #cmlist .cmb.bot .cm-user b,
+#app.cm-full #cmlist .cmb.bot .cmt{
+  color:var(--t)!important;
+}
+/* Remove forced loud gold border/glow on admin/founder messages — subtle theme-harmonized accent only */
+#app.cm-full #cmlist .cmb.vt-adm-card,
+#cmlist .cmb.vt-adm-card{
+  border:1px solid color-mix(in srgb,var(--o) 45%,var(--line))!important;
+  box-shadow:0 2px 10px rgba(0,0,0,.10)!important;
+}
+#app.cm-full #cmlist .cmb.own.vt-adm-card:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
+  border:1px solid rgba(255,255,255,.32)!important;
+}
+/* Clean reply quote inside bubbles (no dead var(--c)) */
+#app.cm-full #cmlist .cmb.own .cm-rp{
+  background:rgba(255,255,255,.16)!important;
+  border-left:2.5px solid rgba(255,255,255,.65)!important;
+  color:#fff!important;
+}
+#app.cm-full #cmlist .cmb.other .cm-rp{
+  background:var(--soft)!important;
+  border-left:2.5px solid var(--g)!important;
+  color:var(--t)!important;
+}
+/* Badges inside chat */
+.cm-adm-badge,
+.cm-bot-badge{
+  background:var(--soft)!important;
+  color:var(--t)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:none!important;
+}
+#app.cm-full #cmlist .cmb.own .cm-adm-badge{
+  background:rgba(255,255,255,.20)!important;
+  color:#fff!important;
+  border-color:rgba(255,255,255,.30)!important;
+}
+/* Reaction bar buttons */
+#app.cm-full #cmlist .cmb .cm-rxbar button{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+}
+#app.cm-full #cmlist .cmb.own .cm-rxbar button{
+  background:rgba(255,255,255,.16)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  color:#fff!important;
+}
+
+/* ── 5. SOHBET HELPERS, DRAWERS & INPUT BAR (kills ALL dead var(--c) fallbacks) ── */
+#app.cm-full .cm-day-sep span{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+  opacity:.82!important;
+}
+#app.cm-full #cmScrollDown{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.22)!important;
+}
+#cmReplyBar{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  border-left:3px solid var(--g)!important;
+  color:var(--t)!important;
+}
+.cm-bot-btn,
+.cm-rad-card,
+.cbs-card{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+}
+.cbs-ico{
+  background:var(--soft)!important;
+  color:var(--t)!important;
+}
+#app.cm-full .cmbar{
+  background:color-mix(in srgb,var(--bg) 96%,transparent)!important;
+  border-top:1px solid var(--line)!important;
+  color:var(--t)!important;
+}
+#app.cm-full .cmrow #cmi{
+  background:var(--soft)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+  box-shadow:none!important;
+}
+#app.cm-full .cmrow #cmi::placeholder{
+  color:var(--muted,var(--t))!important;
+  opacity:.65!important;
+}
+#app.cm-full .cmrow .snd{
+  background:var(--g)!important;
+  color:#fff!important;
+  border:0!important;
+  box-shadow:0 2px 10px color-mix(in srgb,var(--g) 38%,transparent)!important;
+}
+:root[data-t=bjk]:not([data-fan="1"]) #app.cm-full .cmrow .snd{
+  background:#2b303a!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+}
+#app.cm-full .cm-menu{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  color:var(--t)!important;
+}
+
+/* ── 6. AKIŞ POST CARDS: Clean thin neutral border (zero thick orange/yellow frame & glow) ── */
+#p_akis .vt-pcard.week,
+#p_akis .vt-pcard.founder:not(.week),
+#p_akis .vt-pcard.founder{
+  border:1px solid var(--line)!important;
+  box-shadow:0 2px 12px rgba(0,0,0,.10)!important;
+}
+/* Subtle theme-matched Haftanın Karesi overlay badge (keeps size/shape untouched) */
+#p_akis .vt-pc-wk-ov{
+  border:1px solid color-mix(in srgb,var(--o) 45%,var(--line))!important;
+  background:color-mix(in srgb,var(--card) 88%,transparent)!important;
+  color:var(--t)!important;
+}
+#p_akis .vt-pc-wk-ov svg{
+  fill:var(--o)!important;
+}
+
+/* ── 7. Hide roaming mascot in Sohbet (Akış already hidden) & hide touch VFX on login ── */
+#app.cm-full #velesbit-stage,
+#app.cm-full #velesbit-actor,
+#app.cm-full #velesbit-bubble{
+  display:none!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  visibility:hidden!important;
+}
+#app:has(#login.on) #vfxTouch,
+body.vt-on-login #vfxTouch{
+  display:none!important;
+  opacity:0!important;
+  visibility:hidden!important;
+}
 </style>
 <script id="vt-posts-js">
 (function(){
@@ -18366,6 +19034,117 @@ body.akis-open #velesbit-stage,body.akis-open #velesbit-actor,body.akis-open #ve
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
  else setTimeout(init,300); setInterval(function(){if(typeof document!=='undefined'){var fd=document.getElementById('feed'),pa=document.getElementById('p_akis'),a=document.getElementById('app');if(fd&&pa&&a&&fd.classList.contains('on')&&pa.classList.contains('on')&&!a.classList.contains('akis-full')){a.classList.add('akis-full');document.body.classList.add('akis-open');}}},600);
+})();
+</script>
+<script id="vt-inner-swipes-js">
+(function(){
+  if (window._vtInnerSwipesReady) return;
+  window._vtInnerSwipesReady = true;
+
+  /* ── 1. Top 10 inner swipe: Haftalık (7 gün) ⇄ Toplam Km ── */
+  var topBox = document.getElementById('p_top');
+  if (topBox) {
+    var tx = 0, ty = 0, tt = 0, tok = false;
+    function topCurIdx() {
+      var bs = document.querySelectorAll('#topTabs button');
+      if (bs.length < 2) return -1;
+      return bs[1].classList.contains('on') ? 1 : 0;
+    }
+    topBox.addEventListener('touchstart', function(e){
+      if (!e.touches || e.touches.length !== 1) { tok = false; return; }
+      var t = e.target;
+      if (t && t.closest && t.closest('input,textarea,select')) { tok = false; return; }
+      tx = e.touches[0].clientX;
+      ty = e.touches[0].clientY;
+      tt = Date.now();
+      tok = true;
+    }, { passive: true });
+
+    topBox.addEventListener('touchend', function(e){
+      if (!tok || !e.changedTouches || !e.changedTouches.length) return;
+      tok = false;
+      var dt = Date.now() - tt;
+      if (dt > 650) return;
+      var dx = e.changedTouches[0].clientX - tx;
+      var dy = e.changedTouches[0].clientY - ty;
+      if (Math.abs(dx) < 48 || Math.abs(dy) * 1.25 > Math.abs(dx)) return;
+      var cur = topCurIdx();
+      var bs = document.querySelectorAll('#topTabs button');
+      if (cur === 0 && dx < 0 && bs[1] && typeof setTopMode === 'function') {
+        e.stopPropagation();
+        setTopMode('tot', bs[1]);
+      } else if (cur === 1 && dx > 0 && bs[0] && typeof setTopMode === 'function') {
+        e.stopPropagation();
+        setTopMode('wk', bs[0]);
+      }
+      /* At outer edge (0 swiping right or 1 swiping left), let Topluluk swipe switch Duyuru/Rotalar naturally */
+    }, { passive: true });
+  }
+
+  /* ── 2. Sohbet Odası inner swipe: Genel Sohbet ⇄ Yönetim (only when #roomTabs is visible) ── */
+  var chatBox = document.getElementById('p_chat');
+  if (chatBox) {
+    var cx = 0, cy = 0, ct = 0, cok = false;
+    function mgmtVisible() {
+      var rt = document.getElementById('roomTabs');
+      return !!(rt && rt.style.display !== 'none' && getComputedStyle(rt).display !== 'none');
+    }
+    chatBox.addEventListener('touchstart', function(e){
+      var app = document.getElementById('app');
+      if (!app || !app.classList.contains('cm-full') || !mgmtVisible()) { cok = false; return; }
+      if (!e.touches || e.touches.length !== 1) { cok = false; return; }
+      var t = e.target;
+      if (t && t.closest && t.closest('input,textarea,select,.cmbar,#cmBotSheet,#cmReplyBar,.cm-rxbar,.rad-bar,.rad-drop')) {
+        cok = false; return;
+      }
+      cx = e.touches[0].clientX;
+      cy = e.touches[0].clientY;
+      ct = Date.now();
+      cok = true;
+    }, { passive: true });
+
+    chatBox.addEventListener('touchend', function(e){
+      if (!cok || !e.changedTouches || !e.changedTouches.length) return;
+      cok = false;
+      var dt = Date.now() - ct;
+      if (dt > 650) return;
+      var dx = e.changedTouches[0].clientX - cx;
+      var dy = e.changedTouches[0].clientY - cy;
+      if (Math.abs(dx) < 52 || Math.abs(dy) * 1.25 > Math.abs(dx)) return;
+      var bMgmt = document.getElementById('roomTabMgmt');
+      var inMgmt = !!(bMgmt && bMgmt.classList.contains('on'));
+      if (!inMgmt && dx < 0 && typeof window.setChatRoom === 'function') {
+        window.setChatRoom('mgmt');
+      } else if (inMgmt && dx > 0 && typeof window.setChatRoom === 'function') {
+        window.setChatRoom('gen');
+      }
+    }, { passive: true });
+  }
+
+  /* ── 3. Silence roaming mascot audio on Akış / Sohbet + sync login state for touch VFX ── */
+  function stopMascotAudio() {
+    try { if (typeof veAudio !== 'undefined' && veAudio && !veAudio.paused) { veAudio.pause(); veAudio.currentTime = 0; } } catch (e) {}
+    try { if (window.speechSynthesis && window.speechSynthesis.speaking) window.speechSynthesis.cancel(); } catch (e) {}
+    try { if (typeof _veSpeaking !== 'undefined') _veSpeaking = false; } catch (e) {}
+    try { var bb = document.getElementById('velesbit-bubble'); if (bb) bb.classList.remove('visible'); } catch (e) {}
+  }
+  function syncQuietStates() {
+    var app = document.getElementById('app');
+    if (app && (app.classList.contains('akis-full') || app.classList.contains('cm-full'))) {
+      stopMascotAudio();
+    }
+    var lg = document.getElementById('login');
+    var onLogin = !!(lg && lg.classList.contains('on'));
+    if (document.body) document.body.classList.toggle('vt-on-login', onLogin);
+  }
+  syncQuietStates();
+  try {
+    var _moQuiet = new MutationObserver(syncQuietStates);
+    var _appQ = document.getElementById('app');
+    if (_appQ) _moQuiet.observe(_appQ, { attributes: true, attributeFilter: ['class'] });
+    var _lgQ = document.getElementById('login');
+    if (_lgQ) _moQuiet.observe(_lgQ, { attributes: true, attributeFilter: ['class'] });
+  } catch (e) {}
 })();
 </script>
 </body></html>
