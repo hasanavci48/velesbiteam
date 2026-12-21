@@ -3388,7 +3388,7 @@ OneSignalDeferred.push(async function(OneSignal) {
 <section class="scr" id="feed">
  <header><img class="logo s" data-lg alt=""></header>
  <h2>Topluluk</h2>
- <div class="ctabs" id="ctabs"><button class="on" style="order:0" onclick="commTab(0)">Sohbet</button><button style="order:2" onclick="commTab(1)">Duyuru</button><button style="order:3" onclick="commTab(2)">Top 10</button><button style="order:4" onclick="commTab(3)">Rotalar</button><button style="order:1" onclick="commTab(4)">Akış</button></div>
+ <div class="ctabs" id="ctabs"><button class="on" style="order:4" onclick="commTab(0)">Sohbet</button><button style="order:0" onclick="commTab(1)">Duyuru</button><button style="order:1" onclick="commTab(2)">Top 10</button><button style="order:2" onclick="commTab(3)">Rotalar</button><button style="order:3" onclick="commTab(4)">Akış</button></div>
  <div class="cst"><button type="button" class="cpill" id="liveStatPill" onclick="openOnlineModal()" style="cursor:pointer;border:0;font:inherit;color:inherit"><i class="dot" id="liveStatDot"></i><span id="liveStatTxt">Çevrimiçi yükleniyor...</span></button><button class="cinf" onclick="cmInfo()" aria-label="Bilgi"><svg class="ic"><use href="#i-info"/></svg></button></div>
  <p class="muted" id="cminfo" style="display:none;margin:0 4px 12px">Mesajlar, sıralama, hikayeler ve rotalar tüm üyelerle anlık paylaşılır.</p>
  <button class="fcard" id="cfc" onclick="heroGo2()"></button>
@@ -3680,7 +3680,7 @@ OneSignalDeferred.push(async function(OneSignal) {
  <button data-s="home" data-i="nhome" onclick="go('home')" aria-label="Ana sayfa"><svg class="ic"><use href="#i-nhome"/></svg></button>
  <button data-s="events" data-i="ncal" onclick="go('events')" aria-label="Etkinlikler"><svg class="ic"><use href="#i-ncal"/></svg></button>
  <span class="nvsp" aria-hidden="true"></span>
- <button data-s="feed" data-i="ncomm" onclick="go('feed')" aria-label="Topluluk"><svg class="ic"><use href="#i-ncomm"/></svg></button>
+ <button data-s="feed" data-i="ncomm" onclick="if(typeof window.vtNavTopluluk==='function')window.vtNavTopluluk();else go('feed')" aria-label="Topluluk"><svg class="ic"><use href="#i-ncomm"/></svg></button>
  <button data-s="profile" data-i="nuser" onclick="go('profile')" aria-label="Profil"><svg class="ic"><use href="#i-nuser"/></svg></button>
 </nav>
 <style id="wheelcss">
@@ -8667,8 +8667,8 @@ function swCleanup(){
 function swStart(e){
  if(SWTMR)return;
  var scr=document.querySelector('.scr.on');if(!scr||(TABORDER.indexOf(scr.id)<0&&scr.id!=='calc')){SWOK=false;return}
- var ov=['cam','hka','hkv'].some(function(i){var el=document.getElementById(i);return el&&el.classList.contains('on')});if(ov){SWOK=false;return}
- var t=e.target;if(t&&t.closest&&(t.closest('.hks')||t.closest('#velesbit-actor')||t.closest('input,textarea,select'))){SWOK=false;return}
+ var _apSw=document.getElementById('app');if(_apSw&&(_apSw.classList.contains('akis-full')||_apSw.classList.contains('cm-full'))){SWOK=false;return}var ov=['cam','hka','hkv','vtPostModal','vtPostCmtBg'].some(function(i){var el=document.getElementById(i);return el&&el.classList.contains('on')});if(ov){SWOK=false;return}
+ var t=e.target;if(t&&t.closest&&(t.closest('.hks')||t.closest('#velesbit-actor')||t.closest('#p_akis,#vtAkisFabWrap,#vtAkisFabBg')||t.closest('input,textarea,select'))){SWOK=false;return}
  SWFEED=!!(scr.id==='feed'&&t&&t.closest&&t.closest('#feed .cpn, #feed .ctabs, #feed .fcard'));
  SWEV=!!(scr.id==='events'&&t&&t.closest&&t.closest('#evflt, #evlist, #evcal'));
  var p=e.touches?e.touches[0]:e;SWX=p.clientX;SWY=p.clientY;SWT=Date.now();SWOK=true;SWLOCK=0;
@@ -8740,8 +8740,10 @@ function swEnd(e){
   if(dx>0){if(EVTAB>0){setEvFlt(EVORDER[EVTAB-1],'r');return}else{go(TABORDER[i-1]);return}}
  }
  if(scr.id==='feed'&&SWFEED){
-  if(dx<0){if(CTAB<3){commTab(CTAB+1,'l');return}else{go(TABORDER[i+1]);return}}
-  if(dx>0){if(CTAB>0){commTab(CTAB-1,'r');return}else{go(TABORDER[i-1]);return}}
+  var _co=[1,2,3],_ci=_co.indexOf(CTAB);
+  if(_ci<0){return;}
+  if(dx<0){if(_ci<_co.length-1){commTab(_co[_ci+1],'l');return}else{go(TABORDER[i+1]);return}}
+  if(dx>0){if(_ci>0){commTab(_co[_ci-1],'r');return}else{go(TABORDER[i-1]);return}}
  }
 }
 (function(){var a=document.getElementById('app');if(!a)return;a.addEventListener('touchstart',swStart,{passive:true});a.addEventListener('touchmove',swMove,{passive:false});a.addEventListener('touchend',swEnd,{passive:true});a.addEventListener('touchcancel',swEnd,{passive:true})})();
@@ -17481,6 +17483,34 @@ html.vt-is-installed #installAppRow{display:none!important}
 #p_akis,#p_akis .vt-pc-media{touch-action:pan-y!important}
 #feed{touch-action:pan-y}
 #feed>header{margin-top:4px}
+
+/* v2.5 FAB Click-Through While Faded + High-Contrast Gönderi Paylaş Modal Text */
+#vtAkisFabWrap.scrolling:not(.open){pointer-events:none!important}
+#vtAkisFabWrap.scrolling:not(.open) .vt-fab-main{opacity:.26!important;pointer-events:none!important}
+#vtPostModal .vt-pm-hd b,#vtPostCmtBg .vt-pm-hd b{color:#f5f2eb!important;font-size:17px!important}
+#vtPostModal .vt-pm-limit{color:#f5f2eb!important}
+#vtPostModal .vt-pm-limit.adm{color:#fde68a!important}
+#vtPostModal .vt-pm-limit.full{color:#fca5a5!important}
+#vtPostModal .vt-pm-limit b{color:inherit!important}
+#vtPostModal .vt-pm-wm,#vtPostModal .vt-pm-wm label,#vtPostModal .vt-pm-wm span{color:#f5f2eb!important;font-size:13px!important;opacity:1!important}
+#vtPostModal .vt-pm-fld label{color:rgba(245,242,235,.82)!important}
+#vtPostModal .vt-pm-pick span{color:rgba(245,242,235,.88)!important}
+:root[data-t=light] #vtPostModal .vt-pm-hd b,:root[data-t=light] #vtPostCmtBg .vt-pm-hd b,
+:root[data-t=light] #vtPostModal .vt-pm-limit,
+:root[data-t=light] #vtPostModal .vt-pm-wm,:root[data-t=light] #vtPostModal .vt-pm-wm label,:root[data-t=light] #vtPostModal .vt-pm-wm span,
+:root[data-t=light] #vtPostModal .vt-pm-fld label,
+:root[data-t=light] #vtPostModal .vt-pm-pick span{color:#18181b!important}
+
+/* v2.6 FAB Touch Guard, Spacing & Header Topluluk Pill */
+#vtAkisFabWrap.guard .vt-fab-menu,#vtAkisFabWrap.guard .vt-fab-item{pointer-events:none!important}
+#vtAkisFabWrap{gap:16px!important}
+.vt-fab-menu{gap:12px!important}
+.vt-ak-comm{display:inline-flex;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--g,#1f4d36) 52%,var(--line,rgba(255,255,255,.16)));background:color-mix(in srgb,var(--g,#1f4d36) 18%,transparent);color:var(--t,#fff);border-radius:999px;padding:6px 11px;font:700 12px/1 inherit;white-space:nowrap;cursor:pointer;flex:none}
+.vt-ak-comm:active{transform:scale(.94)}
+
+/* v2.7 Clean Topluluk tab grouping: Duyuru · Top 10 · Rotalar | Akış · Sohbet */
+#ctabs button[onclick="commTab(4)"]{position:relative;margin-left:6px}
+#ctabs button[onclick="commTab(4)"]::before{content:"";position:absolute;left:-4px;top:24%;bottom:24%;width:1px;background:var(--line,rgba(255,255,255,.22));opacity:.7}
 </style>
 <script id="vt-posts-js">
 (function(){
@@ -17526,8 +17556,8 @@ html.vt-is-installed #installAppRow{display:none!important}
    _getLogoImg(function(logo){
     try{
      var minD=Math.min(w,h);
-     var pad=Math.round(Math.max(12,minD*0.032));
-     var d=Math.round(Math.min(Math.max(w*0.064,26),58));
+     var pad=Math.round(Math.max(16,minD*0.038));
+     var d=Math.round(Math.min(Math.max(w*0.078,34),66));
      var fsz=Math.round(Math.min(Math.max(d*0.36,10.5),19));
      ctx.save();
      ctx.font='800 '+fsz+'px "Segoe UI",Roboto,Arial,sans-serif';
@@ -17536,7 +17566,7 @@ html.vt-is-installed #installAppRow{display:none!important}
      var tw=ctx.measureText(label).width;
      var totalW=d+gap+tw;
      var bx=Math.max(pad,w-pad-totalW);
-     var by=Math.max(pad,h-pad-d);
+     var isPortrait=(h>w*1.08);var by=isPortrait?Math.round(Math.max(pad,h*0.72-d/2)):Math.max(pad,h-pad-d);
 
      // Sample bottom-right luminance for adaptive subtle contrast
      var avgL=90;
@@ -17552,8 +17582,8 @@ html.vt-is-installed #installAppRow{display:none!important}
      var bright=(avgL>142);
 
      // Soft embedded backdrop shadow (no boxy pill — feels etched in the lens)
-     ctx.globalAlpha=bright?0.56:0.44;
-     ctx.shadowColor=bright?'rgba(0,0,0,0.68)':'rgba(0,0,0,0.52)';
+     ctx.globalAlpha=bright?0.74:0.68;
+     ctx.shadowColor='rgba(0,0,0,0.78)';
      ctx.shadowBlur=bright?Math.round(d*0.28):Math.round(d*0.18);
      ctx.shadowOffsetX=0;
      ctx.shadowOffsetY=1;
@@ -17945,6 +17975,7 @@ html.vt-is-installed #installAppRow{display:none!important}
   if(typeof go==='function')go('feed');
   if(typeof commTab==='function')commTab(4);
  };
+ window.vtNavTopluluk=function(){var a=document.getElementById('app');if(a)a.classList.remove('akis-full');document.body.classList.remove('akis-open');if(typeof cmFullClose==='function')try{cmFullClose();}catch(e){}if(typeof go==='function')go('feed');if(typeof commTab==='function'&&(typeof CTAB!=='number'||CTAB===4||CTAB===0))commTab(1);};
  window.vtAkisClose=function(){
   var a=document.getElementById('app');if(a)a.classList.remove('akis-full');
   if(window._akisBack==='home'&&typeof go==='function'){go('home');}
@@ -18137,17 +18168,36 @@ html.vt-is-installed #installAppRow{display:none!important}
    +'</button>';
   document.body.appendChild(w);
 
-  document.getElementById('vtFabMainBtn').onclick=function(){
+  var FAB_OPEN_TS=0,FAB_GRD_TMR=null;
+  var _canClickFabItem=function(){return (Date.now()-FAB_OPEN_TS)>380;};
+  document.getElementById('vtFabMainBtn').onclick=function(ev){
+   if(ev&&ev.stopPropagation)ev.stopPropagation();
    _syncFabLabels();
    var open=!w.classList.contains('open');
    w.classList.toggle('open',open);
    bg.classList.toggle('on',open);
+   if(open){
+    FAB_OPEN_TS=Date.now();
+    w.classList.add('guard');
+    if(FAB_GRD_TMR)clearTimeout(FAB_GRD_TMR);
+    FAB_GRD_TMR=setTimeout(function(){w.classList.remove('guard');},390);
+   }else{
+    w.classList.remove('guard');
+   }
   };
-  document.getElementById('vtFabPostBtn').onclick=function(){
+  bg.onclick=function(){
+   if(!_canClickFabItem())return;
+   _closeFab();
+  };
+  document.getElementById('vtFabPostBtn').onclick=function(ev){
+   if(ev&&ev.stopPropagation)ev.stopPropagation();
+   if(!_canClickFabItem())return;
    _closeFab();
    window.vtOpenPostModal();
   };
-  document.getElementById('vtFabStoryBtn').onclick=function(){
+  document.getElementById('vtFabStoryBtn').onclick=function(ev){
+   if(ev&&ev.stopPropagation)ev.stopPropagation();
+   if(!_canClickFabItem())return;
    _closeFab();
    if(typeof addStory==='function')addStory();
    else _toast('Hikâye kamerası açılamadı.');
@@ -18210,34 +18260,7 @@ html.vt-is-installed #installAppRow{display:none!important}
     else if(dx>0&&idx>0)window.vtSetPostFlt(FLT_ORDER[idx-1],'r');
    },{passive:true});
   }
-  // Also allow smooth horizontal swipe across Topluluk tabs: Sohbet(0) -> Akış(4) -> Duyuru(1) -> Top 10(2) -> Rotalar(3)
-  var fd=document.getElementById('feed');
-  if(fd&&!fd._vtCommSwipeBound){
-   fd._vtCommSwipeBound=true;
-   var CORDER=[0,4,1,2,3];
-   var fsx=0,fsy=0,fdx=0,fdy=0,fmoved=false,fok=false;
-   fd.addEventListener('touchstart',function(e){
-    if(!e.touches||e.touches.length!==1){fok=false;return;}
-    var a=document.getElementById('app');
-    if(a&&(a.classList.contains('akis-full')||a.classList.contains('cm-full'))){fok=false;return;}
-    var tg=e.target;
-    if(tg&&tg.closest('input,textarea,button,select,#p_akis,#ctabs,.vt-pk-chips')){fok=false;return;}
-    fsx=e.touches[0].clientX;fsy=e.touches[0].clientY;fdx=0;fdy=0;fmoved=false;fok=true;
-   },{passive:true});
-   fd.addEventListener('touchmove',function(e){
-    if(!fok||!e.touches||e.touches.length!==1)return;
-    fdx=e.touches[0].clientX-fsx;fdy=e.touches[0].clientY-fsy;
-    if(Math.abs(fdx)>14||Math.abs(fdy)>14)fmoved=true;
-   },{passive:true});
-   fd.addEventListener('touchend',function(){
-    if(!fok)return;fok=false;
-    if(!fmoved||Math.abs(fdx)<48||Math.abs(fdx)<Math.abs(fdy)*1.3)return;
-    var cur=(typeof CTAB==='number')?CTAB:0;
-    var ci=CORDER.indexOf(cur);if(ci===-1)ci=0;
-    if(fdx<0&&ci<CORDER.length-1&&typeof commTab==='function')commTab(CORDER[ci+1]);
-    else if(fdx>0&&ci>0&&typeof commTab==='function')commTab(CORDER[ci-1]);
-   },{passive:true});
-  }
+
  }
  function init(){
   _ensureFab();
