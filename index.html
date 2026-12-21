@@ -17545,6 +17545,34 @@ html.vt-is-installed #installAppRow{display:none!important}
 :root[data-t=light] .vt-fab-bbl,:root[data-t=light] .vt-fab-bbl::after{background:#fff}
 :root[data-t=light] .vt-fab-bh{color:#18181b!important}
 :root[data-t=light] .vt-fab-bs{color:#52525b!important}
+
+/* v3.2 Hide roaming Velesbit mascot inside fullscreen Kulüp Akışı + Explicit font props for 100% Android WebView text visibility */
+#app.akis-full #velesbit-stage,#app.akis-full #velesbit-actor,#app.akis-full #velesbit-bubble,
+body.akis-open #velesbit-stage,body.akis-open #velesbit-actor,body.akis-open #velesbit-bubble{display:none!important;opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+
+.vt-fab-bh{font-family:inherit!important;font-size:13.5px!important;font-weight:800!important;line-height:1.22!important;color:#f5f2eb!important;display:block!important;opacity:1!important;visibility:visible!important;margin:0 0 3px!important}
+.vt-fab-bs{font-family:inherit!important;font-size:11.2px!important;font-weight:600!important;line-height:1.25!important;color:rgba(245,242,235,.82)!important;display:block!important;opacity:1!important;visibility:visible!important;margin:0 0 9px!important;white-space:nowrap!important}
+.vt-fab-b{font-family:inherit!important;font-size:12.4px!important;font-weight:800!important;line-height:1.1!important}
+:root[data-t=light] .vt-fab-bh{color:#18181b!important}
+:root[data-t=light] .vt-fab-bs{color:#52525b!important}
+
+#vtPostModal .vt-pm-hd b,#vtPostCmtBg .vt-pm-hd b{font-family:inherit!important;font-size:17px!important;font-weight:800!important;line-height:1.2!important;color:#f5f2eb!important;display:block!important;opacity:1!important;visibility:visible!important}
+#vtPostModal .vt-pm-limit,#vtPostModal .vt-pm-limit span,#vtPostModal .vt-pm-limit b{font-family:inherit!important;font-size:12.5px!important;font-weight:700!important;line-height:1.28!important;opacity:1!important;visibility:visible!important}
+#vtPostModal .vt-pm-limit b{font-weight:800!important}
+#vtPostModal .vt-pm-wm,#vtPostModal .vt-pm-wm label,#vtPostModal .vt-pm-wm span{font-family:inherit!important;font-size:13px!important;font-weight:700!important;line-height:1.25!important;color:#f5f2eb!important;opacity:1!important;visibility:visible!important}
+#vtPostModal .vt-pm-fld label{font-family:inherit!important;font-size:12px!important;font-weight:700!important;line-height:1.25!important;color:rgba(245,242,235,.86)!important;opacity:1!important;visibility:visible!important}
+#vtPostModal .vt-pm-pick span{font-family:inherit!important;font-size:13px!important;font-weight:700!important;line-height:1.3!important;color:rgba(245,242,235,.9)!important;opacity:1!important;visibility:visible!important}
+#vtPostModal .vt-pm-modes button{font-family:inherit!important;font-size:13px!important;font-weight:800!important;line-height:1.1!important}
+#vtPostModal .vt-pm-go{font-family:inherit!important;font-size:15px!important;font-weight:800!important;line-height:1.1!important}
+:root[data-t=light] #vtPostModal .vt-pm-hd b,:root[data-t=light] #vtPostCmtBg .vt-pm-hd b,
+:root[data-t=light] #vtPostModal .vt-pm-wm,:root[data-t=light] #vtPostModal .vt-pm-wm label,:root[data-t=light] #vtPostModal .vt-pm-wm span,
+:root[data-t=light] #vtPostModal .vt-pm-fld label,
+:root[data-t=light] #vtPostModal .vt-pm-pick span{color:#18181b!important}
+
+/* v3.3 Never crop watermarks: uncropped object-fit:contain in preview & safe full-frame in feed */
+#vtPostModal .vt-pm-pick img{width:100%!important;max-height:260px!important;object-fit:contain!important;background:#0a0a0a!important}
+.vt-pc-media img{object-fit:contain!important;background:#0a0a0a!important;max-height:420px!important}
+#app.akis-full .vt-pc-media img{object-fit:contain!important;background:#0a0a0a!important;max-height:440px!important}
 </style>
 <script id="vt-posts-js">
 (function(){
@@ -17573,11 +17601,15 @@ html.vt-is-installed #installAppRow{display:none!important}
   if(WM_LOGO_READY&&WM_LOGO_IMG){cb(WM_LOGO_IMG);return;}
   try{
    var sp=document.querySelector('#splash img');
-   var lsrc=sp&&sp.src?sp.src:'';
+   if(sp&&sp.complete&&sp.naturalWidth>0){WM_LOGO_IMG=sp;WM_LOGO_READY=true;cb(sp);return;}
+   var lsrc=sp&&sp.getAttribute('src')?sp.getAttribute('src'):'';
    if(!lsrc){cb(null);return;}
+   var done=false;
+   var finish=function(img){if(done)return;done=true;cb(img);};
    var im=new Image();
-   im.onload=function(){WM_LOGO_IMG=im;WM_LOGO_READY=true;cb(im);};
-   im.onerror=function(){cb(null);};
+   im.onload=function(){WM_LOGO_IMG=im;WM_LOGO_READY=true;finish(im);};
+   im.onerror=function(){finish(null);};
+   setTimeout(function(){finish(null);},450);
    im.src=lsrc;
   }catch(e){cb(null);}
  }
@@ -17590,19 +17622,19 @@ html.vt-is-installed #installAppRow{display:none!important}
    _getLogoImg(function(logo){
     try{
      var minD=Math.min(w,h);
-     var pad=Math.round(Math.max(16,minD*0.038));
-     var d=Math.round(Math.min(Math.max(w*0.078,34),66));
-     var fsz=Math.round(Math.min(Math.max(d*0.36,10.5),19));
+     var pad=Math.round(Math.max(14,minD*0.036));
+     var d=Math.round(Math.min(Math.max(w*0.078,34),64));
+     var fsz=Math.round(Math.min(Math.max(d*0.36,11),19));
      ctx.save();
-     ctx.font='800 '+fsz+'px "Segoe UI",Roboto,Arial,sans-serif';
+     ctx.font='800 '+fsz+'px Arial,sans-serif';
      var label='VELESBITEAM';
      var gap=Math.round(d*0.22);
      var tw=ctx.measureText(label).width;
-     var totalW=d+gap+tw;
+     var totalW=(logo?d+gap:0)+tw;
      var bx=Math.max(pad,w-pad-totalW);
-     var isPortrait=(h>w*1.08);var by=isPortrait?Math.round(Math.max(pad,h*0.72-d/2)):Math.max(pad,h-pad-d);
+     var by=Math.max(pad,h-pad-d);
 
-     // Sample bottom-right luminance for adaptive subtle contrast
+     // Sample corner brightness for adaptive contrast
      var avgL=90;
      try{
       var sw=Math.min(w-bx,Math.round(totalW)),sh=Math.min(h-by,d);
@@ -17615,14 +17647,13 @@ html.vt-is-installed #installAppRow{display:none!important}
      }catch(e){}
      var bright=(avgL>142);
 
-     // Soft embedded backdrop shadow (no boxy pill — feels etched in the lens)
-     ctx.globalAlpha=bright?0.74:0.68;
-     ctx.shadowColor='rgba(0,0,0,0.78)';
-     ctx.shadowBlur=bright?Math.round(d*0.28):Math.round(d*0.18);
+     // Subtle crisp embedded lens signature (always visible, never cropped when preview/feed uses contain!)
+     ctx.globalAlpha=bright?0.82:0.74;
+     ctx.shadowColor='rgba(0,0,0,0.82)';
+     ctx.shadowBlur=Math.round(d*0.24);
      ctx.shadowOffsetX=0;
      ctx.shadowOffsetY=1;
 
-     // Circular clipped VELESBITEAM emblem
      if(logo){
       ctx.save();
       ctx.beginPath();
@@ -17633,16 +17664,14 @@ html.vt-is-installed #installAppRow{display:none!important}
       ctx.restore();
       ctx.beginPath();
       ctx.arc(bx+d/2,by+d/2,d/2,0,Math.PI*2);
-      ctx.lineWidth=Math.max(1,d*0.036);
-      ctx.strokeStyle=bright?'rgba(255,255,255,0.85)':'rgba(248,244,235,0.72)';
+      ctx.lineWidth=Math.max(1.2,d*0.036);
+      ctx.strokeStyle='rgba(255,255,255,0.88)';
       ctx.stroke();
      }
-
-     // Subtle spaced VELESBITEAM signature
      ctx.textBaseline='middle';
      ctx.textAlign='left';
-     ctx.fillStyle=bright?'rgba(255,255,255,0.96)':'rgba(248,244,235,0.95)';
-     ctx.fillText(label,bx+d+gap,by+d/2+0.5);
+     ctx.fillStyle='#ffffff';
+     ctx.fillText(label,bx+(logo?d+gap:0),by+d/2+0.5);
      ctx.restore();
     }catch(e){}
     cb();
@@ -17837,7 +17866,7 @@ html.vt-is-installed #installAppRow{display:none!important}
   _updateLimitBanner();
   DRAFT_IMG='';LAST_FILE=null;WM_ON=true;
   var wmBox=document.getElementById('vtPmWmBox'),wmChk=document.getElementById('vtPmWmChk');
-  if(wmBox)wmBox.style.display=_isAdm()?'flex':'none';
+  if(wmBox){wmBox.style.display='flex';var _wlbl=wmBox.querySelector('span'),_wchk=document.getElementById('vtPmWmChk');if(_isAdm()){if(_wlbl)_wlbl.textContent='VELESBITEAM filigranı ekle';if(_wchk)_wchk.style.display='block';}else{if(_wlbl)_wlbl.textContent='VELESBITEAM filigranı otomatik eklenir';if(_wchk)_wchk.style.display='none';}}
   if(wmChk)wmChk.checked=true;
   setMode('photo');
   var pk=document.getElementById('vtPmPick');
