@@ -16985,7 +16985,7 @@ html.vt-is-installed #installAppRow{display:none!important}
   {screen:'home',sel:'#hcWrap',pad:8,radius:18,title:'Saat, Takvim & Kronometre',body:'Buraya dokunarak takvime, kronometreye ve zincir/lastik bakım hatırlatıcısına ulaşabilirsin.'},
   {screen:'home',sel:'#vedge-tab',pad:8,radius:14,title:'Hızlı Kenar Paneli',body:'Sağ kenardaki kulakçığa dokunarak Sesli Mod, Sesli Komut (mikrofon) ve Maskot aç/kapa araçlarına ulaş.'},
   {screen:'events',sel:'#evflt',pad:6,radius:16,title:'Etkinlikler & Takvim',body:'Yaklaşan sürüşleri, kayıtlı etkinliklerini ve kulüp takvimini bu sekmeden takip et.'},
-  {screen:'feed',onEnter:function(){try{if(typeof commTab==='function')commTab(0);}catch(e){}},sel:'#radBar',pad:6,radius:16,title:'Canlı Radyo & Sohbet',body:'Velesbiteam Canlı Radyo çubuğu burada; hemen altında tüm üyelerle anlık sohbet edebilirsin.'},
+  {screen:'feed',onEnter:function(){try{var a=document.getElementById('app');if(a)a.classList.remove('cm-full');var pc=document.getElementById('p_chat');if(pc&&!pc.classList.contains('on')){document.querySelectorAll('#feed .cpn').forEach(function(n){n.classList.remove('on')});pc.classList.add('on');}document.querySelectorAll('#ctabs button').forEach(function(b,i){b.classList.toggle('on',i===0)});if(typeof radSyncUi==='function')radSyncUi();}catch(e){}},sel:'#radBar,#cmEntryCard',union:true,pad:6,radius:18,title:'Canlı Radyo & Sohbet',body:'Velesbiteam Canlı Radyo çubuğu ve hemen altındaki Kulüp Sohbeti giriş kartı burada yer alıyor.'},
   {screen:'calc',sel:'#calc .ctools',pad:8,radius:18,title:'Sürüş Araçları',body:'Canlı hız göstergesi olan Gece Kokpiti, çakar fener ve zil/korna seslerini tek dokunuşla aç.'},
   {screen:'profile',sel:'#profHub',pad:6,radius:18,title:'Garaj, Çark & Profil',body:'Bisiklet bakımını, kilometre rütbeni, şans çarkını, tema modlarını ve bildirim ayarlarını buradan yönet.'}
  ];
@@ -17139,7 +17139,15 @@ html.vt-is-installed #installAppRow{display:none!important}
    if(!el&&_qs.length)el=_qs[0];
   }
   var applySpot=function(){
-   var r=el?el.getBoundingClientRect():null;
+   var r=null;
+   if(st.union&&st.sel){
+    var _us=document.querySelectorAll(st.sel),_t=1e9,_l=1e9,_b=-1e9,_ri=-1e9,_cnt=0;
+    for(var _u=0;_u<_us.length;_u++){
+     var _ur=_us[_u].getBoundingClientRect();
+     if(_ur.width>8&&_ur.height>8){_t=Math.min(_t,_ur.top);_l=Math.min(_l,_ur.left);_b=Math.max(_b,_ur.bottom);_ri=Math.max(_ri,_ur.right);_cnt++;}
+    }
+    if(_cnt)r={top:_t,left:_l,bottom:_b,right:_ri,width:_ri-_l,height:_b-_t};
+   }else{r=el?el.getBoundingClientRect():null;}
    var valid=r&&r.width>8&&r.height>8&&r.bottom>0&&r.top<window.innerHeight;
    if(valid){
     var p=st.pad||6;
