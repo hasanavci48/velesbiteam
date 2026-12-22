@@ -3388,26 +3388,12 @@ OneSignalDeferred.push(async function(OneSignal) {
 <section class="scr" id="feed">
  <header><img class="logo s" data-lg alt=""></header>
  <h2>Topluluk</h2>
- <div class="ctabs" id="ctabs"><button class="on" style="order:4" onclick="commTab(0)">Sohbet</button><button style="order:0" onclick="commTab(1)">Duyuru</button><button style="order:1" onclick="commTab(2)">Top 10</button><button style="order:2" onclick="commTab(3)">Rotalar</button><button style="order:3" onclick="commTab(4)">Akış</button></div>
+ <div class="ctabs" id="ctabs"><button style="display:none!important;order:9" onclick="commTab(0)" aria-hidden="true">Sohbet</button><button style="order:1" onclick="commTab(1)">Duyuru</button><button style="order:2" onclick="commTab(2)">Top 10</button><button style="order:3" onclick="commTab(3)">Rotalar</button><button class="on" style="order:0" onclick="commTab(4)">Akış</button></div>
  <div class="cst"><button type="button" class="cpill" id="liveStatPill" onclick="openOnlineModal()" style="cursor:pointer;border:0;font:inherit;color:inherit"><i class="dot" id="liveStatDot"></i><span id="liveStatTxt">Çevrimiçi yükleniyor...</span></button><button class="cinf" onclick="cmInfo()" aria-label="Bilgi"><svg class="ic"><use href="#i-info"/></svg></button></div>
  <p class="muted" id="cminfo" style="display:none;margin:0 4px 12px">Mesajlar, sıralama, hikayeler ve rotalar tüm üyelerle anlık paylaşılır.</p>
  <button class="fcard" id="cfc" onclick="heroGo2()"></button>
  <div class="cpn on" id="p_chat">
-    <div class="rad-wrap" id="radWrap">
-   <div class="rad-bar" id="radBar">
-    <div class="rad-ico" aria-hidden="true"><img class="rad-logo" data-lg alt=""></div>
-    <div class="rad-mid">
-     <div class="rad-top"><span class="rad-live"><i class="rad-dot"></i>Velesbiteam Canlı Radio</span><span class="rad-st" id="radStatus">Hazır · İnternet gerekir</span></div>
-     <button type="button" class="rad-pick" id="radPickBtn" onclick="radToggleDrop()"><span id="radName">Fenomen Türk · Türkçe Pop</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
-    </div>
-    <div class="rad-acts">
-     <button type="button" class="rad-shr" onclick="radShareToChat()" title="Sohbette paylaş" aria-label="Dinlediğin radyoyu sohbette paylaş"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg></button>
-     <button type="button" class="rad-play" id="radPlayBtn" onclick="radToggle()" aria-label="Radyoyu oynat veya duraklat"><svg id="radPlayIco" class="ic" viewBox="0 0 24 24"><use href="#i-rad-play"/></svg></button>
-    </div>
-   </div>
-   <div class="rad-drop" id="radDrop"></div>
-  </div>
-  <audio id="radAudio" preload="none"></audio>
+    <audio id="radAudio" preload="none"></audio>
   <div class="cm-entry" id="cmEntryCard">
    <div class="cm-entry-top"><b>Kulüp Sohbeti</b><div style="display:flex;align-items:center;gap:6px"><button type="button" class="cm-float-tog on" id="cmFloatTogBtn" onclick="cmToggleFloat()"><svg class="ic" aria-hidden="true"><use href="#i-cm-bubble"/></svg><span class="cm-ft-lbl">Yüzen İkon</span></button><span class="cm-entry-cnt" id="cmMsgCount">0 mesaj</span></div></div>
    <button type="button" class="cm-entry-btn" onclick="cmFullOpen()"><svg class="ic" aria-hidden="true"><use href="#i-cm-bubble"/></svg><span>Sohbeti Tam Ekran Aç</span></button>
@@ -3438,7 +3424,28 @@ OneSignalDeferred.push(async function(OneSignal) {
  </div>
 
  <div class="cpn" id="p_akis">
-  <div class="vt-ak-top"><div class="vt-pk-hd"><button type="button" class="vt-ak-back" onclick="window.vtAkisClose()" aria-label="Geri"><svg class="vt-ic" width="21" height="21" viewBox="0 0 24 24"><use href="#i-back-duo"/></svg></button><span class="vt-pk-title">Kulüp Akışı</span></div>
+  <div class="vt-akis-hub" id="vtAkisHub">
+    <div class="rad-wrap" id="radWrap">
+   <div class="rad-bar" id="radBar">
+    <div class="rad-ico" aria-hidden="true"><img class="rad-logo" data-lg alt=""></div>
+    <div class="rad-mid">
+     <div class="rad-top"><span class="rad-live"><i class="rad-dot"></i>Velesbiteam Canlı Radio</span><span class="rad-st" id="radStatus">Hazır · İnternet gerekir</span></div>
+     <button type="button" class="rad-pick" id="radPickBtn" onclick="radToggleDrop()"><span id="radName">Fenomen Türk · Türkçe Pop</span><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></button>
+    </div>
+    <div class="rad-acts">
+     <button type="button" class="rad-shr" onclick="radShareToChat()" title="Sohbette paylaş" aria-label="Dinlediğin radyoyu sohbette paylaş"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg></button>
+     <button type="button" class="rad-play" id="radPlayBtn" onclick="radToggle()" aria-label="Radyoyu oynat veya duraklat"><svg id="radPlayIco" class="ic" viewBox="0 0 24 24"><use href="#i-rad-play"/></svg></button>
+    </div>
+   </div>
+   <div class="rad-drop" id="radDrop"></div>
+  </div>
+  
+    <div class="vt-akis-entry" id="vtAkisEntryCard">
+      <div class="vt-ae-top"><b>Kulüp Akışı</b><span class="vt-ae-sub">Fotoğraflar · Sürüşler · DM</span></div>
+      <button type="button" class="vt-ae-btn" onclick="window.vtAkisFullOpen()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Kulüp Akışını Aç</span></button>
+    </div>
+  </div>
+  <div class="vt-ak-top"><div class="vt-pk-hd"><button type="button" class="vt-ak-back" onclick="window.vtAkisClose()" aria-label="Geri"><svg class="vt-ic" width="21" height="21" viewBox="0 0 24 24"><use href="#i-back-duo"/></svg></button><span class="vt-pk-title">Kulüp Akışı</span><button type="button" class="vt-ak-dm" id="vtAkisDmBtn" onclick="window.vtAkisOpenDm()" aria-label="Sohbet / DM"><svg class="vt-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="vt-ak-dm-badge" id="vtAkisDmBadge" style="display:none"></span></button></div>
   <div class="vt-pk-bar"><div class="vt-pk-chips" id="vtPostFilters"><button type="button" class="on" data-flt="all" onclick="window.vtSetPostFlt('all')"><svg class="vt-ic" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Tümü</span></button><button type="button" data-flt="ride" onclick="window.vtSetPostFlt('ride')"><svg class="vt-ic" width="13.5" height="13.5" viewBox="0 0 24 24"><use href="#i-bike"/></svg><span>Sürüşler</span></button><button type="button" data-flt="photo" onclick="window.vtSetPostFlt('photo')"><svg class="vt-ic" width="13" height="13" viewBox="0 0 24 24"><use href="#i-camera"/></svg><span>Fotoğraf</span></button><button type="button" data-flt="saved" onclick="window.vtSetPostFlt('saved')"><svg class="vt-ic" width="12.5" height="12.5" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg><span>Kayıtlı</span></button></div></div></div>
   <div id="vtPostsList" class="vt-pk-list"></div>
  </div>
@@ -8121,7 +8128,7 @@ function wkKm(){var t=0,n=new Date(),from=new Date(n.getFullYear(),n.getMonth(),
 function tierOf(k){return k>=1000?'gd':k>=500?'sv':k>=100?'br':''}
 function avCol(n){var d=document.documentElement.dataset,c=d.fan==='1'?['#a90432','#c88a12','#8a0626','#d99b1e','#6e0620','#b3123b']:(d.t==='bjk'?['#1f2329','#333944','#4a5160','#282d36','#5a6272','#16191e']:(d.t==='fb'?['#0b2256','#d4a900','#12347d','#b89200','#1a4499','#081a42']:(d.t==='tr'?['#9e0a15','#c81020','#7a0812','#b81d2a','#5c0911','#d92332']:(d.t==='nov10'?['#27272a','#3f3f46','#52525b','#18181b','#44444c','#323238']:['#c8123f','#2b6a48','#2b86e8','#8e44ad','#d35400','#16a085'])) )),h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))|0;return c[Math.abs(h)%c.length]}
 function fmtT(t){var d=new Date(t);return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-function commTab(i,dir){CTAB=i;var _ap=document.getElementById('app');if(_ap){_ap.classList.toggle('akis-full',i===4);}if(i===4&&!(Date.now()-(window._akisFromHomeTs||0)<500)){window._akisBack='feed';}if(i===0){if(typeof cmFullOpen==='function')cmFullOpen();}else if(typeof cmFullClose==='function'){cmFullClose();}var cfc=document.getElementById('cfc');if(typeof radSyncUi==='function')setTimeout(radSyncUi,0);if(cfc)cfc.style.display=(i===0||!cfc.innerHTML)?'none':'';if(typeof cmClosePop==='function')cmClosePop();document.querySelectorAll('#ctabs button').forEach(function(b,j){b.classList.toggle('on',j===i)});document.querySelectorAll('#feed .cpn').forEach(function(p,j){p.classList.remove('sw-l','sw-r');p.classList.toggle('on',j===i);if(j===i&&dir){void p.offsetWidth;p.classList.add(dir==='l'?'sw-l':'sw-r')}});if(i===0)cmScroll()}
+function commTab(i,dir){CTAB=i;var _ap=document.getElementById('app');var _fromHome=(i===4&&(Date.now()-(window._akisFromHomeTs||0)<500));if(_ap){_ap.classList.toggle('akis-full',!!_fromHome);}if(i===4&&!_fromHome){window._akisBack='feed';}if(i===0){if(typeof cmFullOpen==='function')cmFullOpen();}else if(typeof cmFullClose==='function'){cmFullClose();}var cfc=document.getElementById('cfc');if(typeof radSyncUi==='function')setTimeout(radSyncUi,0);if(cfc)cfc.style.display=(i===0||i===4||!cfc.innerHTML)?'none':'';if(typeof cmClosePop==='function')cmClosePop();document.querySelectorAll('#ctabs button').forEach(function(b,j){b.classList.toggle('on',j===i)});document.querySelectorAll('#feed .cpn').forEach(function(p,j){p.classList.remove('sw-l','sw-r');p.classList.toggle('on',j===i);if(j===i&&dir){void p.offsetWidth;p.classList.add(dir==='l'?'sw-l':'sw-r')}});if(i===0)cmScroll()}
 function cmScroll(){var s=document.getElementById('cmlist');if(!s)return;var fn=function(){s.scrollTop=s.scrollHeight;};if(typeof requestAnimationFrame==='function')requestAnimationFrame(fn);setTimeout(fn,60);setTimeout(fn,200)}
 function cmInfo(){var e=document.getElementById('cminfo');e.style.display=e.style.display==='block'?'none':'block'}
 var CM_COL='',CM_BUB='';
@@ -8254,6 +8261,15 @@ function cmFullOpen(){
 }
 function cmFullClose(skipReturn){
  var app=document.getElementById('app');if(app)app.classList.remove('cm-full');
+ if(!skipReturn&&window._cmFromAkis){
+  window._cmFromAkis=false;
+  var _pc=document.getElementById('p_chat'),_pa=document.getElementById('p_akis');
+  if(_pc)_pc.classList.remove('on');
+  if(_pa)_pa.classList.add('on');
+  if(typeof window.vtAkisFullOpen==='function'){window.vtAkisFullOpen();}
+  else if(app){app.classList.add('akis-full');document.body.classList.add('akis-open');}
+  return;
+ }
  if(!skipReturn&&CM_RETURN_SCR&&CM_RETURN_SCR!=='feed'){
   var ret=CM_RETURN_SCR;CM_RETURN_SCR=null;
   window._skipNavSound=true;if(typeof go==='function')go(ret,false,true);window._skipNavSound=false;
@@ -8668,7 +8684,7 @@ function swStart(e){
  if(SWTMR)return;
  var scr=document.querySelector('.scr.on');if(!scr||(TABORDER.indexOf(scr.id)<0&&scr.id!=='calc')){SWOK=false;return}
  var _apSw=document.getElementById('app');if(_apSw&&(_apSw.classList.contains('akis-full')||_apSw.classList.contains('cm-full'))){SWOK=false;return}var ov=['cam','hka','hkv','vtPostModal','vtPostCmtBg'].some(function(i){var el=document.getElementById(i);return el&&el.classList.contains('on')});if(ov){SWOK=false;return}
- var t=e.target;if(t&&t.closest&&(t.closest('.hks')||t.closest('#velesbit-actor')||t.closest('#p_akis,#vtAkisFabWrap,#vtAkisFabBg')||t.closest('input,textarea,select'))){SWOK=false;return}
+ var t=e.target;if(t&&t.closest&&(t.closest('.hks')||t.closest('#velesbit-actor')||t.closest('#vtAkisFabWrap,#vtAkisFabBg')||t.closest('input,textarea,select'))){SWOK=false;return}
  SWFEED=!!(scr.id==='feed'&&t&&t.closest&&t.closest('#feed .cpn, #feed .ctabs, #feed .fcard'));
  SWEV=!!(scr.id==='events'&&t&&t.closest&&t.closest('#evflt, #evlist, #evcal'));
  var p=e.touches?e.touches[0]:e;SWX=p.clientX;SWY=p.clientY;SWT=Date.now();SWOK=true;SWLOCK=0;
@@ -8684,7 +8700,7 @@ function swMove(e){
  if(SWLOCK!==1)return;
  var scr=document.querySelector('.scr.on');if(!scr)return;
  if(scr.id==='calc')return;
- if(scr.id==='feed'&&SWFEED&&((dx<0&&CTAB<3)||(dx>0&&CTAB>0)))return;
+ if(scr.id==='feed'&&SWFEED){var _mco=[4,1,2,3],_mci=_mco.indexOf(CTAB);if(_mci>=0&&((dx<0&&_mci<_mco.length-1)||(dx>0&&_mci>0)))return;}
  if(scr.id==='events'&&SWEV&&((dx<0&&EVTAB<EVORDER.length-1)||(dx>0&&EVTAB>0)))return;
  var i=TABORDER.indexOf(scr.id);if(i<0)return;
  var dir=dx<0?1:-1,ni=i+dir;
@@ -8740,7 +8756,7 @@ function swEnd(e){
   if(dx>0){if(EVTAB>0){setEvFlt(EVORDER[EVTAB-1],'r');return}else{go(TABORDER[i-1]);return}}
  }
  if(scr.id==='feed'&&SWFEED){
-  var _co=[1,2,3],_ci=_co.indexOf(CTAB);
+  var _co=[4,1,2,3],_ci=_co.indexOf(CTAB);
   if(_ci<0){return;}
   if(dx<0){if(_ci<_co.length-1){commTab(_co[_ci+1],'l');return}else{go(TABORDER[i+1]);return}}
   if(dx>0){if(_ci>0){commTab(_co[_ci-1],'r');return}else{go(TABORDER[i-1]);return}}
@@ -17510,8 +17526,7 @@ html.vt-is-installed #installAppRow{display:none!important}
 .vt-ak-comm:active{transform:scale(.94)}
 
 /* v2.7 Clean Topluluk tab grouping: Duyuru · Top 10 · Rotalar | Akış · Sohbet */
-#ctabs button[onclick="commTab(4)"]{position:relative;margin-left:6px}
-#ctabs button[onclick="commTab(4)"]::before{content:"";position:absolute;left:-4px;top:24%;bottom:24%;width:1px;background:var(--line,rgba(255,255,255,.22));opacity:.7}
+/* v4.2: left divider removed since Akış is first tab */
 
 /* v2.8 Twin Profile-Card Vitrin: Karelerim + N KARE straddling top border */
 #profPostsBox.vt-pp-box{position:relative!important;margin:20px 0 16px!important;padding:22px 12px 13px!important;border-radius:18px!important;border:1.5px solid color-mix(in srgb,var(--o,#f59a1b) 55%,var(--line,rgba(255,255,255,.14)))!important;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.022) 0,rgba(255,255,255,.022) 4px,transparent 4px,transparent 10px),linear-gradient(155deg,color-mix(in srgb,var(--o,#f59a1b) 8%,var(--card,#171412)),var(--card,#171412))!important;box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05)!important;overflow:visible!important}
@@ -18242,6 +18257,113 @@ body.vt-on-login #vfxTouch{
   opacity:0!important;
   visibility:hidden!important;
 }
+
+/* ── 8. v4.1 Instagram-DM Akış Hub (Radyo + Akışı Aç) & Header DM Button ── */
+#app:not(.akis-full) #p_akis .vt-ak-top,
+#app:not(.akis-full) #p_akis #vtPostsList,
+#app:not(.akis-full) #p_akis .vt-pk-list,
+#app:not(.akis-full) #vtAkisFabWrap,
+#app:not(.akis-full) #vtAkisFabBg{
+  display:none!important;
+}
+#app.akis-full #vtAkisHub{
+  display:none!important;
+}
+#vtAkisHub{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:4px 0 18px;
+}
+#vtAkisEntryCard{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  border-radius:22px!important;
+  padding:16px!important;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.08)!important;
+}
+#vtAkisEntryCard .vt-ae-top{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:8px;
+}
+#vtAkisEntryCard .vt-ae-top b{
+  font-size:16px;
+  font-weight:800;
+  color:var(--t)!important;
+}
+#vtAkisEntryCard .vt-ae-sub{
+  font-size:11.5px;
+  font-weight:600;
+  color:var(--muted,var(--t))!important;
+  opacity:.85;
+}
+#vtAkisEntryCard .vt-ae-btn{
+  width:100%;
+  border:0!important;
+  border-radius:16px!important;
+  padding:13px 16px!important;
+  background:var(--g)!important;
+  color:#fff!important;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:800;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  box-shadow:0 2px 10px color-mix(in srgb,var(--g) 32%,transparent)!important;
+}
+:root[data-t=bjk]:not([data-fan="1"]) #vtAkisEntryCard .vt-ae-btn{
+  background:#2b303a!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+}
+#p_akis .vt-pk-hd{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+}
+#p_akis .vt-pk-hd .vt-pk-title{
+  flex:1!important;
+  min-width:0!important;
+}
+#vtAkisDmBtn{
+  position:relative;
+  flex:none;
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  border:1px solid var(--line)!important;
+  background:var(--soft)!important;
+  color:var(--t)!important;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  padding:0;
+}
+#vtAkisDmBtn:active{transform:scale(.93)}
+#vtAkisDmBadge{
+  position:absolute;
+  top:-3px;
+  right:-3px;
+  min-width:17px;
+  height:17px;
+  padding:0 4px;
+  border-radius:999px;
+  background:var(--o)!important;
+  color:#111!important;
+  font-size:10px;
+  font-weight:800;
+  line-height:17px;
+  text-align:center;
+}
+#app.akis-full #p_akis #vtPostsList{display:flex!important}
 </style>
 <script id="vt-posts-js">
 (function(){
@@ -18707,11 +18829,31 @@ body.vt-on-login #vfxTouch{
   if(typeof go==='function')go('feed');
   if(typeof commTab==='function')commTab(4);
  };
- window.vtNavTopluluk=function(){var a=document.getElementById('app');if(a)a.classList.remove('akis-full');document.body.classList.remove('akis-open');if(typeof cmFullClose==='function')try{cmFullClose();}catch(e){}if(typeof go==='function')go('feed');if(typeof commTab==='function'&&(typeof CTAB!=='number'||CTAB===4||CTAB===0))commTab(1);};
+ window.vtNavTopluluk=function(){window._cmFromAkis=false;var a=document.getElementById('app');if(a)a.classList.remove('akis-full');document.body.classList.remove('akis-open');if(typeof cmFullClose==='function')try{cmFullClose();}catch(e){}if(typeof go==='function')go('feed');if(typeof commTab==='function'&&(typeof CTAB!=='number'||CTAB===4||CTAB===0))commTab(1);};
  window.vtAkisClose=function(){
   var a=document.getElementById('app');if(a)a.classList.remove('akis-full');
-  if(window._akisBack==='home'&&typeof go==='function'){go('home');}
-  else if(typeof commTab==='function'){commTab(1);}
+  document.body.classList.remove('akis-open');
+  if(window._akisBack==='home'&&typeof go==='function'){window._akisBack='feed';go('home');}
+  else if(typeof commTab==='function'){commTab(4);}
+ };
+ window.vtAkisFullOpen=function(){
+  var a=document.getElementById('app');if(!a)return;
+  if(typeof go==='function'&&document.querySelector('.scr.on')&&document.querySelector('.scr.on').id!=='feed')go('feed');
+  if(typeof commTab==='function'&&CTAB!==4)commTab(4);
+  a.classList.remove('cm-full');
+  a.classList.add('akis-full');
+  document.body.classList.add('akis-open');
+  if(typeof window.vtSyncAkisFab==='function')window.vtSyncAkisFab();
+ };
+ window.vtAkisOpenDm=function(){
+  var a=document.getElementById('app');if(!a)return;
+  window._cmFromAkis=true;
+  a.classList.remove('akis-full');
+  document.body.classList.remove('akis-open');
+  var pc=document.getElementById('p_chat'),pa=document.getElementById('p_akis');
+  if(pa)pa.classList.remove('on');
+  if(pc)pc.classList.add('on');
+  if(typeof cmFullOpen==='function')cmFullOpen();
  };
 
  function renderPosts(){
@@ -18953,10 +19095,10 @@ body.vt-on-login #vfxTouch{
   var a=document.getElementById('app'),fd=document.getElementById('feed'),pa=document.getElementById('p_akis');
   var shouldOpen=!!(fd&&fd.classList.contains('on')&&pa&&pa.classList.contains('on'));
   if(a){
-   if(shouldOpen&&!a.classList.contains('akis-full'))a.classList.add('akis-full');
-   else if(!shouldOpen&&a.classList.contains('akis-full'))a.classList.remove('akis-full');
+   /* v4.1: akis-full is controlled explicitly by vtAkisFullOpen/vtAkisClose */
+   if(!shouldOpen&&a.classList.contains('akis-full'))a.classList.remove('akis-full');
   }
-  document.body.classList.toggle('akis-open',shouldOpen);
+  document.body.classList.toggle('akis-open',!!(a&&a.classList.contains('akis-full')));
   if(!shouldOpen)_closeFab();
  }
  function _bindFabScrollFade(){
@@ -19033,7 +19175,7 @@ body.vt-on-login #vfxTouch{
   }catch(e){}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
- else setTimeout(init,300); setInterval(function(){if(typeof document!=='undefined'){var fd=document.getElementById('feed'),pa=document.getElementById('p_akis'),a=document.getElementById('app');if(fd&&pa&&a&&fd.classList.contains('on')&&pa.classList.contains('on')&&!a.classList.contains('akis-full')){a.classList.add('akis-full');document.body.classList.add('akis-open');}}},600);
+ else setTimeout(init,300); setInterval(function(){if(typeof document!=='undefined'){var fd=document.getElementById('feed'),pa=document.getElementById('p_akis'),a=document.getElementById('app');if(fd&&pa&&a&&fd.classList.contains('on')&&pa.classList.contains('on')&&!a.classList.contains('akis-full')){document.body.classList.toggle('akis-open',a.classList.contains('akis-full'));}}},600);
 })();
 </script>
 <script id="vt-inner-swipes-js">
