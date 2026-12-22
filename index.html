@@ -14563,13 +14563,14 @@ function openBioPinSetup(){
   }
  }
 
- window.setChatRoom = function(room) {
+ window.setChatRoom = function(room) { var _prevRm = CHAT_ROOM;
   if (room === 'mgmt' && !canMgmt()) { toast('Bu oda yalnızca yönetim ekibine açıktır.'); return; }
   CHAT_ROOM = (room === 'mgmt') ? 'mgmt' : 'gen';
   if (CHAT_ROOM === 'mgmt') MGMT_UNREAD = 0;
   syncRoomTabsUi();
   if (typeof renderChat === 'function') renderChat();
   if (typeof cmScroll === 'function') cmScroll();
+  if (_prevRm !== CHAT_ROOM && typeof window.vtAnimEl === 'function') window.vtAnimEl('cmlist', CHAT_ROOM === 'mgmt' ? 'l' : 'r');
  };
 
  // Route chat rendering when inside Yönetim room
@@ -18478,6 +18479,32 @@ a,
 #roomTabs button{
   touch-action:manipulation;
 }
+
+/* ── 13. v4.7 Unified Silky Swipe Animations (matches Ana Sayfalar .32s cubic-bezier(.22,.9,.32,1)) ── */
+@keyframes cpnInL{
+  from{transform:translate3d(42%,0,0);opacity:.78}
+  to{transform:translate3d(0,0,0);opacity:1}
+}
+@keyframes cpnInR{
+  from{transform:translate3d(-42%,0,0);opacity:.78}
+  to{transform:translate3d(0,0,0);opacity:1}
+}
+.cpn.on.sw-l,
+.cp.on.sw-l,
+#evlist.sw-l,
+#evcal.sw-l,
+.vt-slide-l{
+  animation:cpnInL .32s cubic-bezier(.22,.9,.32,1)!important;
+  will-change:transform,opacity;
+}
+.cpn.on.sw-r,
+.cp.on.sw-r,
+#evlist.sw-r,
+#evcal.sw-r,
+.vt-slide-r{
+  animation:cpnInR .32s cubic-bezier(.22,.9,.32,1)!important;
+  will-change:transform,opacity;
+}
 </style>
 <script id="vt-posts-js">
 (function(){
@@ -19300,6 +19327,16 @@ a,
 (function(){
   if (window._vtInnerSwipesReady) return;
   window._vtInnerSwipesReady = true;
+  function vtAnimEl(id, dir) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('vt-slide-l', 'vt-slide-r');
+    void el.offsetWidth;
+    el.classList.add(dir === 'l' ? 'vt-slide-l' : 'vt-slide-r');
+    clearTimeout(el._vtSlTm);
+    el._vtSlTm = setTimeout(function(){ el.classList.remove('vt-slide-l', 'vt-slide-r'); }, 360);
+  }
+  window.vtAnimEl = vtAnimEl;
 
   /* ── 1. Top 10 inner swipe: Haftalık (7 gün) ⇄ Toplam Km ── */
   var topBox = document.getElementById('p_top');
@@ -19332,10 +19369,10 @@ a,
       var bs = document.querySelectorAll('#topTabs button');
       if (cur === 0 && dx < 0 && bs[1] && typeof setTopMode === 'function') {
         e.stopPropagation();
-        setTopMode('tot', bs[1]);
+        setTopMode('tot', bs[1]); vtAnimEl('topList', 'l');
       } else if (cur === 1 && dx > 0 && bs[0] && typeof setTopMode === 'function') {
         e.stopPropagation();
-        setTopMode('wk', bs[0]);
+        setTopMode('wk', bs[0]); vtAnimEl('topList', 'r');
       }
       /* At outer edge (0 swiping right or 1 swiping left), let Topluluk swipe switch Duyuru/Rotalar naturally */
     }, { passive: true });
@@ -19374,9 +19411,9 @@ a,
       var bMgmt = document.getElementById('roomTabMgmt');
       var inMgmt = !!(bMgmt && bMgmt.classList.contains('on'));
       if (!inMgmt && dx < 0 && typeof window.setChatRoom === 'function') {
-        window.setChatRoom('mgmt');
+        window.setChatRoom('mgmt'); vtAnimEl('cmlist', 'l');
       } else if (inMgmt && dx > 0 && typeof window.setChatRoom === 'function') {
-        window.setChatRoom('gen');
+        window.setChatRoom('gen'); vtAnimEl('cmlist', 'r');
       }
     }, { passive: true });
   }
