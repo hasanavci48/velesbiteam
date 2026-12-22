@@ -14578,7 +14578,18 @@ function openBioPinSetup(){
   syncRoomTabsUi();
   if (typeof renderChat === 'function') renderChat();
   if (typeof cmScroll === 'function') cmScroll();
-  if (_prevRm !== CHAT_ROOM && typeof window.vtAnimEl === 'function') window.vtAnimEl('cmlist', CHAT_ROOM === 'mgmt' ? 'l' : 'r');
+  if (!window._vtChatSwCommit && _prevRm !== CHAT_ROOM && typeof window.vtAnimEl === 'function') window.vtAnimEl('cmlist', CHAT_ROOM === 'mgmt' ? 'l' : 'r');
+ };
+
+ // Read-only room preview helper for live swipe (does not alter CHAT_ROOM, unread, or listeners)
+ window.vtRenderChatRoomPeek = function(room) {
+  var _prevPeekRm = CHAT_ROOM;
+  CHAT_ROOM = (room === 'mgmt') ? 'mgmt' : 'gen';
+  try {
+   if (typeof window.renderChat === 'function') window.renderChat();
+  } finally {
+   CHAT_ROOM = _prevPeekRm;
+  }
  };
 
  // Route chat rendering when inside Yönetim room
@@ -18057,21 +18068,24 @@ html:root[data-fan="1"] #evflt button.on,
 }
 
 /* ── 4. UNIFIED MESSAGE BUBBLES (Genel Sohbet & Yönetim Odası) ── */
-#app.cm-full #cmlist{
+#app.cm-full #cmlist,
+#app.cm-full .vt-cm-peek-list{
   padding:8px 12px 10px!important;
   display:flex!important;
   flex-direction:column!important;
   gap:8px!important;
 }
 /* Base unified geometry — kills conflicting 96% / 82% / stretch / center rules */
-#app.cm-full #cmlist .cmb{
+#app.cm-full #cmlist .cmb,
+#app.cm-full .vt-cm-peek-list .cmb{
   margin:0!important;
   padding:11px 14px!important;
   border-radius:18px!important;
   box-shadow:0 2px 8px rgba(0,0,0,.08)!important;
 }
 /* Own messages: clean right-aligned, var(--g) + #fff */
-#app.cm-full #cmlist .cmb.own{
+#app.cm-full #cmlist .cmb.own,
+#app.cm-full .vt-cm-peek-list .cmb.own{
   align-self:flex-end!important;
   margin-left:auto!important;
   margin-right:0!important;
@@ -18080,22 +18094,28 @@ html:root[data-fan="1"] #evflt button.on,
   min-width:140px!important;
   border-radius:18px 18px 6px 18px!important;
 }
-#app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
+#app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan),
+#app.cm-full .vt-cm-peek-list .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
   background:var(--g)!important;
   color:#fff!important;
   border:1px solid color-mix(in srgb,var(--g) 78%,var(--line))!important;
 }
 #app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) .cm-user b,
+#app.cm-full .vt-cm-peek-list .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) .cm-user b,
 #app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) .cmt,
-#app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) small{
+#app.cm-full .vt-cm-peek-list .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) .cmt,
+#app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) small,
+#app.cm-full .vt-cm-peek-list .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan) small{
   color:#fff!important;
 }
-:root[data-t=bjk]:not([data-fan="1"]) #app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
+:root[data-t=bjk]:not([data-fan="1"]) #app.cm-full #cmlist .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan),
+:root[data-t=bjk]:not([data-fan="1"]) #app.cm-full .vt-cm-peek-list .cmb.own:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
   background:#262b34!important;
   border-color:rgba(255,255,255,.22)!important;
 }
 /* Other messages: clean left-aligned, var(--card) + 1px var(--line) */
-#app.cm-full #cmlist .cmb.other{
+#app.cm-full #cmlist .cmb.other,
+#app.cm-full .vt-cm-peek-list .cmb.other{
   align-self:flex-start!important;
   margin-right:auto!important;
   margin-left:0!important;
@@ -18108,11 +18128,14 @@ html:root[data-fan="1"] #evflt button.on,
   border-radius:18px 18px 18px 6px!important;
 }
 #app.cm-full #cmlist .cmb.other .cm-user b,
-#app.cm-full #cmlist .cmb.other .cmt{
+#app.cm-full .vt-cm-peek-list .cmb.other .cm-user b,
+#app.cm-full #cmlist .cmb.other .cmt,
+#app.cm-full .vt-cm-peek-list .cmb.other .cmt{
   color:var(--t)!important;
 }
 /* Bot card: clean full-width neutral card matching pinned notice */
-#app.cm-full #cmlist .cmb.bot{
+#app.cm-full #cmlist .cmb.bot,
+#app.cm-full .vt-cm-peek-list .cmb.bot{
   align-self:stretch!important;
   width:100%!important;
   max-width:100%!important;
@@ -18124,25 +18147,32 @@ html:root[data-fan="1"] #evflt button.on,
   border-radius:16px!important;
 }
 #app.cm-full #cmlist .cmb.bot .cm-user b,
-#app.cm-full #cmlist .cmb.bot .cmt{
+#app.cm-full .vt-cm-peek-list .cmb.bot .cm-user b,
+#app.cm-full #cmlist .cmb.bot .cmt,
+#app.cm-full .vt-cm-peek-list .cmb.bot .cmt{
   color:var(--t)!important;
 }
 /* Remove forced loud gold border/glow on admin/founder messages — subtle theme-harmonized accent only */
 #app.cm-full #cmlist .cmb.vt-adm-card,
-#cmlist .cmb.vt-adm-card{
+#app.cm-full .vt-cm-peek-list .cmb.vt-adm-card,
+#cmlist .cmb.vt-adm-card,
+.vt-cm-peek-list .cmb.vt-adm-card{
   border:1px solid color-mix(in srgb,var(--o) 45%,var(--line))!important;
   box-shadow:0 2px 10px rgba(0,0,0,.10)!important;
 }
-#app.cm-full #cmlist .cmb.own.vt-adm-card:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
+#app.cm-full #cmlist .cmb.own.vt-adm-card:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan),
+#app.cm-full .vt-cm-peek-list .cmb.own.vt-adm-card:not(.b-dark):not(.b-amber):not(.b-cyber):not(.b-fan){
   border:1px solid rgba(255,255,255,.32)!important;
 }
 /* Clean reply quote inside bubbles (no dead var(--c)) */
-#app.cm-full #cmlist .cmb.own .cm-rp{
+#app.cm-full #cmlist .cmb.own .cm-rp,
+#app.cm-full .vt-cm-peek-list .cmb.own .cm-rp{
   background:rgba(255,255,255,.16)!important;
   border-left:2.5px solid rgba(255,255,255,.65)!important;
   color:#fff!important;
 }
-#app.cm-full #cmlist .cmb.other .cm-rp{
+#app.cm-full #cmlist .cmb.other .cm-rp,
+#app.cm-full .vt-cm-peek-list .cmb.other .cm-rp{
   background:var(--soft)!important;
   border-left:2.5px solid var(--g)!important;
   color:var(--t)!important;
@@ -18155,18 +18185,21 @@ html:root[data-fan="1"] #evflt button.on,
   border:1px solid var(--line)!important;
   box-shadow:none!important;
 }
-#app.cm-full #cmlist .cmb.own .cm-adm-badge{
+#app.cm-full #cmlist .cmb.own .cm-adm-badge,
+#app.cm-full .vt-cm-peek-list .cmb.own .cm-adm-badge{
   background:rgba(255,255,255,.20)!important;
   color:#fff!important;
   border-color:rgba(255,255,255,.30)!important;
 }
 /* Reaction bar buttons */
-#app.cm-full #cmlist .cmb .cm-rxbar button{
+#app.cm-full #cmlist .cmb .cm-rxbar button,
+#app.cm-full .vt-cm-peek-list .cmb .cm-rxbar button{
   background:var(--soft)!important;
   border:1px solid var(--line)!important;
   color:var(--t)!important;
 }
-#app.cm-full #cmlist .cmb.own .cm-rxbar button{
+#app.cm-full #cmlist .cmb.own .cm-rxbar button,
+#app.cm-full .vt-cm-peek-list .cmb.own .cm-rxbar button{
   background:rgba(255,255,255,.16)!important;
   border:1px solid rgba(255,255,255,.22)!important;
   color:#fff!important;
@@ -18540,10 +18573,15 @@ a,
 /* ═══ Live sliding pill indicator (#ctabs & #vtPostFilters) ═══ */
 #ctabs.vt-has-thumb,
 #evflt.vt-has-thumb,
+#topTabs.vt-has-thumb,
+#roomTabs.vt-has-thumb,
 #vtPostFilters.vt-has-thumb{
   position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
 }
 html:root[data-t] #events #evflt.vt-has-thumb > button,
+#evflt.vt-has-thumb > button,
 html:root[data-t] #events #evflt.vt-has-thumb > button.on,
 html:root[data-fan="1"] #events #evflt.vt-has-thumb > button,
 html:root[data-fan="1"] #events #evflt.vt-has-thumb > button.on,
@@ -18552,6 +18590,22 @@ html:root[data-t] #evflt.vt-has-thumb > button,
 html:root[data-t] #evflt.vt-has-thumb > button.on,
 html #evflt.vt-has-thumb > button,
 html #evflt.vt-has-thumb > button.on,
+html:root[data-t] #p_top #topTabs.vt-has-thumb > button,
+html:root[data-t] #p_top #topTabs.vt-has-thumb > button.on,
+html:root[data-t=bjk]:not([data-fan="1"]) #p_top #topTabs.vt-has-thumb > button.on,
+html:root[data-t] #topTabs.vt-has-thumb > button,
+html:root[data-t] #topTabs.vt-has-thumb > button.on,
+html #topTabs.vt-has-thumb > button,
+html #topTabs.vt-has-thumb > button.on,
+html:root[data-t] #roomTabs.room-tabs.vt-has-thumb > button,
+html:root[data-t] #roomTabs.room-tabs.vt-has-thumb > button.on,
+html:root[data-fan="1"] #roomTabs.room-tabs.vt-has-thumb > button,
+html:root[data-fan="1"] #roomTabs.room-tabs.vt-has-thumb > button.on,
+html:root[data-t=bjk]:not([data-fan="1"]) #roomTabs.room-tabs.vt-has-thumb > button.on,
+html:root[data-t] #roomTabs.vt-has-thumb > button,
+html:root[data-t] #roomTabs.vt-has-thumb > button.on,
+html #roomTabs.vt-has-thumb > button,
+html #roomTabs.vt-has-thumb > button.on,
 html:root[data-t] #feed #ctabs.vt-has-thumb > button,
 html:root[data-t] #feed #ctabs.vt-has-thumb > button.on,
 html:root[data-fan="1"] #feed #ctabs.vt-has-thumb > button,
@@ -18581,15 +18635,15 @@ html #vtPostFilters.vt-has-thumb > button.on{
 }
 .vt-pill-thumb{
   position:absolute!important;
-  top:0;
-  left:0;
+  display:block!important;
+  top:4px;
+  left:4px;
   z-index:1!important;
   border-radius:22px!important;
   background:var(--g)!important;
   pointer-events:none!important;
-  will-change:transform;
   box-shadow:0 2px 8px rgba(0,0,0,.18);
-  opacity:0;
+  opacity:1!important;
 }
 :root[data-t=bjk] .vt-pill-thumb{
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.24),0 2px 8px rgba(0,0,0,.22)!important;
@@ -18597,6 +18651,8 @@ html #vtPostFilters.vt-has-thumb > button.on{
 
 /* ═══ Equal-width tab slots for zero-stretch, zero-jump single-rail pill glide ═══ */
 #evflt.vt-has-thumb > button,
+#topTabs.vt-has-thumb > button,
+#roomTabs.vt-has-thumb > button,
 #ctabs.vt-has-thumb > button,
 #vtPostFilters.vt-has-thumb > button{
   flex:1 1 0!important;
@@ -19088,9 +19144,20 @@ html #vtPostFilters.vt-has-thumb > button.on{
   var a=document.getElementById('app');if(!a)return;
   if(typeof go==='function'&&document.querySelector('.scr.on')&&document.querySelector('.scr.on').id!=='feed')go('feed');
   if(typeof commTab==='function'&&CTAB!==4)commTab(4);
+  /* Always open Kulüp Akışı on Tümü ('all') with clean pill alignment & top scroll */
+  FLT='all';
+  document.querySelectorAll('#vtPostFilters button').forEach(function(b){
+   b.classList.toggle('on',b.getAttribute('data-flt')==='all');
+  });
+  var _akLst=document.getElementById('vtPostsList');
+  if(_akLst)_akLst.classList.remove('sw-l','sw-r');
+  if(typeof renderPosts==='function')renderPosts();
   a.classList.remove('cm-full');
   a.classList.add('akis-full');
   document.body.classList.add('akis-open');
+  var _akP=document.getElementById('p_akis');
+  if(_akP)_akP.scrollTop=0;
+  if(typeof window.vtThumbSync==='function')setTimeout(function(){window.vtThumbSync('vtPostFilters',false);},20);
   if(typeof window.vtSyncAkisFab==='function')window.vtSyncAkisFab();
  };
  window.vtAkisOpenDm=function(){
@@ -19549,9 +19616,12 @@ html #vtPostFilters.vt-has-thumb > button.on{
   }
   window.vtAnimEl = vtAnimEl;
 
-  /* ── 0. Live finger-tracking sliding pill thumb (#ctabs & #vtPostFilters) ── */
+  /* ── 0. Pure rAF 60fps sliding pill thumb (#ctabs, #evflt, #vtPostFilters) — ZERO teleport ever ── */
   var _thumbLock = {};
   var _thumbTmr = {};
+  var _thumbRaf = {};
+  var _thumbCurX = {};
+  var _thumbCurY = {};
   function _getThumb(bar) {
     if (!bar) return null;
     var th = bar.querySelector(':scope > .vt-pill-thumb');
@@ -19564,19 +19634,52 @@ html #vtPostFilters.vt-has-thumb > button.on{
     }
     return th;
   }
-  /* Use offsetLeft/offsetWidth relative to bar — 100% immune to Android CSS zoom scaling! */
   function _btnMetrics(bar, btn) {
     if (!btn || !btn.offsetWidth || !btn.offsetHeight) return null;
-    return {
-      x: btn.offsetLeft,
-      y: btn.offsetTop,
-      w: btn.offsetWidth,
-      h: btn.offsetHeight
-    };
+    return { x: btn.offsetLeft, y: btn.offsetTop, w: btn.offsetWidth, h: btn.offsetHeight };
   }
   function _activeBtn(bar) {
-    if (!bar) return null;
-    return bar.querySelector('button.on');
+    return bar ? bar.querySelector('button.on') : null;
+  }
+  function _cancelRaf(barId) {
+    if (_thumbRaf[barId]) { cancelAnimationFrame(_thumbRaf[barId]); _thumbRaf[barId] = 0; }
+  }
+  function _paintThumb(barId, th, x, y, w, h) {
+    _thumbCurX[barId] = x;
+    _thumbCurY[barId] = y;
+    th.style.transition = 'none';
+    th.style.display = 'block';
+    th.style.width = w + 'px';
+    th.style.height = h + 'px';
+    th.style.left = x.toFixed(1) + 'px';
+    th.style.top = y.toFixed(1) + 'px';
+    th.style.transform = 'none';
+    th.style.opacity = '1';
+  }
+  function _animateThumb(barId, th, toM, durMs) {
+    _cancelRaf(barId);
+    var startX = (typeof _thumbCurX[barId] === 'number') ? _thumbCurX[barId] : toM.x;
+    var startY = (typeof _thumbCurY[barId] === 'number') ? _thumbCurY[barId] : toM.y;
+    if (Math.abs(toM.x - startX) < 0.8) {
+      _paintThumb(barId, th, toM.x, toM.y, toM.w, toM.h);
+      return;
+    }
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    var dur = durMs || 280;
+    function step(now) {
+      var ts = (typeof now === 'number') ? now : ((window.performance && performance.now) ? performance.now() : Date.now());
+      var p = Math.min(1, Math.max(0, (ts - t0) / dur));
+      var ease = 1 - Math.pow(1 - p, 3);
+      var x = startX + (toM.x - startX) * ease;
+      var y = startY + (toM.y - startY) * ease;
+      _paintThumb(barId, th, x, y, toM.w, toM.h);
+      if (p < 1) {
+        _thumbRaf[barId] = requestAnimationFrame(step);
+      } else {
+        _thumbRaf[barId] = 0;
+      }
+    }
+    _thumbRaf[barId] = requestAnimationFrame(step);
   }
   function vtThumbSync(barId, animate) {
     var bar = document.getElementById(barId);
@@ -19587,16 +19690,8 @@ html #vtPostFilters.vt-has-thumb > button.on{
     if (!m) return;
     var th = _getThumb(bar);
     if (!th) return;
-    if (animate) {
-      th.style.transition = 'transform .28s cubic-bezier(.22,.9,.32,1)';
-      void th.offsetWidth;
-    } else {
-      th.style.transition = 'none';
-    }
-    th.style.width = m.w + 'px';
-    th.style.height = m.h + 'px';
-    th.style.transform = 'translate3d(' + m.x + 'px,' + m.y + 'px,0)';
-    th.style.opacity = '1';
+    if (animate) _animateThumb(barId, th, m, 280);
+    else { _cancelRaf(barId); _paintThumb(barId, th, m.x, m.y, m.w, m.h); }
   }
   function vtThumbDrag(barId, fromBtn, toBtn, progress) {
     var bar = document.getElementById(barId);
@@ -19606,18 +19701,14 @@ html #vtPostFilters.vt-has-thumb > button.on{
     if (!m1 || !m2) return;
     var th = _getThumb(bar);
     if (!th) return;
+    _cancelRaf(barId);
     if (_thumbTmr[barId]) { clearTimeout(_thumbTmr[barId]); _thumbTmr[barId] = null; }
     _thumbLock[barId] = true;
     var p = Math.max(0, Math.min(1, progress));
     var c1 = m1.x + m1.w * 0.5;
     var c2 = m2.x + m2.w * 0.5;
     var x = (c1 + (c2 - c1) * p) - m1.w * 0.5;
-    var y = m1.y;
-    th.style.transition = 'none';
-    th.style.width = m1.w + 'px';
-    th.style.height = m1.h + 'px';
-    th.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y + 'px,0)';
-    th.style.opacity = '1';
+    _paintThumb(barId, th, x, m1.y, m1.w, m1.h);
   }
   function vtThumbSnap(barId, targetBtn) {
     var bar = document.getElementById(barId);
@@ -19628,20 +19719,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
     var th = _getThumb(bar);
     if (_thumbTmr[barId]) { clearTimeout(_thumbTmr[barId]); _thumbTmr[barId] = null; }
     _thumbLock[barId] = true;
-    if (th && m) {
-      th.style.transition = 'transform .28s cubic-bezier(.22,.9,.32,1)';
-      void th.offsetWidth;
-      th.style.width = m.w + 'px';
-      th.style.height = m.h + 'px';
-      th.style.transform = 'translate3d(' + m.x + 'px,' + m.y + 'px,0)';
-      th.style.opacity = '1';
-    }
-    /* Hold lock past the 330ms slide commit so MutationObserver never causes a late snap/jump */
+    if (th && m) _animateThumb(barId, th, m, 280);
     _thumbTmr[barId] = setTimeout(function() {
       _thumbTmr[barId] = null;
       _thumbLock[barId] = false;
+      _cancelRaf(barId);
       vtThumbSync(barId, false);
-    }, 400);
+    }, 360);
   }
   window.vtThumbSync = vtThumbSync;
   window.vtThumbDrag = vtThumbDrag;
@@ -19661,10 +19745,14 @@ html #vtPostFilters.vt-has-thumb > button.on{
   }
   _bindThumbBar('ctabs');
   _bindThumbBar('evflt');
+  _bindThumbBar('topTabs');
+  _bindThumbBar('roomTabs');
   _bindThumbBar('vtPostFilters');
   window.addEventListener('resize', function() {
     vtThumbSync('ctabs', false);
     vtThumbSync('evflt', false);
+    vtThumbSync('topTabs', false);
+    vtThumbSync('roomTabs', false);
     vtThumbSync('vtPostFilters', false);
   });
   try {
@@ -19672,9 +19760,15 @@ html #vtPostFilters.vt-has-thumb > button.on{
       setTimeout(function() {
         vtThumbSync('ctabs', false);
         vtThumbSync('evflt', false);
+        vtThumbSync('topTabs', false);
+        vtThumbSync('roomTabs', false);
         vtThumbSync('vtPostFilters', false);
       }, 30);
     });
+    var _roomTabsObs = document.getElementById('roomTabs');
+    if (_roomTabsObs) _moBarVis.observe(_roomTabsObs, { attributes: true, attributeFilter: ['style', 'class'] });
+    var _pTopObs = document.getElementById('p_top');
+    if (_pTopObs) _moBarVis.observe(_pTopObs, { attributes: true, attributeFilter: ['class'] });
     var _feedObs = document.getElementById('feed');
     if (_feedObs) _moBarVis.observe(_feedObs, { attributes: true, attributeFilter: ['class'] });
     var _evObs = document.getElementById('events');
@@ -19692,75 +19786,219 @@ html #vtPostFilters.vt-has-thumb > button.on{
       if (bs.length < 2) return -1;
       return bs[1].classList.contains('on') ? 1 : 0;
     }
+    var tLock = 0, tDir = 0, tFrom = -1, tTo = -1;
     topBox.addEventListener('touchstart', function(e){
       if (!e.touches || e.touches.length !== 1) { tok = false; return; }
       var t = e.target;
-      if (t && t.closest && t.closest('input,textarea,select')) { tok = false; return; }
+      if (t && t.closest && t.closest('input,textarea,select,#topTabs')) { tok = false; return; }
       tx = e.touches[0].clientX;
       ty = e.touches[0].clientY;
       tt = Date.now();
+      tLock = 0; tDir = 0; tFrom = topCurIdx(); tTo = -1;
       tok = true;
     }, { passive: true });
 
-    topBox.addEventListener('touchend', function(e){
-      if (!tok || !e.changedTouches || !e.changedTouches.length) return;
-      tok = false;
-      var dt = Date.now() - tt;
-      if (dt > 650) return;
-      var dx = e.changedTouches[0].clientX - tx;
-      var dy = e.changedTouches[0].clientY - ty;
-      if (Math.abs(dx) < 48 || Math.abs(dy) * 1.25 > Math.abs(dx)) return;
-      var cur = topCurIdx();
-      var bs = document.querySelectorAll('#topTabs button');
-      if (cur === 0 && dx < 0 && bs[1] && typeof setTopMode === 'function') {
-        e.stopPropagation();
-        setTopMode('tot', bs[1]);
-      } else if (cur === 1 && dx > 0 && bs[0] && typeof setTopMode === 'function') {
-        e.stopPropagation();
-        setTopMode('wk', bs[0]);
+    topBox.addEventListener('touchmove', function(e){
+      if (!tok || !e.touches || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - tx;
+      var dy = e.touches[0].clientY - ty;
+      if (tLock === 0) {
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) < 12 || Math.abs(dy) * 1.25 > Math.abs(dx)) { tLock = -1; tok = false; return; }
+        if ((tFrom === 0 && dx < 0) || (tFrom === 1 && dx > 0)) {
+          tLock = 1; tDir = dx < 0 ? 1 : -1; tTo = tFrom + tDir;
+        } else {
+          /* Outer edge: let Topluluk swipe switch Duyuru/Rotalar */
+          tLock = -1; tok = false; return;
+        }
       }
-      /* At outer edge (0 swiping right or 1 swiping left), let Topluluk swipe switch Duyuru/Rotalar naturally */
+      if (tLock === 1 && window.vtThumbDrag) {
+        var bs = document.querySelectorAll('#topTabs button');
+        var W = topBox.clientWidth || window.innerWidth || 360;
+        var p = Math.max(0, Math.min(1, Math.abs(dx) / W));
+        if (bs[tFrom] && bs[tTo]) window.vtThumbDrag('topTabs', bs[tFrom], bs[tTo], p);
+      }
     }, { passive: true });
+
+    function topEnd(e){
+      if (!tok) return;
+      tok = false;
+      if (tLock !== 1) return;
+      tLock = 0;
+      var p = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : { clientX: tx };
+      var dx = p.clientX - tx;
+      var dt = Date.now() - tt;
+      var bs = document.querySelectorAll('#topTabs button');
+      var W = topBox.clientWidth || window.innerWidth || 360;
+      var sameDir = (tDir === 1 && dx < 0) || (tDir === -1 && dx > 0);
+      var commit = sameDir && (Math.abs(dx) > W * 0.16 || (dt < 280 && Math.abs(dx) > 40));
+      if (e.stopPropagation) e.stopPropagation();
+      if (window.vtThumbSnap) window.vtThumbSnap('topTabs', bs[commit ? tTo : tFrom]);
+      if (commit && bs[tTo] && typeof setTopMode === 'function') {
+        setTopMode(tTo === 1 ? 'tot' : 'wk', bs[tTo]);
+      }
+    }
+    topBox.addEventListener('touchend', topEnd, { passive: true });
+    topBox.addEventListener('touchcancel', topEnd, { passive: true });
   }
 
-  /* ── 2. Sohbet Odası inner swipe: Genel Sohbet ⇄ Yönetim (only when #roomTabs is visible) ── */
+  /* ── 2. Sohbet Odası inner swipe: Genel Sohbet ⇄ Yönetim (live side-by-side messages + sliding pill) ── */
   var chatBox = document.getElementById('p_chat');
   if (chatBox) {
     var cx = 0, cy = 0, ct = 0, cok = false;
+    var cLock = 0, cDir = 0, cFrom = -1, cTo = -1;
+    var _cmPeek = null, _cmSettleT = 0, _cmPendingRoom = null;
     function mgmtVisible() {
       var rt = document.getElementById('roomTabs');
       return !!(rt && rt.style.display !== 'none' && getComputedStyle(rt).display !== 'none');
     }
+    function chatCurIdx() {
+      var bs = document.querySelectorAll('#roomTabs button');
+      if (bs.length < 2) return -1;
+      return bs[1].classList.contains('on') ? 1 : 0;
+    }
+    function _cmClearStyles() {
+      var lst = document.getElementById('cmlist');
+      var pin = document.getElementById('cmpinBox');
+      if (lst) { lst.style.transition = ''; lst.style.transform = ''; lst.style.willChange = ''; }
+      if (pin) { pin.style.transition = ''; pin.style.transform = ''; pin.style.willChange = ''; }
+      if (_cmPeek && _cmPeek.parentNode) _cmPeek.parentNode.removeChild(_cmPeek);
+      _cmPeek = null;
+    }
+    function _cmFlush() {
+      if (_cmSettleT) { clearTimeout(_cmSettleT); _cmSettleT = 0; }
+      var pr = _cmPendingRoom; _cmPendingRoom = null;
+      _cmClearStyles();
+      if (pr && typeof window.setChatRoom === 'function') {
+        window._vtChatSwCommit = true;
+        try { window.setChatRoom(pr); } finally { window._vtChatSwCommit = false; }
+      }
+    }
+    function _cmMakePeek(nextRoom, dir) {
+      var lst = document.getElementById('cmlist');
+      var pin = document.getElementById('cmpinBox');
+      if (!lst || !pin || typeof window.renderChat !== 'function') return null;
+      var boxR = chatBox.getBoundingClientRect();
+      var pinR = pin.getBoundingClientRect();
+      var lstR = lst.getBoundingClientRect();
+      var topY = pinR.height > 0 ? pinR.top : lstR.top;
+      var botY = lstR.bottom;
+      var W = lstR.width || chatBox.clientWidth || window.innerWidth || 360;
+      var H = Math.max(80, botY - topY);
+
+      var wrap = document.createElement('div');
+      wrap.id = 'vtChatPeek';
+      wrap.style.cssText = 'position:fixed;top:' + topY.toFixed(1) + 'px;left:' + lstR.left.toFixed(1) + 'px;width:' + W.toFixed(1) + 'px;height:' + H.toFixed(1) + 'px;display:flex;flex-direction:column;overflow:hidden;pointer-events:none;z-index:4;background:transparent;will-change:transform;transition:none;transform:translate3d(' + (dir * W).toFixed(1) + 'px,0,0);';
+
+      var pPin = document.createElement('div');
+      pPin.style.cssText = 'flex:none;';
+      var pLst = document.createElement('div');
+      pLst.className = 'vt-cm-peek-list';
+      pLst.style.cssText = 'flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;';
+
+      wrap.appendChild(pPin);
+      wrap.appendChild(pLst);
+      chatBox.appendChild(wrap);
+
+      lst.id = 'cmlist_bak';
+      pin.id = 'cmpinBox_bak';
+      pLst.id = 'cmlist';
+      pPin.id = 'cmpinBox';
+      try {
+        if (typeof window.vtRenderChatRoomPeek === 'function') {
+          window.vtRenderChatRoomPeek(nextRoom);
+        } else {
+          window.renderChat();
+        }
+      } catch (e) {} finally {
+        pLst.id = 'vtChatPeekList';
+        pPin.id = 'vtChatPeekPin';
+        lst.id = 'cmlist';
+        pin.id = 'cmpinBox';
+      }
+      try { pLst.scrollTop = pLst.scrollHeight; } catch (e) {}
+      return wrap;
+    }
+
     chatBox.addEventListener('touchstart', function(e){
+      if (_cmSettleT || _cmPeek) _cmFlush();
       var app = document.getElementById('app');
       if (!app || !app.classList.contains('cm-full') || !mgmtVisible()) { cok = false; return; }
       if (!e.touches || e.touches.length !== 1) { cok = false; return; }
       var t = e.target;
-      if (t && t.closest && t.closest('input,textarea,select,.cmbar,#cmBotSheet,#cmReplyBar,.cm-rxbar,.rad-bar,.rad-drop')) {
+      if (t && t.closest && t.closest('input,textarea,select,#roomTabs,.cmbar,#cmBotSheet,#cmReplyBar,.cm-rxbar,.rad-bar,.rad-drop')) {
         cok = false; return;
       }
       cx = e.touches[0].clientX;
       cy = e.touches[0].clientY;
       ct = Date.now();
+      cLock = 0; cDir = 0; cFrom = chatCurIdx(); cTo = -1;
       cok = true;
     }, { passive: true });
 
-    chatBox.addEventListener('touchend', function(e){
-      if (!cok || !e.changedTouches || !e.changedTouches.length) return;
-      cok = false;
-      var dt = Date.now() - ct;
-      if (dt > 650) return;
-      var dx = e.changedTouches[0].clientX - cx;
-      var dy = e.changedTouches[0].clientY - cy;
-      if (Math.abs(dx) < 52 || Math.abs(dy) * 1.25 > Math.abs(dx)) return;
-      var bMgmt = document.getElementById('roomTabMgmt');
-      var inMgmt = !!(bMgmt && bMgmt.classList.contains('on'));
-      if (!inMgmt && dx < 0 && typeof window.setChatRoom === 'function') {
-        window.setChatRoom('mgmt'); vtAnimEl('cmlist', 'l');
-      } else if (inMgmt && dx > 0 && typeof window.setChatRoom === 'function') {
-        window.setChatRoom('gen'); vtAnimEl('cmlist', 'r');
+    chatBox.addEventListener('touchmove', function(e){
+      if (!cok || !e.touches || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - cx;
+      var dy = e.touches[0].clientY - cy;
+      if (cLock === 0) {
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) < 12 || Math.abs(dy) * 1.25 > Math.abs(dx)) { cLock = -1; cok = false; return; }
+        if ((cFrom === 0 && dx < 0) || (cFrom === 1 && dx > 0)) {
+          cLock = 1; cDir = dx < 0 ? 1 : -1; cTo = cFrom + cDir;
+          var lst0 = document.getElementById('cmlist');
+          var pin0 = document.getElementById('cmpinBox');
+          if (lst0) { lst0.style.transition = 'none'; lst0.style.willChange = 'transform'; }
+          if (pin0) { pin0.style.transition = 'none'; pin0.style.willChange = 'transform'; }
+          _cmPeek = _cmMakePeek(cTo === 1 ? 'mgmt' : 'gen', cDir);
+        } else {
+          cLock = -1; cok = false; return;
+        }
+      }
+      if (cLock === 1) {
+        var lst = document.getElementById('cmlist');
+        var pin = document.getElementById('cmpinBox');
+        var W = (lst && lst.clientWidth) || chatBox.clientWidth || window.innerWidth || 360;
+        var clampedDx = (cDir === 1) ? Math.max(-W, Math.min(0, dx)) : Math.min(W, Math.max(0, dx));
+        if (lst) lst.style.transform = 'translate3d(' + clampedDx.toFixed(1) + 'px,0,0)';
+        if (pin) pin.style.transform = 'translate3d(' + clampedDx.toFixed(1) + 'px,0,0)';
+        if (_cmPeek) _cmPeek.style.transform = 'translate3d(' + (clampedDx + cDir * W).toFixed(1) + 'px,0,0)';
+        if (window.vtThumbDrag) {
+          var bs = document.querySelectorAll('#roomTabs button');
+          var p = Math.max(0, Math.min(1, Math.abs(clampedDx) / W));
+          if (bs[cFrom] && bs[cTo]) window.vtThumbDrag('roomTabs', bs[cFrom], bs[cTo], p);
+        }
       }
     }, { passive: true });
+
+    function chatEnd(e){
+      if (!cok) return;
+      cok = false;
+      if (cLock !== 1) return;
+      cLock = 0;
+      var pt = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : { clientX: cx };
+      var dx = pt.clientX - cx;
+      var dt = Date.now() - ct;
+      var lst = document.getElementById('cmlist');
+      var pin = document.getElementById('cmpinBox');
+      var bs = document.querySelectorAll('#roomTabs button');
+      var W = (lst && lst.clientWidth) || chatBox.clientWidth || window.innerWidth || 360;
+      var sameDir = (cDir === 1 && dx < 0) || (cDir === -1 && dx > 0);
+      var commit = sameDir && (Math.abs(dx) > W * 0.16 || (dt < 280 && Math.abs(dx) > 40));
+      if (e.stopPropagation) e.stopPropagation();
+
+      var curve = 'transform .26s cubic-bezier(.22,.9,.32,1)';
+      var liveTarget = commit ? (-cDir * W) : 0;
+      var peekTarget = commit ? 0 : (cDir * W);
+      if (lst) { lst.style.transition = curve; lst.style.transform = 'translate3d(' + liveTarget.toFixed(1) + 'px,0,0)'; }
+      if (pin) { pin.style.transition = curve; pin.style.transform = 'translate3d(' + liveTarget.toFixed(1) + 'px,0,0)'; }
+      if (_cmPeek) { _cmPeek.style.transition = curve; _cmPeek.style.transform = 'translate3d(' + peekTarget.toFixed(1) + 'px,0,0)'; }
+      if (window.vtThumbSnap) window.vtThumbSnap('roomTabs', bs[commit ? cTo : cFrom]);
+
+      _cmPendingRoom = commit ? (cTo === 1 ? 'mgmt' : 'gen') : null;
+      _cmSettleT = setTimeout(_cmFlush, 275);
+    }
+    chatBox.addEventListener('touchend', chatEnd, { passive: true });
+    chatBox.addEventListener('touchcancel', chatEnd, { passive: true });
   }
 
   /* ── 2b. Live finger-following dual-panel swipe for Topluluk sub-tabs (Akış ⇄ Duyuru ⇄ Top 10 ⇄ Rotalar) ── */
@@ -19784,6 +20022,18 @@ html #vtPostFilters.vt-has-thumb > button.on{
       if (L.nbr) {
         L.nbr.classList.remove('vt-sub-drag');
         L.nbr.style.cssText = '';
+      }
+      if (L.cfc) {
+        L.cfc.style.transition = '';
+        L.cfc.style.transform = '';
+        L.cfc.style.opacity = '';
+        L.cfc.style.position = '';
+        L.cfc.style.top = '';
+        L.cfc.style.left = '';
+        L.cfc.style.width = '';
+        L.cfc.style.zIndex = '';
+        L.cfc.style.pointerEvents = '';
+        if (L.cfcOrigDisp !== undefined) L.cfc.style.display = L.cfcOrigDisp;
       }
     }
 
@@ -19840,14 +20090,50 @@ html #vtPostFilters.vt-has-thumb > button.on{
         var topOff = rectC.top - rectF.top + feedEl.scrollTop;
         var leftOff = rectC.left - rectF.left + feedEl.scrollLeft;
         var W = rectF.width || window.innerWidth;
+        var cfcEl = document.getElementById('cfc');
+        var cfcMode = '', cfcOrigDisp = '', cfcTop = 0, cfcH = 0, nbrTop = topOff;
+        var hasEv = (typeof nextEv === 'function' && nextEv() >= 0);
+        if (cfcEl && hasEv && ci === 1 && ni === 0) {
+          /* Duyuru -> Akış: slide #cfc out sideways with Duyuru, place Akış at its exact final Y */
+          var rCfc = cfcEl.getBoundingClientRect();
+          if (rCfc.height > 2) {
+            cfcMode = 'hide';
+            cfcOrigDisp = cfcEl.style.display;
+            cfcTop = rCfc.top - rectF.top + feedEl.scrollTop;
+            var csCfc = getComputedStyle(cfcEl);
+            cfcH = rCfc.height + (parseFloat(csCfc.marginBottom) || 0);
+            nbrTop = cfcTop;
+            cfcEl.style.transition = 'none';
+            cfcEl.style.zIndex = '2';
+            cfcEl.style.pointerEvents = 'none';
+          }
+        } else if (cfcEl && hasEv && ci === 0 && ni === 1) {
+          /* Akış -> Duyuru: slide #cfc in sideways with Duyuru at its exact final Y */
+          cfcMode = 'show';
+          cfcOrigDisp = cfcEl.style.display;
+          cfcTop = topOff;
+          cfcEl.style.position = 'absolute';
+          cfcEl.style.top = cfcTop.toFixed(1) + 'px';
+          cfcEl.style.left = leftOff.toFixed(1) + 'px';
+          cfcEl.style.width = rectC.width.toFixed(1) + 'px';
+          cfcEl.style.zIndex = '4';
+          cfcEl.style.pointerEvents = 'none';
+          cfcEl.style.transition = 'none';
+          cfcEl.style.display = 'flex';
+          cfcEl.style.transform = 'translate3d(' + (dir * W).toFixed(1) + 'px,0,0)';
+          var rCfcS = cfcEl.getBoundingClientRect();
+          var csCfcS = getComputedStyle(cfcEl);
+          cfcH = rCfcS.height + (parseFloat(csCfcS.marginBottom) || 0);
+          nbrTop = topOff + cfcH;
+        }
         curEl.classList.remove('sw-l', 'sw-r');
         curEl.classList.add('vt-sub-drag');
         curEl.style.transition = 'none';
         curEl.style.zIndex = '2';
         nbrEl.classList.remove('sw-l', 'sw-r');
         nbrEl.classList.add('vt-sub-drag');
-        nbrEl.style.cssText = 'display:block!important;position:absolute!important;top:' + topOff.toFixed(1) + 'px;left:' + leftOff.toFixed(1) + 'px;width:' + rectC.width.toFixed(1) + 'px;pointer-events:none;z-index:3;transition:none;transform:translate3d(' + (dir * W).toFixed(1) + 'px,0,0);';
-        fLive = { cur: curEl, nbr: nbrEl, dir: dir, W: W, nextTab: _coIdx[ni] };
+        nbrEl.style.cssText = 'display:block!important;position:absolute!important;top:' + nbrTop.toFixed(1) + 'px;left:' + leftOff.toFixed(1) + 'px;width:' + rectC.width.toFixed(1) + 'px;pointer-events:none;z-index:3;transition:none;transform:translate3d(' + (dir * W).toFixed(1) + 'px,0,0);';
+        fLive = { cur: curEl, nbr: nbrEl, dir: dir, W: W, nextTab: _coIdx[ni], cfc: cfcMode ? cfcEl : null, cfcMode: cfcMode, cfcOrigDisp: cfcOrigDisp };
         window._vtFeedSwLive = true;
       }
       if (fLive) {
@@ -19856,10 +20142,15 @@ html #vtPostFilters.vt-has-thumb > button.on{
         if ((L.dir === 1 && dx > 12) || (L.dir === -1 && dx < -12)) {
           L.cur.style.transform = 'translate3d(0,0,0)';
           L.nbr.style.transform = 'translate3d(' + (L.dir * L.W).toFixed(1) + 'px,0,0)';
+          if (L.cfc) L.cfc.style.transform = (L.cfcMode === 'show') ? ('translate3d(' + (L.dir * L.W).toFixed(1) + 'px,0,0)') : 'translate3d(0,0,0)';
           return;
         }
         L.cur.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,0,0)';
         L.nbr.style.transform = 'translate3d(' + (L.dir * L.W + dx).toFixed(1) + 'px,0,0)';
+        if (L.cfc) {
+          var _cfcX = (L.cfcMode === 'show') ? (L.dir * L.W + dx) : dx;
+          L.cfc.style.transform = 'translate3d(' + _cfcX.toFixed(1) + 'px,0,0)';
+        }
         if (window.vtThumbDrag) {
           var _cb = document.querySelectorAll('#ctabs button');
           var _fromB = _cb[typeof CTAB === 'number' ? CTAB : 4];
@@ -19883,6 +20174,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
       var tr = 'transform .32s cubic-bezier(.22,.9,.32,1)';
       L.cur.style.transition = tr;
       L.nbr.style.transition = tr;
+      if (L.cfc) L.cfc.style.transition = tr;
       if (window.vtThumbSnap) {
         var _cbEnd = document.querySelectorAll('#ctabs button');
         window.vtThumbSnap('ctabs', _cbEnd[commit ? L.nextTab : (typeof CTAB === 'number' ? CTAB : 4)]);
@@ -19890,6 +20182,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
       if (commit) {
         L.cur.style.transform = 'translate3d(' + (-L.dir * L.W).toFixed(1) + 'px,0,0)';
         L.nbr.style.transform = 'translate3d(0,0,0)';
+        if (L.cfc) L.cfc.style.transform = (L.cfcMode === 'show') ? 'translate3d(0,0,0)' : ('translate3d(' + (-L.dir * L.W).toFixed(1) + 'px,0,0)');
         var targetTab = L.nextTab;
         fTmr = setTimeout(function() {
           fTmr = null;
@@ -19900,6 +20193,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
       } else {
         L.cur.style.transform = 'translate3d(0,0,0)';
         L.nbr.style.transform = 'translate3d(' + (L.dir * L.W).toFixed(1) + 'px,0,0)';
+        if (L.cfc) L.cfc.style.transform = (L.cfcMode === 'show') ? ('translate3d(' + (L.dir * L.W).toFixed(1) + 'px,0,0)') : 'translate3d(0,0,0)';
         fTmr = setTimeout(function() { fTmr = null; fClean(); }, 300);
       }
     }
@@ -19970,7 +20264,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
         peek.id = 'vtEvPeek';
         if (liveTarget) liveTarget.id = bakId;
       }
-      return { cur: cur, peek: peek, dir: dir, W: W, nextFlt: nextFlt };
+      return { cur: cur, peek: peek, dir: dir, W: W, nextFlt: nextFlt, fromIdx: EVTAB, toIdx: EVORDER.indexOf(nextFlt) };
     }
     evEl.addEventListener('touchstart', function(e) {
       _evClean();
@@ -20027,9 +20321,10 @@ html #vtPostFilters.vt-has-thumb > button.on{
       }
       if (window.vtThumbDrag) {
         var _eb = document.querySelectorAll('#evflt button');
-        var _fromE = _eb[EVTAB];
-        var _toE = _eb[EVORDER.indexOf(L.nextFlt)];
-        if (_fromE && _toE) window.vtThumbDrag('evflt', _fromE, _toE, Math.min(1, Math.abs(dx) / (L.W || 360)));
+        var _fromE = _eb[L.fromIdx];
+        var _toE = _eb[L.toIdx];
+        var _pEv = Math.max(0, Math.min(1, Math.abs(dx) / (L.W || 360)));
+        if (_fromE && _toE) window.vtThumbDrag('evflt', _fromE, _toE, _pEv);
       }
     }, { passive: true });
     function _evEnd(e) {
@@ -20043,9 +20338,16 @@ html #vtPostFilters.vt-has-thumb > button.on{
       var L = _evLive;
       var sameDir = (L.dir === 1 && dx < 0) || (L.dir === -1 && dx > 0);
       var commit = sameDir && (Math.abs(dx) > L.W * 0.20 || (dt < 260 && Math.abs(dx) > 36));
+      var _ebEnd = document.querySelectorAll('#evflt button');
+      var _targetIdx = commit ? L.toIdx : L.fromIdx;
+      var _targetBtn = _ebEnd[_targetIdx];
+      if (commit && _ebEnd.length) {
+        for (var _bi = 0; _bi < _ebEnd.length; _bi++) {
+          _ebEnd[_bi].classList.toggle('on', _bi === _targetIdx);
+        }
+      }
       if (window.vtThumbSnap) {
-        var _ebEnd = document.querySelectorAll('#evflt button');
-        window.vtThumbSnap('evflt', _ebEnd[commit ? EVORDER.indexOf(L.nextFlt) : EVTAB]);
+        window.vtThumbSnap('evflt', _targetBtn);
       }
       var tr = 'transform .30s cubic-bezier(.22,.9,.32,1)';
       L.cur.style.transition = tr;
