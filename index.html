@@ -18365,18 +18365,41 @@ body.vt-on-login #vfxTouch{
 }
 #app.akis-full #p_akis #vtPostsList{display:flex!important}
 
-/* ── 9. v4.3 Clean 4:5 Edge-to-Edge Akış Photos (kills thick black side bars) ── */
+/* ── 9. v4.4 Zero-Crop Akış Photos + Soft Ambient Blurred Backdrop (watermark 100% intact, zero black bars!) ── */
 #p_akis .vt-pc-media{
+  position:relative!important;
+  overflow:hidden!important;
   background:var(--soft)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#p_akis .vt-pc-blur{
+  position:absolute!important;
+  inset:-18px!important;
+  background-position:center!important;
+  background-size:cover!important;
+  background-repeat:no-repeat!important;
+  filter:blur(26px) brightness(.64) saturate(1.12)!important;
+  transform:scale(1.12)!important;
+  pointer-events:none!important;
+  z-index:0!important;
 }
 #p_akis .vt-pc-media img,
 #app.akis-full #p_akis .vt-pc-media img{
+  position:relative!important;
+  z-index:1!important;
   width:100%!important;
   height:auto!important;
-  aspect-ratio:4 / 5!important;
+  aspect-ratio:auto!important;
   max-height:460px!important;
-  object-fit:cover!important;
-  background:var(--soft)!important;
+  object-fit:contain!important;
+  background:transparent!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.38)!important;
+}
+#p_akis .vt-pc-wk-ov,
+#p_akis .vt-pc-badge{
+  z-index:2!important;
 }
 
 /* ── 10. v4.3 Story Editor (#hka): crisp full-width preview & theme-matched Send button ── */
@@ -18402,6 +18425,42 @@ body.vt-on-login #vfxTouch{
 :root[data-t=bjk]:not([data-fan="1"]) #hka .ebt .snd{
   background:#2b303a!important;
   border:1px solid rgba(255,255,255,.24)!important;
+}
+
+/* ── 11. v4.5 Calm Bottom-Edge Gliding Sharing Mascot (pauses on open/scroll/touch) ── */
+@keyframes vtMascotGlideX{
+  0%   { right:16px; }
+  48%  { right:calc(min(100vw, 430px) - 82px); }
+  50%  { right:calc(min(100vw, 430px) - 82px); }
+  98%  { right:16px; }
+  100% { right:16px; }
+}
+@keyframes vtMascotFlip{
+  0%, 47.9%  { transform:scaleX(1); }
+  48%, 97.9% { transform:scaleX(-1); }
+  98%, 100%  { transform:scaleX(1); }
+}
+@media (prefers-reduced-motion: no-preference){
+  #app.akis-full ~ #vtAkisFabWrap:not(.open):not(.scrolling),
+  body.akis-open #vtAkisFabWrap:not(.open):not(.scrolling){
+    animation:vtMascotGlideX 18s ease-in-out infinite!important;
+  }
+  #app.akis-full ~ #vtAkisFabWrap:not(.open):not(.scrolling) #vtFabMascBtnImg,
+  body.akis-open #vtAkisFabWrap:not(.open):not(.scrolling) #vtFabMascBtnImg{
+    animation:vtMascotFlip 18s steps(1,end) infinite!important;
+  }
+  #vtAkisFabWrap:active,
+  #vtAkisFabWrap:hover,
+  #vtAkisFabWrap.open,
+  #vtAkisFabWrap.scrolling{
+    animation-play-state:paused!important;
+  }
+  #vtAkisFabWrap:active #vtFabMascBtnImg,
+  #vtAkisFabWrap:hover #vtFabMascBtnImg,
+  #vtAkisFabWrap.open #vtFabMascBtnImg,
+  #vtAkisFabWrap.scrolling #vtFabMascBtnImg{
+    animation-play-state:paused!important;
+  }
 }
 </style>
 <script id="vt-posts-js">
@@ -18936,7 +18995,7 @@ body.vt-on-login #vfxTouch{
     +'<div class="vt-pc-sub">'+(badgeRole?badgeRole:'')+'<span>'+(p.kind==='ride'?'Sürüş Kartı':'Fotoğraf')+' · '+_ago(p.t)+'</span></div></div>'
     +(canDel?'<button type="button" class="vt-pc-del" onclick="window.vtPostDel(\''+_esc(p.fid)+'\')" aria-label="Sil">'+_ic('i-trash',17)+'</button>':'')
     +'</div>'
-    +'<div class="vt-pc-media" onclick="window.vtPostMediaTap(this,\''+_esc(p.fid)+'\')"><img src="'+p.img+'" alt="" loading="lazy">'+(isWk?'<span class="vt-pc-wk-ov"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg><span>Haftanın Karesi</span></span>':'')+badgeHtml+'</div>'
+    +'<div class="vt-pc-media" onclick="window.vtPostMediaTap(this,\''+_esc(p.fid)+'\')"><span class="vt-pc-blur" aria-hidden="true" style="background-image:url(\''+p.img+'\')"></span><img src="'+p.img+'" alt="" loading="lazy">'+(isWk?'<span class="vt-pc-wk-ov"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg><span>Haftanın Karesi</span></span>':'')+badgeHtml+'</div>'
     +rideHtml
     +(p.cap?'<div class="vt-pc-cap">'+_esc(p.cap)+'</div>':'')
     +'<div class="vt-pc-acts"><div class="vt-pc-al">'
