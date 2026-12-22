@@ -19137,7 +19137,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
    if(typeof commTab==='function')commTab(4);
   }
  };
- window.vtNavTopluluk=function(){window._cmFromAkis=false;var a=document.getElementById('app');if(a)a.classList.remove('akis-full');document.body.classList.remove('akis-open');if(typeof cmFullClose==='function')try{cmFullClose();}catch(e){}if(typeof go==='function')go('feed');if(typeof commTab==='function'&&(typeof CTAB!=='number'||CTAB===4||CTAB===0))commTab(1);};
+ window.vtNavTopluluk=function(){window._cmFromAkis=false;var a=document.getElementById('app');if(a)a.classList.remove('akis-full');document.body.classList.remove('akis-open');if(typeof cmFullClose==='function')try{cmFullClose();}catch(e){}if(typeof go==='function')go('feed');if(typeof commTab==='function'){window._vtTabNoAnim=true;try{commTab(4);}finally{window._vtTabNoAnim=false;}}if(typeof window.vtThumbSync==='function')window.vtThumbSync('ctabs',false);};
  window.vtAkisClose=function(){
   var a=document.getElementById('app');if(a)a.classList.remove('akis-full');
   document.body.classList.remove('akis-open');
