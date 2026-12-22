@@ -18364,6 +18364,45 @@ body.vt-on-login #vfxTouch{
   text-align:center;
 }
 #app.akis-full #p_akis #vtPostsList{display:flex!important}
+
+/* ── 9. v4.3 Clean 4:5 Edge-to-Edge Akış Photos (kills thick black side bars) ── */
+#p_akis .vt-pc-media{
+  background:var(--soft)!important;
+}
+#p_akis .vt-pc-media img,
+#app.akis-full #p_akis .vt-pc-media img{
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:4 / 5!important;
+  max-height:460px!important;
+  object-fit:cover!important;
+  background:var(--soft)!important;
+}
+
+/* ── 10. v4.3 Story Editor (#hka): crisp full-width preview & theme-matched Send button ── */
+#hka .ed{
+  width:min(92vw,380px)!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  background:#0a0b0d!important;
+}
+#hka .ed img{
+  width:100%!important;
+  height:auto!important;
+  max-height:60vh!important;
+  object-fit:contain!important;
+}
+#hka .ebt .snd{
+  background:var(--g)!important;
+  color:#fff!important;
+  border:0!important;
+  box-shadow:0 2px 10px color-mix(in srgb,var(--g) 38%,transparent)!important;
+}
+:root[data-t=bjk]:not([data-fan="1"]) #hka .ebt .snd{
+  background:#2b303a!important;
+  border:1px solid rgba(255,255,255,.24)!important;
+}
 </style>
 <script id="vt-posts-js">
 (function(){
@@ -18824,16 +18863,20 @@ body.vt-on-login #vfxTouch{
  window._akisBack=window._akisBack||'feed';
  window.vtJumpToAkis=function(){
   var hm=document.getElementById('home');
-  window._akisBack=(hm&&hm.classList.contains('on'))?'home':'feed';
-  if(window._akisBack==='home')window._akisFromHomeTs=Date.now();
-  if(typeof go==='function')go('feed');
-  if(typeof commTab==='function')commTab(4);
+  var pf=document.getElementById('profile');
+  window._akisBack=(hm&&hm.classList.contains('on'))?'home':((pf&&pf.classList.contains('on'))?'profile':'feed');
+  window._akisFromHomeTs=Date.now();
+  if(typeof window.vtAkisFullOpen==='function'){window.vtAkisFullOpen();}
+  else{
+   if(typeof go==='function')go('feed');
+   if(typeof commTab==='function')commTab(4);
+  }
  };
  window.vtNavTopluluk=function(){window._cmFromAkis=false;var a=document.getElementById('app');if(a)a.classList.remove('akis-full');document.body.classList.remove('akis-open');if(typeof cmFullClose==='function')try{cmFullClose();}catch(e){}if(typeof go==='function')go('feed');if(typeof commTab==='function'&&(typeof CTAB!=='number'||CTAB===4||CTAB===0))commTab(1);};
  window.vtAkisClose=function(){
   var a=document.getElementById('app');if(a)a.classList.remove('akis-full');
   document.body.classList.remove('akis-open');
-  if(window._akisBack==='home'&&typeof go==='function'){window._akisBack='feed';go('home');}
+  if((window._akisBack==='home'||window._akisBack==='profile')&&typeof go==='function'){var _rb=window._akisBack;window._akisBack='feed';go(_rb);}
   else if(typeof commTab==='function'){commTab(4);}
  };
  window.vtAkisFullOpen=function(){
