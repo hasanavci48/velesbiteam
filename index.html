@@ -18462,6 +18462,22 @@ body.vt-on-login #vfxTouch{
     animation-play-state:paused!important;
   }
 }
+
+/* ── 12. v4.6 Native-Smooth Touch: kill Android rectangular tap-highlight globally ── */
+*,
+*::before,
+*::after{
+  -webkit-tap-highlight-color:transparent!important;
+}
+button,
+a,
+[role="button"],
+#ctabs button,
+#evflt button,
+#topTabs button,
+#roomTabs button{
+  touch-action:manipulation;
+}
 </style>
 <script id="vt-posts-js">
 (function(){
