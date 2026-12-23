@@ -1326,6 +1326,19 @@ nav{zoom:var(--zn,1)}nav button{font-size:12.5px;opacity:.8}nav button.on{opacit
 #events .vt-ev-q-slot{min-height:0;}
 #events .vt-ev-q-ghost{width:100%;box-sizing:border-box;margin:0 0 12px;pointer-events:none;}
 #events .vt-ev-pager .sw-l,#events .vt-ev-pager .sw-r{animation:none!important;}
+#feed .vt-co-pager{position:relative;margin:0 -20px;width:calc(100% + 40px);overflow-x:clip;overflow-y:visible;touch-action:pan-y;}
+#feed .vt-co-track{display:flex;align-items:flex-start;width:400%;transform:translate3d(0,0,0);will-change:transform;backface-visibility:hidden;}
+#feed .vt-co-pane{flex:0 0 25%;width:25%;min-width:0;box-sizing:border-box;padding:0 20px;}
+#feed .vt-co-pane>.cpn{display:block!important;animation:none!important;}
+#feed .vt-co-cfc-slot{min-height:0;}
+#feed .vt-co-cfc-ghost{pointer-events:none;}
+#app.akis-full #feedPager{margin:0!important;width:100%!important;height:100%!important;flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;overflow:hidden!important;}
+#app.akis-full #feedTrack{transform:none!important;transition:none!important;width:100%!important;height:100%!important;flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;}
+#app.akis-full .vt-co-pane{display:none!important;padding:0!important;width:100%!important;flex:0 0 auto!important;min-height:0!important;}
+#app.akis-full .vt-co-pane[data-co-pane="4"]{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;height:100%!important;flex:1 1 auto!important;min-height:0!important;}
+#app.akis-full .vt-co-pane[data-co-pane="4"]>#p_akis{display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;}
+#app.akis-full .vt-co-cfc-slot{display:none!important;}
+#app.cm-full #feedPager{display:none!important;}
 .ctabs{display:flex;gap:4px;background:var(--soft);border-radius:26px;padding:4px;margin:2px 0 12px}.ctabs button{flex:1;border:0;background:transparent;color:var(--t);border-radius:22px;padding:10px 2px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}.ctabs button.on{background:var(--g);color:#fff}
 .cst{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}.cpill{display:inline-flex;align-items:center;gap:8px;background:var(--soft);border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700}.dot{width:9px;height:9px;border-radius:50%;background:#2fbf5b;display:inline-block}
 .cinf{background:none;border:0;color:var(--t);font-size:26px;opacity:.7;cursor:pointer;padding:4px}
@@ -3400,7 +3413,6 @@ OneSignalDeferred.push(async function(OneSignal) {
  <div class="ctabs" id="ctabs"><button style="display:none!important;order:9" onclick="commTab(0)" aria-hidden="true">Sohbet</button><button style="order:1" onclick="commTab(1)">Duyuru</button><button style="order:2" onclick="commTab(2)">Top 10</button><button style="order:3" onclick="commTab(3)">Rotalar</button><button class="on" style="order:0" onclick="commTab(4)">Akış</button></div>
  <div class="cst"><button type="button" class="cpill" id="liveStatPill" onclick="openOnlineModal()" style="cursor:pointer;border:0;font:inherit;color:inherit"><i class="dot" id="liveStatDot"></i><span id="liveStatTxt">Çevrimiçi yükleniyor...</span></button><button class="cinf" onclick="cmInfo()" aria-label="Bilgi"><svg class="ic"><use href="#i-info"/></svg></button></div>
  <p class="muted" id="cminfo" style="display:none;margin:0 4px 12px">Mesajlar, sıralama, hikayeler ve rotalar tüm üyelerle anlık paylaşılır.</p>
- <button class="fcard" id="cfc" onclick="heroGo2()"></button>
  <div class="cpn" id="p_chat">
     <audio id="radAudio" preload="none"></audio>
   <div class="cm-entry" id="cmEntryCard">
@@ -3420,18 +3432,9 @@ OneSignalDeferred.push(async function(OneSignal) {
   <div id="cmlist"></div><button type="button" id="cmScrollDown" onclick="cmScroll()" aria-label="En alta in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
   <div class="cmbar"><div id="cmReplyBar"><div class="crb-t"><b id="crbN"></b><span id="crbM"></span></div><button type="button" onclick="vtCancelReply()" aria-label="Yanıtı iptal et">&times;</button></div><div class="cmrow"><button type="button" class="cme cm-spark" id="cmSpark" onclick="cmSheetOpen()" aria-label="Yazı stili ve emoji"><img id="cmSparkImg" class="cm-spark-img" alt="" draggable="false"></button><input id="cmi" maxlength="300" placeholder="Mesaj yaz..."><button class="snd" onclick="cmSend()" aria-label="Gönder"><svg class="ic"><use href="#i-send"/></svg></button></div></div>
  </div>
- <div class="cpn" id="p_news"><div id="fdl"></div></div>
- <div class="cpn" id="p_top"><div class="top-tabs" id="topTabs"><button type="button" class="on" onclick="setTopMode('wk',this)">Haftalık (7 gün)</button><button type="button" onclick="setTopMode('tot',this)">Toplam Km</button></div><div class="mcard" id="toplist"></div><p class="muted" style="margin:10px 4px">Profil kartını görmek için listedeki herhangi bir üyeye dokunabilirsin.</p></div>
- <div class="cpn" id="p_route">
-  <div id="vtFeatRoute" style="display:none"></div>
-  <div id="rtl"></div>
-  <h4 class="mh">Rota öner</h4>
-  <div class="fld full"><label>Rota adı</label><input id="rtn" maxlength="50"></div>
-  <div class="two"><div class="fld"><label>Mesafe (km)</label><input id="rtk" inputmode="decimal"></div><div class="fld"><label>Zorluk</label><select id="rtz"><option value="0">Kolay</option><option value="1">Orta</option><option value="2">Zor</option></select></div></div>
-  <div class="fld full"><label>Not (isteğe bağlı)</label><input id="rto" maxlength="100"></div>
-  <button class="btn o" onclick="rtAdd()">Rota ekle</button>
- </div>
-
+ <div id="feedPager" class="vt-co-pager">
+  <div id="feedTrack" class="vt-co-track">
+   <div class="vt-co-pane" data-co-pane="4">
  <div class="cpn on" id="p_akis">
   <div class="vt-akis-hub" id="vtAkisHub">
     <div class="rad-wrap" id="radWrap">
@@ -3457,6 +3460,29 @@ OneSignalDeferred.push(async function(OneSignal) {
   <div class="vt-ak-top"><div class="vt-pk-hd"><button type="button" class="vt-ak-back" onclick="window.vtAkisClose()" aria-label="Geri"><svg class="vt-ic" width="21" height="21" viewBox="0 0 24 24"><use href="#i-back-duo"/></svg></button><span class="vt-pk-title">Kulüp Akışı</span><button type="button" class="vt-ak-dm" id="vtAkisDmBtn" onclick="window.vtAkisOpenDm()" aria-label="Sohbet / DM"><svg class="vt-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="vt-ak-dm-badge" id="vtAkisDmBadge" style="display:none"></span></button></div>
   <div class="vt-pk-bar"><div class="vt-pk-chips" id="vtPostFilters"><button type="button" class="on" data-flt="all" onclick="window.vtSetPostFlt('all')"><svg class="vt-ic" width="13" height="13" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Tümü</span></button><button type="button" data-flt="ride" onclick="window.vtSetPostFlt('ride')"><svg class="vt-ic" width="13.5" height="13.5" viewBox="0 0 24 24"><use href="#i-bike"/></svg><span>Sürüşler</span></button><button type="button" data-flt="photo" onclick="window.vtSetPostFlt('photo')"><svg class="vt-ic" width="13" height="13" viewBox="0 0 24 24"><use href="#i-camera"/></svg><span>Fotoğraf</span></button><button type="button" data-flt="saved" onclick="window.vtSetPostFlt('saved')"><svg class="vt-ic" width="12.5" height="12.5" viewBox="0 0 24 24"><use href="#i-bookmark"/></svg><span>Kayıtlı</span></button></div></div></div>
   <div id="vtPostsList" class="vt-pk-list"></div>
+ </div>
+   </div>
+   <div class="vt-co-pane" data-co-pane="1">
+    <div class="vt-co-cfc-slot" data-cfc-slot="1"><button class="fcard" id="cfc" onclick="heroGo2()"></button></div>
+ <div class="cpn" id="p_news"><div id="fdl"></div></div>
+   </div>
+   <div class="vt-co-pane" data-co-pane="2">
+    <div class="vt-co-cfc-slot" data-cfc-slot="2"></div>
+ <div class="cpn" id="p_top"><div class="top-tabs" id="topTabs"><button type="button" class="on" onclick="setTopMode('wk',this)">Haftalık (7 gün)</button><button type="button" onclick="setTopMode('tot',this)">Toplam Km</button></div><div class="mcard" id="toplist"></div><p class="muted" style="margin:10px 4px">Profil kartını görmek için listedeki herhangi bir üyeye dokunabilirsin.</p></div>
+   </div>
+   <div class="vt-co-pane" data-co-pane="3">
+    <div class="vt-co-cfc-slot" data-cfc-slot="3"></div>
+ <div class="cpn" id="p_route">
+  <div id="vtFeatRoute" style="display:none"></div>
+  <div id="rtl"></div>
+  <h4 class="mh">Rota öner</h4>
+  <div class="fld full"><label>Rota adı</label><input id="rtn" maxlength="50"></div>
+  <div class="two"><div class="fld"><label>Mesafe (km)</label><input id="rtk" inputmode="decimal"></div><div class="fld"><label>Zorluk</label><select id="rtz"><option value="0">Kolay</option><option value="1">Orta</option><option value="2">Zor</option></select></div></div>
+  <div class="fld full"><label>Not (isteğe bağlı)</label><input id="rto" maxlength="100"></div>
+  <button class="btn o" onclick="rtAdd()">Rota ekle</button>
+ </div>
+   </div>
+  </div>
  </div>
 </section>
 <section class="scr" id="saved">
@@ -8148,7 +8174,7 @@ function wkKm(){var t=0,n=new Date(),from=new Date(n.getFullYear(),n.getMonth(),
 function tierOf(k){return k>=1000?'gd':k>=500?'sv':k>=100?'br':''}
 function avCol(n){var d=document.documentElement.dataset,c=d.fan==='1'?['#a90432','#c88a12','#8a0626','#d99b1e','#6e0620','#b3123b']:(d.t==='bjk'?['#1f2329','#333944','#4a5160','#282d36','#5a6272','#16191e']:(d.t==='fb'?['#0b2256','#d4a900','#12347d','#b89200','#1a4499','#081a42']:(d.t==='tr'?['#9e0a15','#c81020','#7a0812','#b81d2a','#5c0911','#d92332']:(d.t==='nov10'?['#27272a','#3f3f46','#52525b','#18181b','#44444c','#323238']:['#c8123f','#2b6a48','#2b86e8','#8e44ad','#d35400','#16a085'])) )),h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))|0;return c[Math.abs(h)%c.length]}
 function fmtT(t){var d=new Date(t);return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
-function commTab(i,dir){var _prevCtab=(typeof CTAB==='number')?CTAB:-1;var _coOrd=[4,1,2,3];if(!dir&&!window._vtTabNoAnim&&_prevCtab!==i&&_coOrd.indexOf(_prevCtab)>=0&&_coOrd.indexOf(i)>=0){dir=(_coOrd.indexOf(i)>_coOrd.indexOf(_prevCtab))?'l':'r';}CTAB=i;var _ap=document.getElementById('app');var _fromHome=(i===4&&(Date.now()-(window._akisFromHomeTs||0)<500));if(_ap){_ap.classList.toggle('akis-full',!!_fromHome);}if(i===4&&!_fromHome){window._akisBack='feed';}if(i===0){if(typeof cmFullOpen==='function')cmFullOpen();}else if(typeof cmFullClose==='function'){cmFullClose();}var cfc=document.getElementById('cfc');if(typeof radSyncUi==='function')setTimeout(radSyncUi,0);if(cfc)cfc.style.display=(i===0||i===4||!cfc.innerHTML)?'none':'';if(typeof cmClosePop==='function')cmClosePop();document.querySelectorAll('#ctabs button').forEach(function(b,j){b.classList.toggle('on',j===i)});document.querySelectorAll('#feed .cpn').forEach(function(p,j){p.classList.remove('sw-l','sw-r');p.classList.toggle('on',j===i);if(j===i&&dir){void p.offsetWidth;p.classList.add(dir==='l'?'sw-l':'sw-r')}});if(i===0)cmScroll()}
+function commTab(i,dir){var _prevCtab=(typeof CTAB==='number')?CTAB:-1;var _coOrd=[4,1,2,3];CTAB=i;var _ap=document.getElementById('app');var _fromHome=(i===4&&(Date.now()-(window._akisFromHomeTs||0)<500));if(_ap){_ap.classList.toggle('akis-full',!!_fromHome);}if(i===4&&!_fromHome){window._akisBack='feed';}if(i===0){if(typeof cmFullOpen==='function')cmFullOpen();}else if(typeof cmFullClose==='function'){cmFullClose();}var cfc=document.getElementById('cfc');if(typeof radSyncUi==='function')setTimeout(radSyncUi,0);if(cfc)cfc.style.display=(i===0||i===4||!cfc.innerHTML)?'none':'';if(typeof cmClosePop==='function')cmClosePop();document.querySelectorAll('#ctabs button').forEach(function(b,j){b.classList.toggle('on',j===i)});var _cpnIds=['p_chat','p_news','p_top','p_route','p_akis'];document.querySelectorAll('#feed .cpn').forEach(function(p){p.classList.remove('sw-l','sw-r');p.classList.toggle('on',p.id===_cpnIds[i])});var _vpPos=_coOrd.indexOf(i);if(_vpPos>=0&&typeof window.vtCoGoTab==='function'){var _anim=!window._vtTabNoAnim&&!_fromHome&&_prevCtab!==i&&_coOrd.indexOf(_prevCtab)>=0;window.vtCoGoTab(_vpPos,_anim);}if(typeof window.vtCoSyncCfcGhosts==='function')window.vtCoSyncCfcGhosts();if(i===0)cmScroll()}
 function cmScroll(){var s=document.getElementById('cmlist');if(!s)return;var fn=function(){s.scrollTop=s.scrollHeight;};if(typeof requestAnimationFrame==='function')requestAnimationFrame(fn);setTimeout(fn,60);setTimeout(fn,200)}
 function cmInfo(){var e=document.getElementById('cminfo');e.style.display=e.style.display==='block'?'none':'block'}
 var CM_COL='',CM_BUB='';
@@ -8705,7 +8731,7 @@ function swStart(e){
  var scr=document.querySelector('.scr.on');if(!scr||(TABORDER.indexOf(scr.id)<0&&scr.id!=='calc')){SWOK=false;return}
  var _apSw=document.getElementById('app');if(_apSw&&(_apSw.classList.contains('akis-full')||_apSw.classList.contains('cm-full'))){SWOK=false;return}var ov=['cam','hka','hkv','vtPostModal','vtPostCmtBg'].some(function(i){var el=document.getElementById(i);return el&&el.classList.contains('on')});if(ov){SWOK=false;return}
  var t=e.target;if(t&&t.closest&&(t.closest('.hks')||t.closest('#velesbit-actor')||t.closest('#vtAkisFabWrap,#vtAkisFabBg')||t.closest('input,textarea,select'))){SWOK=false;return}
- SWFEED=!!(scr.id==='feed'&&t&&t.closest&&t.closest('#feed .cpn, #feed .ctabs, #feed .fcard'));
+ SWFEED=!!(scr.id==='feed'&&t&&t.closest&&t.closest('#feed #feedPager, #feed .cpn, #feed .ctabs, #feed .fcard'));
  SWEV=!!(scr.id==='events'&&t&&t.closest&&t.closest('#events #evflt, #events #evPager, #events #evq, #events #evlist, #events #evcal'));
  var p=e.touches?e.touches[0]:e;SWX=p.clientX;SWY=p.clientY;SWT=Date.now();SWOK=true;SWLOCK=0;
 }
@@ -8781,12 +8807,7 @@ function swEnd(e){
   if(dx<0){if(EVTAB<EVORDER.length-1){setEvFlt(EVORDER[EVTAB+1],'l');return}else{go(TABORDER[i+1]);if(typeof window.vtAnimEl==='function')window.vtAnimEl(TABORDER[i+1],'l');return}}
   if(dx>0){if(EVTAB>0){setEvFlt(EVORDER[EVTAB-1],'r');return}else{go(TABORDER[i-1]);if(typeof window.vtAnimEl==='function')window.vtAnimEl(TABORDER[i-1],'r');return}}
  }
- if(scr.id==='feed'&&SWFEED){
-  var _co=[4,1,2,3],_ci=_co.indexOf(CTAB);
-  if(_ci<0){return;}
-  if(dx<0){if(_ci<_co.length-1){commTab(_co[_ci+1],'l');return}else{go(TABORDER[i+1]);return}}
-  if(dx>0){if(_ci>0){commTab(_co[_ci-1],'r');return}else{go(TABORDER[i-1]);return}}
- }
+ if(scr.id==='feed'&&SWFEED){return;}
 }
 (function(){var a=document.getElementById('app');if(!a)return;a.addEventListener('touchstart',swStart,{passive:true});a.addEventListener('touchmove',swMove,{passive:false});a.addEventListener('touchend',swEnd,{passive:true});a.addEventListener('touchcancel',swEnd,{passive:true})})();
 
@@ -19214,6 +19235,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
   var _akLst=document.getElementById('vtPostsList');
   if(_akLst)_akLst.classList.remove('sw-l','sw-r');
   if(typeof renderPosts==='function')renderPosts();
+  var _paFix=document.getElementById('p_akis');if(_paFix)_paFix.classList.add('on');
   a.classList.remove('cm-full');
   a.classList.add('akis-full');
   document.body.classList.add('akis-open');
@@ -20062,204 +20084,235 @@ html #vtPostFilters.vt-has-thumb > button.on{
     chatBox.addEventListener('touchcancel', chatEnd, { passive: true });
   }
 
-  /* ── 2b. Live finger-following dual-panel swipe for Topluluk sub-tabs (Akış ⇄ Duyuru ⇄ Top 10 ⇄ Rotalar) ── */
+  /* ── 2b. Single-strip native ViewPager for Topluluk (Akış ⇄ Duyuru ⇄ Top 10 ⇄ Rotalar) ── */
   var feedEl = document.getElementById('feed');
-  if (feedEl) {
-    var _coIds = ['p_akis', 'p_news', 'p_top', 'p_route'];
+  var feedPager = document.getElementById('feedPager');
+  var feedTrack = document.getElementById('feedTrack');
+  if (feedEl && feedPager && feedTrack) {
     var _coIdx = [4, 1, 2, 3];
-    var fLive = null, fx = 0, fy = 0, ft = 0, fLock = 0, fOk = false, fTmr = null;
+    var _coSettleTmr = null;
+    var _coDragging = false, _coOk = false, _coLock = 0, _coX = 0, _coY = 0, _coT = 0, _coW = 360, _coStartPos = 0, _coInTop = false;
 
-    function fClean() {
-      if (fTmr) { clearTimeout(fTmr); fTmr = null; }
-      window._vtFeedSwLive = false;
-      if (!fLive) return;
-      var L = fLive; fLive = null;
-      if (L.cur) {
-        L.cur.classList.remove('vt-sub-drag');
-        L.cur.style.transform = '';
-        L.cur.style.transition = '';
-        L.cur.style.zIndex = '';
+    function _coPaneW() {
+      var w = feedPager.getBoundingClientRect().width || feedEl.clientWidth || window.innerWidth || 360;
+      var z = parseFloat(getComputedStyle(feedEl).zoom) || 1;
+      return (w / (z || 1)) || 360;
+    }
+
+    function _coSyncCfcGhosts() {
+      var cfc = document.getElementById('cfc');
+      if (!cfc) return;
+      var html = cfc.innerHTML || '';
+      var hasContent = html.trim().length > 0;
+      var slots = feedTrack.querySelectorAll('.vt-co-cfc-slot');
+      for (var i = 0; i < slots.length; i++) {
+        var slot = slots[i];
+        var ghost = slot.querySelector('.vt-co-cfc-ghost');
+        if (slot.contains(cfc)) {
+          cfc.style.display = hasContent ? '' : 'none';
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+        } else {
+          if (!hasContent) {
+            if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          } else {
+            if (!ghost) {
+              ghost = document.createElement('div');
+              ghost.className = 'fcard vt-co-cfc-ghost';
+              ghost.setAttribute('aria-hidden', 'true');
+              slot.appendChild(ghost);
+            }
+            if (ghost.innerHTML !== html) ghost.innerHTML = html;
+          }
+        }
       }
-      if (L.nbr) {
-        L.nbr.classList.remove('vt-sub-drag');
-        L.nbr.style.cssText = '';
+    }
+    window.vtCoSyncCfcGhosts = _coSyncCfcGhosts;
+
+    function _coPlaceCfc(pos) {
+      if (pos < 1 || pos > 3) return;
+      var tabId = _coIdx[pos];
+      var cfc = document.getElementById('cfc');
+      var targetSlot = feedTrack.querySelector('.vt-co-cfc-slot[data-cfc-slot="' + tabId + '"]');
+      if (cfc && targetSlot && !targetSlot.contains(cfc)) {
+        var oldGhost = targetSlot.querySelector('.vt-co-cfc-ghost');
+        if (oldGhost && oldGhost.parentNode) oldGhost.parentNode.removeChild(oldGhost);
+        targetSlot.appendChild(cfc);
       }
-      if (L.cfc) {
-        L.cfc.style.transition = '';
-        L.cfc.style.transform = '';
-        L.cfc.style.opacity = '';
-        L.cfc.style.position = '';
-        L.cfc.style.top = '';
-        L.cfc.style.left = '';
-        L.cfc.style.width = '';
-        L.cfc.style.zIndex = '';
-        L.cfc.style.pointerEvents = '';
-        if (L.cfcOrigDisp !== undefined) L.cfc.style.display = L.cfcOrigDisp;
+      _coSyncCfcGhosts();
+    }
+
+    function _coApplyProgress(prog) {
+      var p = Math.max(0, Math.min(3, prog));
+      var btns = document.querySelectorAll('#ctabs button');
+      if (!btns.length || !window.vtThumbDrag) return;
+      var i0 = Math.floor(p);
+      var i1 = Math.min(3, i0 + 1);
+      var frac = p - i0;
+      var b0 = btns[_coIdx[i0]];
+      var b1 = btns[_coIdx[i1]];
+      if (b0 && b1) window.vtThumbDrag('ctabs', b0, b1, frac);
+    }
+
+    function _coGoTab(pos, animate) {
+      var tp = Math.max(0, Math.min(3, pos));
+      var app = document.getElementById('app');
+      if (app && app.classList.contains('akis-full')) return;
+      if (_coSettleTmr) { clearTimeout(_coSettleTmr); _coSettleTmr = null; }
+      var W = _coPaneW();
+      var x = -(tp * W);
+      if (animate) {
+        feedTrack.style.transition = 'transform .28s cubic-bezier(.22,.9,.32,1)';
+        feedTrack.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+        _coSettleTmr = setTimeout(function() {
+          _coSettleTmr = null;
+          feedTrack.style.transition = '';
+          _coPlaceCfc(tp);
+        }, 290);
+      } else {
+        feedTrack.style.transition = 'none';
+        feedTrack.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)';
+        _coPlaceCfc(tp);
+        if (window.vtThumbSync) window.vtThumbSync('ctabs', false);
       }
+    }
+    window.vtCoGoTab = _coGoTab;
+
+    function _coFinishGesture(commitPos) {
+      var targetTab = _coIdx[commitPos];
+      CTAB = targetTab;
+      var btns = document.querySelectorAll('#ctabs button');
+      for (var j = 0; j < btns.length; j++) btns[j].classList.toggle('on', j === targetTab);
+      var _cpnIdsF = ['p_chat', 'p_news', 'p_top', 'p_route', 'p_akis'];
+      document.querySelectorAll('#feed .cpn').forEach(function(p) {
+        p.classList.remove('sw-l', 'sw-r');
+        p.classList.toggle('on', p.id === _cpnIdsF[targetTab]);
+      });
+      if (window.vtThumbSnap && btns[targetTab]) {
+        window.vtThumbSnap('ctabs', btns[targetTab]);
+      }
+      var W = _coW || _coPaneW();
+      if (_coSettleTmr) { clearTimeout(_coSettleTmr); _coSettleTmr = null; }
+      feedTrack.style.transition = 'transform .28s cubic-bezier(.22,.9,.32,1)';
+      feedTrack.style.transform = 'translate3d(' + (-(commitPos * W)).toFixed(1) + 'px,0,0)';
+      _coSettleTmr = setTimeout(function() {
+        _coSettleTmr = null;
+        feedTrack.style.transition = '';
+        _coPlaceCfc(commitPos);
+        window._vtFeedSwLive = false;
+      }, 290);
     }
 
     feedEl.addEventListener('touchstart', function(e) {
-      fClean();
       var app = document.getElementById('app');
-      if (!feedEl.classList.contains('on')) { fOk = false; return; }
-      if (app && (app.classList.contains('akis-full') || app.classList.contains('cm-full'))) { fOk = false; return; }
-      var _t0 = e.target;
-      if (!(_t0 && _t0.closest && _t0.closest('#feed .cpn, #feed .ctabs, #feed .fcard'))) { fOk = false; return; }
-      if (!e.touches || e.touches.length !== 1) { fOk = false; return; }
+      if (!feedEl.classList.contains('on')) { _coOk = false; return; }
+      if (app && (app.classList.contains('akis-full') || app.classList.contains('cm-full'))) { _coOk = false; return; }
+      if (!e.touches || e.touches.length !== 1) { _coOk = false; return; }
       var t = e.target;
-      if (t && t.closest && t.closest('input,textarea,select,#ctabs,#topTabs,.rad-bar,.rad-drop,#vtAkisFabWrap,.leaflet-container,[style*="overflow-x"]')) {
-        fOk = false; return;
-      }
-      fx = e.touches[0].clientX;
-      fy = e.touches[0].clientY;
-      ft = Date.now();
-      fLock = 0;
-      fOk = true;
+      if (!(t && t.closest && t.closest('#feed #feedPager, #feed .cpn, #feed .fcard'))) { _coOk = false; return; }
+      if (t.closest('input,textarea,select,#ctabs,#topTabs,.rad-drop,#vtAkisFabWrap,.leaflet-container,[style*="overflow-x"]')) { _coOk = false; return; }
+      var curPos = _coIdx.indexOf(typeof CTAB === 'number' ? CTAB : 4);
+      if (curPos < 0) { _coOk = false; return; }
+      if (_coSettleTmr) { clearTimeout(_coSettleTmr); _coSettleTmr = null; feedTrack.style.transition = ''; }
+      _coX = e.touches[0].clientX;
+      _coY = e.touches[0].clientY;
+      _coT = Date.now();
+      _coLock = 0;
+      _coDragging = false;
+      _coOk = true;
+      _coStartPos = curPos;
+      _coInTop = !!(t && t.closest && t.closest('#p_top'));
+      _coW = _coPaneW();
+      _coSyncCfcGhosts();
     }, { passive: true });
 
     feedEl.addEventListener('touchmove', function(e) {
-      if (!fOk || !e.touches || e.touches.length !== 1) return;
-      var dx = e.touches[0].clientX - fx;
-      var dy = e.touches[0].clientY - fy;
-      if (fLock === 0) {
+      if (!_coOk || !e.touches || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - _coX;
+      var dy = e.touches[0].clientY - _coY;
+      if (_coLock === 0) {
         if (Math.abs(dx) < 12 && Math.abs(dy) < 10) return;
-        if (Math.abs(dx) < 12 || Math.abs(dy) * 1.28 > Math.abs(dx)) { fLock = -1; fOk = false; return; }
+        if (Math.abs(dx) < 12 || Math.abs(dy) * 1.28 > Math.abs(dx)) { _coLock = -1; _coOk = false; return; }
         /* If inside Top 10 and swiping inward between Haftalık⇄Toplam, let inner Top 10 swipe handle it */
-        var ci0 = _coIdx.indexOf(typeof CTAB === 'number' ? CTAB : 4);
-        if (ci0 === 2) {
+        if (_coStartPos === 2 && _coInTop) {
           var bs = document.querySelectorAll('#topTabs button');
           var onTot = (bs.length >= 2 && bs[1].classList.contains('on'));
-          if ((!onTot && dx < 0) || (onTot && dx > 0)) { fLock = -1; fOk = false; return; }
+          if ((!onTot && dx < 0) || (onTot && dx > 0)) { _coLock = -1; _coOk = false; return; }
         }
-        fLock = 1;
-      }
-      if (fLock !== 1) return;
-      var ci = _coIdx.indexOf(typeof CTAB === 'number' ? CTAB : 4);
-      if (ci < 0) { fOk = false; return; }
-      var dir = dx < 0 ? 1 : -1;
-      var ni = ci + dir;
-      if (ni < 0 || ni >= _coIdx.length) {
-        /* At outer edge of Topluluk: let Ana Sayfa live swipe take over */
-        fClean(); fOk = false; return;
-      }
-      if (!fLive) {
-        var curEl = document.getElementById(_coIds[ci]);
-        var nbrEl = document.getElementById(_coIds[ni]);
-        if (!curEl || !nbrEl) { fOk = false; return; }
-        var rectC = curEl.getBoundingClientRect();
-        var rectF = feedEl.getBoundingClientRect();
-        var topOff = rectC.top - rectF.top + feedEl.scrollTop;
-        var leftOff = rectC.left - rectF.left + feedEl.scrollLeft;
-        var W = rectF.width || window.innerWidth;
-        var cfcEl = document.getElementById('cfc');
-        var cfcMode = '', cfcOrigDisp = '', cfcTop = 0, cfcH = 0, nbrTop = topOff;
-        var hasEv = (typeof nextEv === 'function' && nextEv() >= 0);
-        if (cfcEl && hasEv && ci === 1 && ni === 0) {
-          /* Duyuru -> Akış: slide #cfc out sideways with Duyuru, place Akış at its exact final Y */
-          var rCfc = cfcEl.getBoundingClientRect();
-          if (rCfc.height > 2) {
-            cfcMode = 'hide';
-            cfcOrigDisp = cfcEl.style.display;
-            cfcTop = rCfc.top - rectF.top + feedEl.scrollTop;
-            var csCfc = getComputedStyle(cfcEl);
-            cfcH = rCfc.height + (parseFloat(csCfc.marginBottom) || 0);
-            nbrTop = cfcTop;
-            cfcEl.style.transition = 'none';
-            cfcEl.style.zIndex = '2';
-            cfcEl.style.pointerEvents = 'none';
-          }
-        } else if (cfcEl && hasEv && ci === 0 && ni === 1) {
-          /* Akış -> Duyuru: slide #cfc in sideways with Duyuru at its exact final Y */
-          cfcMode = 'show';
-          cfcOrigDisp = cfcEl.style.display;
-          cfcTop = topOff;
-          cfcEl.style.position = 'absolute';
-          cfcEl.style.top = cfcTop.toFixed(1) + 'px';
-          cfcEl.style.left = leftOff.toFixed(1) + 'px';
-          cfcEl.style.width = rectC.width.toFixed(1) + 'px';
-          cfcEl.style.zIndex = '4';
-          cfcEl.style.pointerEvents = 'none';
-          cfcEl.style.transition = 'none';
-          cfcEl.style.display = 'flex';
-          cfcEl.style.transform = 'translate3d(' + (dir * W).toFixed(1) + 'px,0,0)';
-          var rCfcS = cfcEl.getBoundingClientRect();
-          var csCfcS = getComputedStyle(cfcEl);
-          cfcH = rCfcS.height + (parseFloat(csCfcS.marginBottom) || 0);
-          nbrTop = topOff + cfcH;
-        }
-        curEl.classList.remove('sw-l', 'sw-r');
-        curEl.classList.add('vt-sub-drag');
-        curEl.style.transition = 'none';
-        curEl.style.zIndex = '2';
-        nbrEl.classList.remove('sw-l', 'sw-r');
-        nbrEl.classList.add('vt-sub-drag');
-        nbrEl.style.cssText = 'display:block!important;position:absolute!important;top:' + nbrTop.toFixed(1) + 'px;left:' + leftOff.toFixed(1) + 'px;width:' + rectC.width.toFixed(1) + 'px;pointer-events:none;z-index:3;transition:none;transform:translate3d(' + (dir * W).toFixed(1) + 'px,0,0);';
-        fLive = { cur: curEl, nbr: nbrEl, dir: dir, W: W, nextTab: _coIdx[ni], cfc: cfcMode ? cfcEl : null, cfcMode: cfcMode, cfcOrigDisp: cfcOrigDisp };
-        window._vtFeedSwLive = true;
-      }
-      if (fLive) {
-        var L = fLive;
-        /* If user reversed past origin across the other side, cancel cleanly to avoid wrong neighbor */
-        if ((L.dir === 1 && dx > 12) || (L.dir === -1 && dx < -12)) {
-          L.cur.style.transform = 'translate3d(0,0,0)';
-          L.nbr.style.transform = 'translate3d(' + (L.dir * L.W).toFixed(1) + 'px,0,0)';
-          if (L.cfc) L.cfc.style.transform = (L.cfcMode === 'show') ? ('translate3d(' + (L.dir * L.W).toFixed(1) + 'px,0,0)') : 'translate3d(0,0,0)';
+        /* Outer edges: release immediately so Etkinlikler / Profil live swipe takes over */
+        if ((_coStartPos <= 0 && dx > 0) || (_coStartPos >= 3 && dx < 0)) {
+          _coLock = -1;
+          _coOk = false;
+          window._vtFeedSwLive = false;
           return;
         }
-        L.cur.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,0,0)';
-        L.nbr.style.transform = 'translate3d(' + (L.dir * L.W + dx).toFixed(1) + 'px,0,0)';
-        if (L.cfc) {
-          var _cfcX = (L.cfcMode === 'show') ? (L.dir * L.W + dx) : dx;
-          L.cfc.style.transform = 'translate3d(' + _cfcX.toFixed(1) + 'px,0,0)';
-        }
-        if (window.vtThumbDrag) {
-          var _cb = document.querySelectorAll('#ctabs button');
-          var _fromB = _cb[typeof CTAB === 'number' ? CTAB : 4];
-          var _toB = _cb[L.nextTab];
-          if (_fromB && _toB) window.vtThumbDrag('ctabs', _fromB, _toB, Math.min(1, Math.abs(dx) / (L.W || 360)));
-        }
+        _coLock = 1;
+        _coDragging = true;
+        window._vtFeedSwLive = true;
       }
-    }, { passive: true });
+      if (_coLock !== 1) return;
+      if (e.cancelable) e.preventDefault();
+      var z = parseFloat(getComputedStyle(feedEl).zoom) || 1;
+      var dxz = dx / (z || 1);
+      var clampedDx = Math.max(-_coW, Math.min(_coW, dxz));
+      var base = -(_coStartPos * _coW);
+      var rawX = base + clampedDx;
+      var minX = -(3 * _coW);
+      var tx = Math.max(minX, Math.min(0, rawX));
+      feedTrack.style.transition = 'none';
+      feedTrack.style.transform = 'translate3d(' + tx.toFixed(1) + 'px,0,0)';
+      _coApplyProgress(-tx / (_coW || 360));
+    }, { passive: false });
 
-    function fEnd(e) {
-      if (!fOk) return;
-      fOk = false;
-      if (!fLive) return;
+    function _coEnd(e) {
+      if (!_coOk && !_coDragging) return;
+      var wasDrag = _coDragging;
+      _coOk = false;
+      _coDragging = false;
+      if (!wasDrag) { window._vtFeedSwLive = false; return; }
       if (e.stopPropagation) e.stopPropagation();
-      var p = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : { clientX: fx };
-      var dx = p.clientX - fx;
-      var dt = Date.now() - ft;
-      var L = fLive;
-      var sameDir = (L.dir === 1 && dx < 0) || (L.dir === -1 && dx > 0);
-      var commit = sameDir && (Math.abs(dx) > L.W * 0.22 || (dt < 260 && Math.abs(dx) > 36));
-      var tr = 'transform .32s cubic-bezier(.22,.9,.32,1)';
-      L.cur.style.transition = tr;
-      L.nbr.style.transition = tr;
-      if (L.cfc) L.cfc.style.transition = tr;
-      if (window.vtThumbSnap) {
-        var _cbEnd = document.querySelectorAll('#ctabs button');
-        window.vtThumbSnap('ctabs', _cbEnd[commit ? L.nextTab : (typeof CTAB === 'number' ? CTAB : 4)]);
-      }
+      var p = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0] : { clientX: _coX };
+      var dx = p.clientX - _coX;
+      var dt = Date.now() - _coT;
+      var z = parseFloat(getComputedStyle(feedEl).zoom) || 1;
+      var dxz = dx / (z || 1);
+      var commit = (Math.abs(dxz) > _coW * 0.22) || (dt < 260 && Math.abs(dxz) > 36);
+      var targetPos = _coStartPos;
       if (commit) {
-        L.cur.style.transform = 'translate3d(' + (-L.dir * L.W).toFixed(1) + 'px,0,0)';
-        L.nbr.style.transform = 'translate3d(0,0,0)';
-        if (L.cfc) L.cfc.style.transform = (L.cfcMode === 'show') ? 'translate3d(0,0,0)' : ('translate3d(' + (-L.dir * L.W).toFixed(1) + 'px,0,0)');
-        var targetTab = L.nextTab;
-        fTmr = setTimeout(function() {
-          fTmr = null;
-          fClean();
-          window._vtTabNoAnim = true;
-          try { if (typeof commTab === 'function') commTab(targetTab); } finally { window._vtTabNoAnim = false; }
-        }, 330);
-      } else {
-        L.cur.style.transform = 'translate3d(0,0,0)';
-        L.nbr.style.transform = 'translate3d(' + (L.dir * L.W).toFixed(1) + 'px,0,0)';
-        if (L.cfc) L.cfc.style.transform = (L.cfcMode === 'show') ? ('translate3d(' + (L.dir * L.W).toFixed(1) + 'px,0,0)') : 'translate3d(0,0,0)';
-        fTmr = setTimeout(function() { fTmr = null; fClean(); }, 300);
+        if (dxz < 0 && _coStartPos < 3) targetPos = _coStartPos + 1;
+        else if (dxz > 0 && _coStartPos > 0) targetPos = _coStartPos - 1;
       }
+      _coFinishGesture(targetPos);
     }
-    feedEl.addEventListener('touchend', fEnd, { passive: true });
-    feedEl.addEventListener('touchcancel', fEnd, { passive: true });
+    feedEl.addEventListener('touchend', _coEnd, { passive: true });
+    feedEl.addEventListener('touchcancel', _coEnd, { passive: true });
+
+    window.addEventListener('resize', function() {
+      if (feedEl.classList.contains('on') && !_coDragging) {
+        var pos = _coIdx.indexOf(typeof CTAB === 'number' ? CTAB : 4);
+        if (pos >= 0) _coGoTab(pos, false);
+      }
+    });
+    try {
+      var _cfcElObs = document.getElementById('cfc');
+      if (_cfcElObs) {
+        var _moCfc = new MutationObserver(_coSyncCfcGhosts);
+        _moCfc.observe(_cfcElObs, { childList: true, subtree: true, characterData: true });
+      }
+      var _moCoVp = new MutationObserver(function() {
+        if (feedEl.classList.contains('on') && !_coDragging) {
+          var pos = _coIdx.indexOf(typeof CTAB === 'number' ? CTAB : 4);
+          if (pos >= 0) _coGoTab(pos, false);
+        }
+      });
+      _moCoVp.observe(feedEl, { attributes: true, attributeFilter: ['class'] });
+      var _appCoObs = document.getElementById('app');
+      if (_appCoObs) _moCoVp.observe(_appCoObs, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+    _coSyncCfcGhosts();
+    setTimeout(function() {
+      var pos = _coIdx.indexOf(typeof CTAB === 'number' ? CTAB : 4);
+      if (pos >= 0) _coGoTab(pos, false);
+    }, 0);
   }
 
   /* ── 2c. Single-strip native ViewPager for Etkinlikler (Yaklaşan ⇄ Tümü ⇄ Kayıtlılar ⇄ Takvim) ── */
