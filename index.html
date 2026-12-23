@@ -19084,8 +19084,48 @@ html #vtPostFilters.vt-has-thumb > button.on{
  window.vtPostShare=function(fid){
   var p=POSTS.find(function(x){return x.fid===fid;});if(!p)return;
   var txt='VELESBITEAM · '+p.authorName+(p.km?' ('+p.km+' km)':'')+(p.cap?' — '+p.cap:'');
-  if(navigator.share){navigator.share({title:'VELESBITEAM',text:txt,url:location.href}).catch(function(){});return;}
-  try{navigator.clipboard.writeText(txt);_toast('Gönderi bilgisi kopyalandı.');}catch(e){_toast('Paylaşılamadı.');}
+  var shareBase='https://velesbiteam-share.bluejder0007.workers.dev/p/';
+  var shareUrl=shareBase+encodeURIComponent(String(fid||''));
+  if(navigator.share){navigator.share({title:'VELESBITEAM',text:txt,url:shareUrl}).catch(function(){});return;}
+  try{navigator.clipboard.writeText(txt+' '+shareUrl);_toast('Gönderi bağlantısı kopyalandı.');}catch(e){_toast('Paylaşılamadı.');}
+ };
+
+ /* One-shot deep-link handler: ?post=<fid> opens Kulüp Akışı directly at that post */
+ window._vtDeepLinkFid=(function(){
+  try{
+   var sp=new URLSearchParams(location.search||'');
+   return sp.get('post')||'';
+  }catch(e){return '';}
+ })();
+ window.vtTryOpenDeepLinkPost=function(){
+  var fid=window._vtDeepLinkFid;
+  if(!fid||typeof POSTS==='undefined'||!Array.isArray(POSTS)||!POSTS.length)return;
+  var found=POSTS.some(function(x){return x&&x.fid===fid;});
+  if(!found)return;
+  window._vtDeepLinkFid='';
+  try{
+   var u=new URL(location.href);
+   u.searchParams.delete('post');
+   history.replaceState(null,'',u.pathname+(u.search||'')+(u.hash||''));
+  }catch(e){}
+  if(typeof window.vtAkisFullOpen==='function')window.vtAkisFullOpen();
+  setTimeout(function(){
+   var cards=document.querySelectorAll('#vtPostsList .vt-pcard');
+   var target=null;
+   for(var i=0;i<cards.length;i++){
+    if(cards[i].getAttribute('data-fid')===fid){target=cards[i];break;}
+   }
+   if(target){
+    try{target.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){target.scrollIntoView(true);}
+    var prevSh=target.style.boxShadow,prevTr=target.style.transition;
+    target.style.transition='box-shadow .35s ease';
+    target.style.boxShadow='0 0 0 3px var(--o,#f59a1b),0 10px 28px rgba(0,0,0,.35)';
+    setTimeout(function(){
+     target.style.boxShadow=prevSh||'';
+     setTimeout(function(){target.style.transition=prevTr||'';},400);
+    },2400);
+   }
+  },220);
  };
 
  window.vtPostDel=function(fid){
@@ -19206,7 +19246,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
    var badgeHtml=badgeTxt?'<span class="vt-pc-badge">'+_ic('i-bike',14)+'<span>'+_esc(badgeTxt)+'</span></span>':'';
    var locHtml=p.loc?'<span class="vt-pc-rm-loc">'+_ic('i-pin',12)+'<span>'+_esc(p.loc)+'</span></span>':'—';
    var rideHtml=p.kind==='ride'?'<div class="vt-pc-ride"><div class="vt-pc-rm"><small>Mesafe</small><b>'+(p.km?_esc(p.km)+' km':'—')+'</b></div><div class="vt-pc-rm"><small>Süre</small><b>'+(p.min?_esc(p.min)+' dk':'—')+'</b></div><div class="vt-pc-rm"><small>Rota / Yer</small><b>'+locHtml+'</b></div></div>':'';
-   return '<article class="vt-pcard'+(isWk?' week':'')+(isFounderPost?' founder':'')+'">'
+   return '<article class="vt-pcard'+(isWk?' week':'')+(isFounderPost?' founder':'')+'" data-fid="'+_esc(p.fid||'')+'">'
     +'<div class="vt-pc-hd"><div class="vt-pc-av">'+av+'</div>'
     +'<div class="vt-pc-meta"><div class="vt-pc-name">'+_esc(p.authorName||'Üye')+'</div>'
     +'<div class="vt-pc-sub">'+(badgeRole?badgeRole:'')+'<span>'+(p.kind==='ride'?'Sürüş Kartı':'Fotoğraf')+' · '+_ago(p.t)+'</span></div></div>'
@@ -19223,6 +19263,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
     +'<button type="button" class="vt-pc-btn'+(svOn?' saved':'')+'" onclick="window.vtPostSave(\''+_esc(p.fid)+'\')" aria-label="Kaydet">'+_ic('i-bookmark',19)+'</button>'
     +'</div></article>';
   }).join('');
+  if(window._vtDeepLinkFid&&typeof window.vtTryOpenDeepLinkPost==='function')setTimeout(window.vtTryOpenDeepLinkPost,60);
  }
 
  function renderHomeTeaser(){
