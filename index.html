@@ -2783,19 +2783,13 @@ OneSignalDeferred.push(async function(OneSignal) {
 </style>
 
 <style id="vbtPerfPatch">
-  /* Single-splash mode: hide duplicate in-app HTML splash so APK splash hands off straight to app *//* Prevent white flash on first paint & auth screen before JS completes */
+  /* Prevent white flash on first paint & auth screen before JS completes */
   :root:not([data-t="light"]),
   :root:not([data-t="light"]) body {
     background: #0e2518 !important;
   }
   :root:not([data-t="light"]) #app {
     background-color: #0e2518;
-  }
-  /* Android GPU & battery optimization: reduce real-time blur compositing overhead
-     while preserving existing translucent surfaces, colors, themes, and layout */
-  *:not(.vbt-keep-blur) {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
   }
   /* Pause decorative infinite animations inside inactive/off-screen ViewPager panels */
   .cpn:not(.on) *,
