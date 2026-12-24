@@ -7,11 +7,15 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#161214",
-  "theme_color": "#1b5e3b",
+  "background_color": "#0e2518",
+  "theme_color": "#0e2518",
   "lang": "tr",
   "dir": "ltr",
-  "categories": ["sports", "health", "social"],
+  "categories": [
+    "sports",
+    "health",
+    "social"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",
