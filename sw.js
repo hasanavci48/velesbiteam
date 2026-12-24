@@ -1,9 +1,12 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 /* VELESBITEAM Service Worker — Çevrimdışı önbellek & bildirim desteği */
-const CACHE_NAME = 'velesbiteam-v1.0.4';
+const CACHE_NAME = 'velesbiteam-v1.0.5';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './media.js?v=2',
+  './sesler.js',
+  './radyo.json',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
