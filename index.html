@@ -6974,7 +6974,7 @@ var RAD_CORE_STATIONS=[
 ];
 var RAD_STATIONS=RAD_CORE_STATIONS.slice();
 var RAD_IDX=0,RAD_PLAYING=false,RAD_LOADING=false,RAD_SWITCHING=false,RAD_CUSTOM=null,RAD_HLS=null;
-var RAD_DEAD={},RAD_ALT_TRIED={},RAD_AUTO_TRIES=0,RAD_CONN_TM=0,RAD_RB_BUSY=false,RAD_RB_COUNT=0,RAD_RB_MIRROR='https://de1.api.radio-browser.info';
+var RAD_DEAD={},RAD_ALT_TRIED={},RAD_REQ_SEQ=0,RAD_AUTO_TRIES=0,RAD_CONN_TM=0,RAD_RB_BUSY=false,RAD_RB_COUNT=0,RAD_RB_MIRROR='https://de1.api.radio-browser.info';
 var RAD_SYNC={title:'Velesbiteam Mix',tracks:[]},RAD_SYNC_IDX=0,RAD_PENDING_SEEK=0;
 try{
  var _rc=localStorage.getItem('v_radio_custom');
@@ -7326,20 +7326,22 @@ function radPlaySync(idx,offset){
  var p=a.play();
  if(p&&p.catch){p.catch(function(err){if(err&&err.name==='AbortError')return;RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();toast('Parça açılamadı; diğer istasyonu deneyebilirsin.')})}
 }
-function radArmConnTimer(expectedUrl){
+function radArmConnTimer(expectedUrl,seq){
  radClearConnTimer();
+ var _seq=(typeof seq==='number')?seq:RAD_REQ_SEQ;
  RAD_CONN_TM=setTimeout(function(){
   RAD_CONN_TM=0;
-  if(RAD_LOADING&&!RAD_PLAYING&&radCur().url===expectedUrl){
-   radHandleStreamFail('Zaman aşımı');
+  if(_seq===RAD_REQ_SEQ&&RAD_LOADING&&!RAD_PLAYING&&radCur().url===expectedUrl){
+   radHandleStreamFail('Zaman aşımı',_seq);
   }
- },14000);
+ },8000);
 }
-function radHandleStreamFail(reason){
+function radHandleStreamFail(reason,seq){
+ if(typeof seq==='number'&&seq!==RAD_REQ_SEQ)return;
  radClearConnTimer();
  radDestroyHls();
  var a=document.getElementById('radAudio');
- if(a){try{a.pause();a.removeAttribute('src');a.load()}catch(e){}}
+ if(a){try{a.pause()}catch(e){}}
  var cur=radCur();
  if(cur&&cur.alt&&cur.id&&!RAD_ALT_TRIED[cur.id]&&navigator.onLine){
   RAD_ALT_TRIED[cur.id]=1;
@@ -7388,12 +7390,13 @@ function radPlayCurrent(){
   var p=radCalcSyncPos();
   if(p){radPlaySync(p.idx,p.offset);return}
  }
+ var _seq=++RAD_REQ_SEQ;
  RAD_SWITCHING=true;RAD_LOADING=true;RAD_PLAYING=false;RAD_PENDING_SEEK=0;radSyncUi();
  try{a.pause()}catch(e){}
  if(s.fromApi&&s.rbUuid&&window.fetch){
   try{fetch(RAD_RB_MIRROR+'/json/url/'+encodeURIComponent(s.rbUuid),{mode:'cors'}).catch(function(){})}catch(e){}
  }
- radArmConnTimer(s.url);
+ radArmConnTimer(s.url,_seq);
  var isHls=/\.m3u8(\?|$)/i.test(s.url);
  if(isHls&&!a.canPlayType('application/vnd.apple.mpegurl')){
   radEnsureHls(function(Hls){
@@ -7420,11 +7423,12 @@ function radPlayCurrent(){
  a.src=s.url;
  a.load();
  var pr=a.play();
- if(pr&&pr.catch){pr.catch(function(err){if(err&&err.name==='AbortError')return;radHandleStreamFail('Oynatma hatası')})}
+ if(pr&&pr.catch){pr.catch(function(err){if(_seq!==RAD_REQ_SEQ)return;if(err&&err.name==='AbortError')return;radHandleStreamFail('Oynatma hatası',_seq)})}
 }
 function radToggle(){
  var a=document.getElementById('radAudio');if(!a)return;
  if(RAD_PLAYING||RAD_LOADING){
+  RAD_REQ_SEQ++;
   radClearConnTimer();
   radDestroyHls();
   a.pause();a.removeAttribute('src');a.load();
@@ -7483,7 +7487,7 @@ function applyRadioPlaylist(j){
  a.addEventListener('pause',function(){radClearConnTimer();if(RAD_SWITCHING)return;if(!a.ended){RAD_PLAYING=false;RAD_LOADING=false;radSyncUi();radMediaSession()}});
  a.addEventListener('ended',function(){radClearConnTimer();var s=radCur();if(s.isSync&&RAD_SYNC.tracks.length){radPlaySync(RAD_SYNC_IDX+1,0)}else{RAD_SWITCHING=false;RAD_PLAYING=false;RAD_LOADING=false;radSyncUi()}});
  a.addEventListener('waiting',function(){if(RAD_PLAYING||RAD_LOADING){RAD_LOADING=true;radSyncUi()}});
- a.addEventListener('error',function(){if(RAD_SWITCHING||RAD_PLAYING||RAD_LOADING){radHandleStreamFail('Akış hatası')}});
+ a.addEventListener('error',function(){if(!a.getAttribute('src'))return;if(RAD_SWITCHING||RAD_PLAYING||RAD_LOADING){radHandleStreamFail('Akış hatası',RAD_REQ_SEQ)}});
  window.addEventListener('online',radSyncUi);
  window.addEventListener('offline',function(){if(RAD_PLAYING)radToggle();else radSyncUi()});
  document.addEventListener('click',function(e){var w=document.getElementById('radWrap');if(w&&!w.contains(e.target))w.classList.remove('open');var pp=document.getElementById('radPop'),hb=document.getElementById('whRadHub');if(pp&&pp.classList.contains('on')&&!pp.contains(e.target)&&(!hb||!hb.contains(e.target)))pp.classList.remove('on')});
