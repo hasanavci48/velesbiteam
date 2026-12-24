@@ -2782,6 +2782,13 @@ OneSignalDeferred.push(async function(OneSignal) {
 </style>
 
 <style id="vbtPerfPatch">
+  /* Single-splash mode: hide duplicate in-app HTML splash so APK splash hands off straight to app */
+  #splash {
+    display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
   /* Android GPU & battery optimization: reduce real-time blur compositing overhead
      while preserving existing translucent surfaces, colors, themes, and layout */
   *:not(.vbt-keep-blur) {
@@ -20635,6 +20642,9 @@ html #vtPostFilters.vt-has-thumb > button.on{
     if(document.body) document.body.classList.add('vbt-bg');
   }, {passive:true});
   window.addEventListener('pageshow', syncBgState, {passive:true});
+  var _sp=document.getElementById('splash');
+  if(_sp)_sp.classList.add('off');
+  if(window._SP_TM){try{clearTimeout(window._SP_TM)}catch(e){}}
   syncBgState();
 })();
 </script>
