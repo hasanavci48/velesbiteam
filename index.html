@@ -2,6 +2,7 @@
 <html lang="tr"><head>
 <script>window.VBT_AUD=window.VBT_AUD||{};window.VBT_MEDIA=window.VBT_MEDIA||{};</script>
 <script src="./sesler.js"></script>
+<script src="./media.js?v=2"></script>
 <script id="vbtThemeBoot">(function(){try{var t=localStorage.getItem('vt')||'dark';document.documentElement.dataset.t=t;}catch(e){document.documentElement.dataset.t='dark';}})();</script>
 <script>
 /* Güvenlik ağı: uygulama başlamazsa beyaz ekran yerine nedenini göster */
@@ -8280,7 +8281,7 @@ function cmSyncPrev(){
  var sample=(inp&&inp.value.trim())||(lang==='en'?'Sample: Ride at 08:00 tomorrow! 🚴':'Örnek: Yarın 08:00\'de sürüşteyiz! 🚴');
  pv.innerHTML='<div class="cmb own'+bcls+'"><div class="cmt'+scls+spcls+'">'+esc(sample)+'</div></div>';
 }
-function syncMascotIcons(force){var d=document.documentElement.dataset,sel=d.fan==='1'?'.mv-f':(d.t==='tr'?'.mv-tr':(d.t==='bjk'?'.mv-bjk':(d.t==='fb'?'.mv-fb':'.mv-n')));var mImg=document.querySelector('#velesbit-actor '+sel)||document.querySelector('#velesbit-actor .mv-n');if(mImg&&mImg.src){['cmSparkImg','cmsMascHd','cmsMascEm','cmFloatLogo','cmEdgeMini'].forEach(function(id){var el=document.getElementById(id);if(el&&(force||!el.src))el.src=mImg.src;});}}
+function syncMascotIcons(force){var d=document.documentElement.dataset,ak=d.fan==='1'?'mv_f':(d.t==='tr'?'mv_tr':(d.t==='bjk'?'mv_bjk':(d.t==='fb'?'mv_fb':'mv_n'))),sel='.'+ak.replace('_','-');var mImg=document.querySelector('#velesbit-actor '+sel)||document.querySelector('#velesbit-actor .mv-n');var vm=window.VBT_MEDIA||{};var mSrc=(mImg&&mImg.getAttribute('src'))||vm[ak]||vm.mv_n||'';if(mImg&&!mImg.getAttribute('src')&&mSrc)mImg.setAttribute('src',mSrc);if(mSrc){['cmSparkImg','cmsMascHd','cmsMascEm','cmFloatLogo','cmEdgeMini'].forEach(function(id){var el=document.getElementById(id);if(el&&(force||!el.getAttribute('src')))el.setAttribute('src',mSrc);});}}
 syncMascotIcons();
 function cmSheetOpen(){var s=document.getElementById('cmSheet');if(!s)return;if(s.parentElement!==document.body)document.body.appendChild(s);if(typeof vtBotCloseSheet==='function')try{vtBotCloseSheet();}catch(e){}var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';c.scrollTop=0;}var q=document.getElementById('cmsQuick');if(q)q.scrollLeft=0;var e=document.getElementById('cmsEms');if(e)e.scrollLeft=0;try{syncMascotIcons();}catch(err){}try{cmSyncPrev();}catch(err){}s.classList.add('on');}
 function cmSheetClose(){var s=document.getElementById('cmSheet');if(!s)return;var c=s.querySelector('.cms-card');if(c){c.style.transition='';c.style.transform='';}s.classList.remove('on')}
@@ -9788,10 +9789,13 @@ try{var _wb=localStorage.getItem('v_wh_bike');if(_wb==='f'||_wb==='tr'||_wb==='b
  for(var ci=0;ci<6;ci++)VG.clouds.push({x:Math.random(),y:0.08+Math.random()*0.26,w:42+Math.random()*46,s:0.4+Math.random()*0.6});
  for(var li=0;li<4;li++)VG.lamps.push({x:li*0.32+0.12});
  for(var wi=0;wi<10;wi++)VG.windLines.push({x:Math.random(),y:0.15+Math.random()*0.55,len:24+Math.random()*36});
- var bMap=[['vgBkN','.mv-n'],['vgBkF','.mv-f'],['vgBkTR','.mv-tr'],['vgBkBJK','.mv-bjk'],['vgBkFB','.mv-fb']];
+ var bMap=[['vgBkN','.mv-n','mv_n'],['vgBkF','.mv-f','mv_f'],['vgBkTR','.mv-tr','mv_tr'],['vgBkBJK','.mv-bjk','mv_bjk'],['vgBkFB','.mv-fb','mv_fb']];
+ var _vmB=window.VBT_MEDIA||{};
  bMap.forEach(function(it){
   var btn=document.getElementById(it[0]),srcImg=document.querySelector('#velesbit-visual '+it[1]);
-  if(btn&&srcImg&&srcImg.src){var im=btn.querySelector('img');if(im)im.src=srcImg.src;}
+  var bSrc=(srcImg&&srcImg.getAttribute('src'))||_vmB[it[2]]||'';
+  if(srcImg&&!srcImg.getAttribute('src')&&bSrc)srcImg.setAttribute('src',bSrc);
+  if(btn&&bSrc){var im=btn.querySelector('img');if(im)im.setAttribute('src',bSrc);}
  });
 })();
 function vgSetWhMsg(txt,col,dur){VG.whMsg=txt;VG.whMsgCol=col||'#fde047';VG.whMsgT=dur||55;}
@@ -10211,7 +10215,7 @@ function vgGetRearSkin(rImg,kind){
  }catch(e){return rImg;}
 }
 function vgDrawRearMascot(ctx,bx,by,dpr,rad,night){
- var rImg=document.getElementById('vgRearImg');
+ var rImg=document.getElementById('vgRearImg');if(rImg&&!rImg.getAttribute('src')&&window.VBT_MEDIA&&window.VBT_MEDIA.vg_rear)rImg.setAttribute('src',window.VBT_MEDIA.vg_rear);
  ctx.save();
  ctx.translate(bx,by);
  ctx.rotate(rad);
@@ -20643,5 +20647,5 @@ html #vtPostFilters.vt-has-thumb > button.on{
   syncBgState();
 })();
 </script>
-<script src="./media.js" defer></script>
+
 </body></html>
