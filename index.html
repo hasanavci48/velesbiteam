@@ -6941,36 +6941,29 @@ function installApp(){if(dp){dp.prompt();dp=null}else toast('Tarayıcı menüsü
 
 /* ===== CANLI RADYO + RADIO BROWSER API + radio.json SENKRON LİSTE ===== */
 var RAD_CORE_STATIONS=[
- {id:'trpop',name:'Fenomen Türk',tag:'Türkçe Pop',url:'https://listen.radyofenomen.com/fenomenturk/128/icecast.audio'},
  {id:'trslow',name:'JoyTürk',tag:'Türkçe Slow',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK.mp3'},
  {id:'superfm',name:'Süper FM',tag:'Türkçe Pop',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM128AAC.aac',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM.mp3'},
- {id:'nr1slow',name:'Number1 Türk Slow',tag:'Türkçe Slow',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/NUMBER1TURK_SLOWAAC.aac'},
- {id:'nr190',name:'Number1 Türk 90\'lar',tag:'90\'lar Türkçe Pop',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/NUMBER1TURK_90LARAAC.aac'},
  {id:'super2',name:'Süper 2',tag:'Türkçe Pop & 90\'lar',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER2_SC',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER2.mp3'},
+ {id:'trtfm',name:'TRT FM',tag:'Türkçe Pop & Karma',url:'https://trt.radyotvonline.net/trtfm'},
+ {id:'alemfm',name:'Alem FM',tag:'Türkçe Pop',url:'https://turkmedya.radyotvonline.net/alemfmaac'},
  {id:'powerturk',name:'PowerTürk',tag:'Türkçe Pop',url:'https://live.powerapp.com.tr/powerturk/mpeg/icecast.audio'},
- {id:'powerfm',name:'Power FM',tag:'Yabancı Hit',url:'https://powerfm.listenpowerapp.com/powerfm/mpeg/icecast.audio'},
- {id:'powerpop',name:'Power Pop',tag:'Pop & Hit',url:'https://powerpop.listenpowerapp.com/powerpop/mpeg/icecast.audio'},
- {id:'pop',name:'Radyo Fenomen',tag:'Pop & Hit',url:'https://listen.radyofenomen.com/fenomen/128/icecast.audio'},
- {id:'trakustik',name:'Fenomen Akustik',tag:'Türkçe Akustik',url:'https://listen.radyofenomen.com/fenomenakustik/128/icecast.audio'},
- {id:'trmix',name:'Fenomen Karışık',tag:'Türkçe & Yabancı',url:'https://listen.radyofenomen.com/fenomenkarisik/128/icecast.audio'},
- {id:'fdans',name:'Fenomen Dans',tag:'Tempo & Sürüş',url:'https://listen.radyofenomen.com/fenomendans/128/icecast.audio'},
- {id:'trrap',name:'Fenomen Türkçe Rap',tag:'Türkçe Rap',url:'https://listen.radyofenomen.com/fenomenturkrap/128/icecast.audio'},
- {id:'fenomenrap',name:'Radyo Fenomen Rap',tag:'Rap & Hip-Hop',url:'https://listen.radyofenomen.com/fenomenrap/128/icecast.audio'},
+ {id:'kralpop',name:'Kral Pop',tag:'Türkçe Pop',url:'https://dygedge2.radyotvonline.net/kralpop/playlist.m3u8'},
+ {id:'radyod',name:'Radyo D',tag:'Türkçe Pop',url:'https://moondigitaledge.radyotvonline.net/radyod/playlist.m3u8'},
  {id:'metrofm',name:'Metro FM',tag:'Yabancı Hit',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM.mp3'},
  {id:'joyfm',name:'Joy FM',tag:'Chill & Yabancı Slow',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM_SC'},
- {id:'groove',name:'Groove Salad',tag:'Chill & Tempo',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
- {id:'nightride',name:'Nightride FM',tag:'Gece Sürüşü',url:'https://stream.nightride.fm/nightride.mp3'},
- {id:'paradise',name:'Radio Paradise',tag:'Rock & Pop',url:'https://stream.radioparadise.com/aac-128'},
- {id:'u80s',name:'Underground 80s',tag:'Retro 80\'ler',url:'https://ice2.somafm.com/u80s-256-mp3'},
  {id:'mydonose',name:'Radio Mydonose',tag:'Yabancı Pop & Dans',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_MYDONOSE.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_MYDONOSE_SC'},
  {id:'virgin',name:'Virgin Radio Türkiye',tag:'Yabancı Hit',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC'},
  {id:'mydonoseturk',name:'Mydonose Türk',tag:'Türkçe Pop & Dans',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/MYDONOSE_TURK.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/MYDONOSE_TURK_SC'},
  {id:'retroturk',name:'Retro Türk',tag:'Türkçe Klasikler',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/RETROTURK.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/RETROTURK_SC'},
- {id:'pop90',name:'Pop90',tag:'90\'lar Türkçe Pop',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/POP90.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/POP90_SC'},
+ {id:'pop90',name:'Pop90',tag:'90\'lar Türkçe Pop',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/POP90_SC'},
  {id:'jtakustik',name:'JoyTürk Akustik',tag:'Türkçe Akustik',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_AKUSTIK.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_AKUSTIK_SC'},
  {id:'jtrock',name:'JoyTürk Rock',tag:'Türkçe Rock',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC'},
  {id:'joyjazz',name:'Joy Jazz',tag:'Caz',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_JAZZ.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_JAZZ_SC'},
- {id:'borusan',name:'Borusan Klasik',tag:'Klasik Müzik',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/BORUSAN_KLASIK.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/BORUSAN_KLASIK_SC'}
+ {id:'borusan',name:'Borusan Klasik',tag:'Klasik Müzik',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/BORUSAN_KLASIK.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/BORUSAN_KLASIK_SC'},
+ {id:'groove',name:'Groove Salad',tag:'Chill & Tempo',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
+ {id:'nightride',name:'Nightride FM',tag:'Gece Sürüşü',url:'https://stream.nightride.fm/nightride.mp3'},
+ {id:'paradise',name:'Radio Paradise',tag:'Rock & Pop',url:'https://stream.radioparadise.com/aac-128'},
+ {id:'u80s',name:'Underground 80s',tag:'Retro 80\'ler',url:'https://ice2.somafm.com/u80s-256-mp3'}
 ];
 var RAD_STATIONS=RAD_CORE_STATIONS.slice();
 var RAD_IDX=0,RAD_PLAYING=false,RAD_LOADING=false,RAD_SWITCHING=false,RAD_CUSTOM=null,RAD_HLS=null;
@@ -7509,6 +7502,35 @@ function applyRadioPlaylist(j){
  if(location.protocol.indexOf('http')===0&&window.fetch){
   var ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(function(){ac.abort()},3500):0;
   fetch('./radio.json',{cache:'no-cache',signal:ac?ac.signal:undefined}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){clearTimeout(tm);applyRadioPlaylist(j)}).catch(function(){clearTimeout(tm)});
+ }
+ function radApplyExternalList(list){
+  if(!Array.isArray(list)||!list.length)return;
+  var clean=[];
+  list.forEach(function(x){
+   if(!x||!x.name||!x.url||!/^https:\/\//i.test(String(x.url)))return;
+   var o={id:String(x.id||('ext_'+clean.length)),name:String(x.name),tag:String(x.tag||'Canlı Radyo'),url:String(x.url)};
+   if(x.alt&&/^https:\/\//i.test(String(x.alt)))o.alt=String(x.alt);
+   clean.push(o);
+  });
+  if(!clean.length)return;
+  var curId=(radCur()&&radCur().id)||'';
+  var extras=RAD_STATIONS.filter(function(x){return x&&!x.isSync&&(x.fromApi||x.id==='custom'||String(x.id||'').indexOf('fb_')===0)});
+  var sync=RAD_STATIONS.filter(function(x){return x&&x.isSync});
+  var seen={};
+  clean.forEach(function(x){seen[x.id]=1});
+  var merged=clean.slice();
+  extras.forEach(function(x){if(!seen[x.id]){seen[x.id]=1;merged.push(x)}});
+  sync.forEach(function(x){merged.push(x)});
+  RAD_CORE_STATIONS=clean.slice();
+  RAD_STATIONS=merged;
+  if(curId){var ni=RAD_STATIONS.findIndex(function(x){return x.id===curId});RAD_IDX=ni>=0?ni:0}
+  else if(RAD_IDX>=RAD_STATIONS.length)RAD_IDX=0;
+  if(typeof radSyncUi==='function')radSyncUi();
+ }
+ try{var _rj=localStorage.getItem('v_radyo_json_cache');if(_rj)radApplyExternalList(JSON.parse(_rj))}catch(e){}
+ if(location.protocol.indexOf('http')===0&&window.fetch&&navigator.onLine){
+  var rc=typeof AbortController!=='undefined'?new AbortController():null,rtm=rc?setTimeout(function(){rc.abort()},3500):0;
+  fetch('./radyo.json',{cache:'no-cache',signal:rc?rc.signal:undefined}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()}).then(function(j){clearTimeout(rtm);if(Array.isArray(j)&&j.length){try{localStorage.setItem('v_radyo_json_cache',JSON.stringify(j))}catch(e){}radApplyExternalList(j)}}).catch(function(){clearTimeout(rtm)});
  }
 })();
 
