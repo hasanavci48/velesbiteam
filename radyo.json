@@ -1,0 +1,153 @@
+[
+  {
+    "id": "trslow",
+    "name": "JoyTürk",
+    "tag": "Türkçe Slow",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK.mp3"
+  },
+  {
+    "id": "superfm",
+    "name": "Süper FM",
+    "tag": "Türkçe Pop",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM128AAC.aac",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM.mp3"
+  },
+  {
+    "id": "super2",
+    "name": "Süper 2",
+    "tag": "Türkçe Pop & 90'lar",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER2_SC",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER2.mp3"
+  },
+  {
+    "id": "trtfm",
+    "name": "TRT FM",
+    "tag": "Türkçe Pop & Karma",
+    "url": "https://trt.radyotvonline.net/trtfm"
+  },
+  {
+    "id": "alemfm",
+    "name": "Alem FM",
+    "tag": "Türkçe Pop",
+    "url": "https://turkmedya.radyotvonline.net/alemfmaac"
+  },
+  {
+    "id": "powerturk",
+    "name": "PowerTürk",
+    "tag": "Türkçe Pop",
+    "url": "https://live.powerapp.com.tr/powerturk/mpeg/icecast.audio"
+  },
+  {
+    "id": "kralpop",
+    "name": "Kral Pop",
+    "tag": "Türkçe Pop",
+    "url": "https://dygedge2.radyotvonline.net/kralpop/playlist.m3u8"
+  },
+  {
+    "id": "radyod",
+    "name": "Radyo D",
+    "tag": "Türkçe Pop",
+    "url": "https://moondigitaledge.radyotvonline.net/radyod/playlist.m3u8"
+  },
+  {
+    "id": "metrofm",
+    "name": "Metro FM",
+    "tag": "Yabancı Hit",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM.mp3"
+  },
+  {
+    "id": "joyfm",
+    "name": "Joy FM",
+    "tag": "Chill & Yabancı Slow",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_FM_SC"
+  },
+  {
+    "id": "mydonose",
+    "name": "Radio Mydonose",
+    "tag": "Yabancı Pop & Dans",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_MYDONOSE.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_MYDONOSE_SC"
+  },
+  {
+    "id": "virgin",
+    "name": "Virgin Radio Türkiye",
+    "tag": "Yabancı Hit",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC"
+  },
+  {
+    "id": "mydonoseturk",
+    "name": "Mydonose Türk",
+    "tag": "Türkçe Pop & Dans",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/MYDONOSE_TURK.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/MYDONOSE_TURK_SC"
+  },
+  {
+    "id": "retroturk",
+    "name": "Retro Türk",
+    "tag": "Türkçe Klasikler",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RETROTURK.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/RETROTURK_SC"
+  },
+  {
+    "id": "pop90",
+    "name": "Pop90",
+    "tag": "90'lar Türkçe Pop",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/POP90_SC"
+  },
+  {
+    "id": "jtakustik",
+    "name": "JoyTürk Akustik",
+    "tag": "Türkçe Akustik",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_AKUSTIK.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_AKUSTIK_SC"
+  },
+  {
+    "id": "jtrock",
+    "name": "JoyTürk Rock",
+    "tag": "Türkçe Rock",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOYTURK_ROCK_SC"
+  },
+  {
+    "id": "joyjazz",
+    "name": "Joy Jazz",
+    "tag": "Caz",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_JAZZ.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_JAZZ_SC"
+  },
+  {
+    "id": "borusan",
+    "name": "Borusan Klasik",
+    "tag": "Klasik Müzik",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/BORUSAN_KLASIK.mp3",
+    "alt": "https://playerservices.streamtheworld.com/api/livestream-redirect/BORUSAN_KLASIK_SC"
+  },
+  {
+    "id": "groove",
+    "name": "Groove Salad",
+    "tag": "Chill & Tempo",
+    "url": "https://ice1.somafm.com/groovesalad-128-mp3"
+  },
+  {
+    "id": "nightride",
+    "name": "Nightride FM",
+    "tag": "Gece Sürüşü",
+    "url": "https://stream.nightride.fm/nightride.mp3"
+  },
+  {
+    "id": "paradise",
+    "name": "Radio Paradise",
+    "tag": "Rock & Pop",
+    "url": "https://stream.radioparadise.com/aac-128"
+  },
+  {
+    "id": "u80s",
+    "name": "Underground 80s",
+    "tag": "Retro 80'ler",
+    "url": "https://ice2.somafm.com/u80s-256-mp3"
+  }
+]
