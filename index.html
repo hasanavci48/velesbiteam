@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head>
+<script id="vbtThemeBoot">(function(){try{var t=localStorage.getItem('vt')||'dark';document.documentElement.dataset.t=t;}catch(e){document.documentElement.dataset.t='dark';}})();</script>
 <script>
 /* Güvenlik ağı: uygulama başlamazsa beyaz ekran yerine nedenini göster */
 (function(){var errs=[];
@@ -2783,6 +2784,14 @@ OneSignalDeferred.push(async function(OneSignal) {
 
 <style id="vbtPerfPatch">
   /* Single-splash mode: hide duplicate in-app HTML splash so APK splash hands off straight to app */
+  /* Prevent white flash on first paint & auth screen before JS completes */
+  :root:not([data-t="light"]),
+  :root:not([data-t="light"]) body {
+    background: #0e2518 !important;
+  }
+  :root:not([data-t="light"]) #app {
+    background-color: #0e2518;
+  }
   #splash {
     display: none !important;
     opacity: 0 !important;
