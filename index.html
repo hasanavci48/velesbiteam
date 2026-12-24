@@ -2784,7 +2784,24 @@ OneSignalDeferred.push(async function(OneSignal) {
 
 <style id="vbtPerfPatch">
   /* Single-splash mode: hide duplicate in-app HTML splash so APK splash hands off straight to app */
-  /* Prevent white flash on first paint & auth screen before JS completes */
+  /* Solid logo-free boot curtain */
+  #vbtCurtain {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #0e2518;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+    pointer-events: auto;
+  }
+  :root[data-t="light"] #vbtCurtain {
+    background: #f6f8f7;
+  }
+  #vbtCurtain.hide {
+    opacity: 0;
+    pointer-events: none;
+  }
+    /* Prevent white flash on first paint & auth screen before JS completes */
   :root:not([data-t="light"]),
   :root:not([data-t="light"]) body {
     background: #0e2518 !important;
@@ -2833,6 +2850,7 @@ OneSignalDeferred.push(async function(OneSignal) {
   }
 </style>
 </head><body>
+<div id="vbtCurtain" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
 <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.5 2.5 4.5-5"/></symbol>
@@ -20654,6 +20672,23 @@ html #vtPostFilters.vt-has-thumb > button.on{
   var _sp=document.getElementById('splash');
   if(_sp)_sp.classList.add('off');
   if(window._SP_TM){try{clearTimeout(window._SP_TM)}catch(e){}}
+  function hideCurtain(){
+    var c=document.getElementById('vbtCurtain');
+    if(!c||c.classList.contains('hide'))return;
+    c.classList.add('hide');
+    setTimeout(function(){if(c&&c.parentNode)c.parentNode.removeChild(c)},260);
+  }
+  if(document.readyState==='complete'){
+    requestAnimationFrame(function(){requestAnimationFrame(hideCurtain)});
+  }else if(document.readyState==='interactive'){
+    setTimeout(hideCurtain,120);
+  }else{
+    document.addEventListener('DOMContentLoaded',function(){
+      requestAnimationFrame(function(){requestAnimationFrame(hideCurtain)});
+    },{once:true});
+  }
+  window.addEventListener('load',function(){setTimeout(hideCurtain,60)},{once:true});
+  setTimeout(hideCurtain,1200);
   syncBgState();
 })();
 </script>
