@@ -2780,6 +2780,42 @@ OneSignalDeferred.push(async function(OneSignal) {
 .hkp-btn b{font-size:12.5px;opacity:.9}
 .hkp-tot{font-size:11.5px;opacity:.68;text-align:center}
 </style>
+
+<style id="vbtPerfPatch">
+  /* Android GPU & battery optimization: reduce real-time blur compositing overhead
+     while preserving existing translucent surfaces, colors, themes, and layout */
+  *:not(.vbt-keep-blur) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  /* Pause decorative infinite animations inside inactive/off-screen ViewPager panels */
+  .cpn:not(.on) *,
+  .cpn:not(.on) *::before,
+  .cpn:not(.on) *::after {
+    animation-play-state: paused !important;
+  }
+  /* Pause ALL decorative animations when app is in background (audio/radio/GPS untouched) */
+  body.vbt-bg *,
+  body.vbt-bg *::before,
+  body.vbt-bg *::after {
+    animation-play-state: paused !important;
+  }
+  /* Avoid holding excessive GPU layer memory */
+  .cpn:not(.on) * {
+    will-change: auto !important;
+  }
+  /* Smoother tap response on mobile */
+  a, button, [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
 </head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
@@ -20586,6 +20622,20 @@ html #vtPostFilters.vt-has-thumb > button.on{
     var _lgQ = document.getElementById('login');
     if (_lgQ) _moQuiet.observe(_lgQ, { attributes: true, attributeFilter: ['class'] });
   } catch (e) {}
+})();
+</script>
+
+<script id="vbtPerfJs">
+(function(){
+  function syncBgState(){
+    if(document.body) document.body.classList.toggle('vbt-bg', !!document.hidden);
+  }
+  document.addEventListener('visibilitychange', syncBgState, {passive:true});
+  window.addEventListener('pagehide', function(){
+    if(document.body) document.body.classList.add('vbt-bg');
+  }, {passive:true});
+  window.addEventListener('pageshow', syncBgState, {passive:true});
+  syncBgState();
 })();
 </script>
 </body></html>
