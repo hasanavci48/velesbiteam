@@ -34,7 +34,7 @@ setTimeout(check,22000);
 })();
 </script>
 <meta charset="utf-8">
-<meta name="theme-color" content="#f59a1b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f59a1b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>VELESBITEAM</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="application-name" content="VELESBITEAM"><meta name="apple-mobile-web-app-title" content="VELESBITEAM"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2840,6 +2840,24 @@ OneSignalDeferred.push(async function(OneSignal) {
     box-shadow: 0 0 60px rgba(0, 0, 0, 0.65);
   }
 }
+
+#app, .scr { touch-action: pan-y; }
+.prof-fam-card{display:none;margin:0 0 12px;padding:11px 13px;border-radius:16px;background:color-mix(in srgb,var(--card) 92%,transparent);border:1px solid color-mix(in srgb,var(--o) 26%,rgba(255,255,255,.1));box-shadow:0 6px 20px rgba(0,0,0,.18);cursor:pointer;transition:transform .16s ease,border-color .16s ease}
+.prof-fam-card.on{display:block}
+.prof-fam-card:active{transform:scale(.985)}
+.prof-fam-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.prof-fam-left{display:flex;align-items:center;gap:10px;min-width:0}
+.prof-fam-avs{display:flex;align-items:center;flex:none}
+.prof-fam-av{width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:linear-gradient(135deg,#1f7a4c,#0f4d2e);border:2px solid var(--card,#131f18);box-shadow:0 2px 6px rgba(0,0,0,.3);margin-left:-9px;flex:none}
+.prof-fam-av:first-child{margin-left:0}
+.prof-fam-av img{width:100%;height:100%;object-fit:cover;display:block}
+.prof-fam-title{font-size:13.5px;font-weight:800;color:var(--t);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.prof-fam-cnt{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--o) 18%,transparent);color:var(--o);border:1px solid color-mix(in srgb,var(--o) 34%,transparent)}
+.prof-fam-chev{width:17px;height:17px;color:var(--m);flex:none}
+.prof-fam-pills{display:flex;align-items:center;gap:6px;margin-top:9px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+.prof-fam-pills::-webkit-scrollbar{display:none}
+.prof-fam-pill{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--t);background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--o) 22%,rgba(255,255,255,.09));white-space:nowrap}
+.prof-fam-pill b{color:var(--o);font-weight:800}
 </style>
 </head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -3161,6 +3179,7 @@ OneSignalDeferred.push(async function(OneSignal) {
  <h2 id="uname">Üye</h2>
  <div class="prof-hub" id="profHub"></div>
  <div class="prof-bio-card" id="profBioCard"></div>
+ <div class="prof-fam-card" id="profFamCard" role="button" tabindex="0" onclick="go('family')" aria-label="Aile üyeleri"></div>
  <div id="admCard" style="display:none;margin:0 0 14px"><button type="button" class="mrow" style="border:1.5px solid var(--o);border-radius:14px;width:100%;font-weight:800" onclick="admOpen()"><svg class="ic"><use href="#i-pin-shield"/></svg><span class="ml">Yönetici Paneli</span><svg class="ic ch"><use href="#i-chev"/></svg></button></div>
  <div id="profPostsBox" class="vt-pp-box" style="display:none"></div>
  <button type="button" class="mrow" id="vtTourReplayBtn" onclick="window.vtStartTour(true)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg><span class="ml">Tanıtım Turunu Göster</span><svg class="ic ch"><use href="#i-chev"/></svg></button>
@@ -7747,15 +7766,16 @@ var FM=ld('vfam'),famIdx=-1,FF={f_rel:'rel',f_mail:'mail',f_n:'n',f_s:'s',f_ph:'
 var FAM_AV='';
 function syncFamAvUi(){var im=document.getElementById('favi'),ic=document.getElementById('favp');if(!im||!ic)return;if(FAM_AV){im.src=FAM_AV;im.style.display='block';ic.style.display='none'}else{im.removeAttribute('src');im.style.display='none';ic.style.display='block'}}
 (function(){var inp=document.getElementById('favf');if(!inp)return;inp.addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;if(!f.type.match(/^image\//)){toast('Lütfen bir fotoğraf seçin.');return}var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var c=document.createElement('canvas'),max=320,scale=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);FAM_AV=c.toDataURL('image/jpeg',.72);syncFamAvUi()};img.src=r.result};r.readAsDataURL(f)})})();
-function renderFam(){var h='';if(!FM.length)h=emp(tr('Henüz aile üyesi yok.'));
+function renderProfFamStrip(){var box=document.getElementById('profFamCard');if(!box)return;var list=(typeof FM!=='undefined'&&Array.isArray(FM))?FM:[];if(!list.length){box.classList.remove('on');box.innerHTML='';return;}var avH='';var shown=list.slice(0,5);shown.forEach(function(m){var ini=((m.n||'').trim().charAt(0)||'?').toUpperCase();avH+='<span class="prof-fam-av">'+(m.avatar?'<img src="'+esc(m.avatar)+'" alt="">':esc(ini))+'</span>';});if(list.length>5)avH+='<span class="prof-fam-av">+'+(list.length-5)+'</span>';var pills='';list.forEach(function(m){var fn=((m.n||'')+' '+(m.s||'')).trim()||'?';var rel=m.rel?('<b>'+esc(tr(m.rel))+'</b> · '):'';pills+='<span class="prof-fam-pill">'+rel+esc(fn)+'</span>';});box.innerHTML='<div class="prof-fam-top"><div class="prof-fam-left"><div class="prof-fam-avs">'+avH+'</div>'+'<span class="prof-fam-title">'+esc(tr('Aile'))+' <span class="prof-fam-cnt">'+list.length+' '+esc(tr('üye'))+'</span></span></div>'+'<svg class="ic prof-fam-chev" aria-hidden="true"><use href="#i-chev"/></svg></div>'+'<div class="prof-fam-pills">'+pills+'</div>';box.classList.add('on');}
+function renderFam(){try{renderProfFamStrip();}catch(e){}var h='';if(!FM.length)h=emp(tr('Henüz aile üyesi yok.'));
  FM.forEach(function(m,i){var avH='<span class="fam-av">'+(m.avatar?'<img src="'+esc(m.avatar)+'" alt="">':'<svg class="ic" aria-hidden="true"><use href="#i-user-duo"/></svg>')+'</span>';h+='<div class="rr" onclick="openFam('+i+')" style="cursor:pointer"><div class="fam-row-l">'+avH+'<div style="min-width:0"><b style="min-width:0;font-size:17px">'+esc((m.n+' '+m.s).trim())+'</b>'+(m.rel?'<small>'+tr(m.rel)+'</small>':'')+(m.ph?'<small>'+esc(m.ph)+'</small>':'')+'</div></div><button onclick="event.stopPropagation();delFam('+i+')">'+tr('Sil')+'</button></div>'});
  document.getElementById('famlist').innerHTML=h}
 function openFam(i){famIdx=i;var m=i>=0?FM[i]:{};Object.keys(FF).forEach(function(id){document.getElementById(id).value=m[FF[id]]||(id==='f_club'&&i<0?'velesbiteam':'')});FAM_AV=m.avatar||'';var favf=document.getElementById('favf');if(favf)favf.value='';syncFamAvUi();go('famform')}
 function saveFam(){var m={},miss=null;Object.keys(FF).forEach(function(id){var v=document.getElementById(id).value.trim();m[FF[id]]=v;if(!v&&!miss)miss=id;});if(miss){toast('Lütfen tüm aile üyesi bilgilerini doldurun.');var el=document.getElementById(miss==='f_dob'?'f_dobPickBtn':miss);if(el&&el.focus)el.focus();return}
  if(FAM_AV)m.avatar=FAM_AV;
  if(famIdx>=0){var old=FM[famIdx];FM[famIdx]=m;if(!sv('vfam',FM)){FM[famIdx]=old;return}}else{FM.push(m);if(!sv('vfam',FM)){FM.pop();return}}
- toast('Aile üyesi kaydedildi.');go('family')}
-function delFam(i){window.vtConfirmAction(tr('Bu aile üyesi silinsin mi?'),function(){var old=FM.splice(i,1)[0];if(!sv('vfam',FM)){FM.splice(i,0,old);return}renderFam()},{title:tr('Aile üyesi sil'),ok:tr('Sil'),danger:true})}
+ try{renderProfFamStrip();}catch(e){}toast('Aile üyesi kaydedildi.');go('family')}
+function delFam(i){window.vtConfirmAction(tr('Bu aile üyesi silinsin mi?'),function(){var old=FM.splice(i,1)[0];if(!sv('vfam',FM)){FM.splice(i,0,old);return}renderFam();try{renderProfFamStrip();}catch(e){}},{title:tr('Aile üyesi sil'),ok:tr('Sil'),danger:true})}
 
 var HK=ld('vhk'),HV={l:[],i:0,k:'',t:null},HP='',HSEEN=(function(){try{return JSON.parse(localStorage.getItem('vhs'))||{}}catch(e){return{}}})();
 var TEAMS=[{t:'Yenice Bisiklet Festivali',s:'30 Temmuz · Muğla'}],TEAMV='v1';
@@ -20738,4 +20758,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
 })();
 </script>
 
+<script id="vbtFamStripBoot">
+(function(){
+  function run(){try{if(typeof renderProfFamStrip==='function')renderProfFamStrip();}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run,{once:true});
+  else run();
+  setTimeout(run,350);
+  document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
+})();
+</script>
 </body></html>
