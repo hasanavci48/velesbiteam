@@ -700,6 +700,38 @@ button.prof-bio-loc:active{transform:scale(.95)}
 @media (prefers-reduced-motion:reduce){.lnk-wheel-spin{animation:none!important}.lnk-card,.lnk-wlogo,.lnk-hub-ring{transition:none!important}}
 .vt-err-field{border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.22)!important}
 .vt-err-msg{display:block;font-size:11.5px;font-weight:700;color:#ef4444;margin:4px 2px 0;line-height:1.25}
+.vt-vfy-bg{position:fixed;inset:0;z-index:2600;background:rgba(4,10,7,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:18px}
+.vt-vfy-bg.on{display:flex;animation:fadeIn .18s ease both}
+.vt-vfy-card{width:100%;max-width:380px;background:linear-gradient(170deg,#0c2116 0%,#07140e 100%);border:1.5px solid rgba(43,255,136,.38);border-radius:24px;padding:22px 18px 18px;color:#f2fff7;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.62)}
+.vt-vfy-ico{width:54px;height:54px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(43,255,136,.14);border:1.5px solid rgba(43,255,136,.45);color:#2bff88}
+.vt-vfy-card h3{margin:0 0 8px;font-size:18px;font-weight:900}
+.vt-vfy-card p{margin:0 0 12px;font-size:13.5px;line-height:1.48;color:#c2e2d0}
+.vt-vfy-mail{display:inline-block;padding:5px 11px;margin:2px 0 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:12.5px;font-weight:800;color:#fff;word-break:break-all}
+.vt-vfy-btns{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.vt-vfy-btns button{width:100%;border-radius:12px;padding:12px 14px;font:800 13.5px/1.1 inherit;cursor:pointer;border:1px solid rgba(255,255,255,.16)}
+.vt-vfy-ok{background:#2bff88;color:#04100b;border-color:#2bff88!important}
+.vt-vfy-re{background:rgba(255,122,26,.16);color:#ffcaa1;border-color:rgba(255,122,26,.5)!important}
+.vt-vfy-re:disabled{opacity:.55;cursor:default}
+.vt-vfy-out{background:transparent;color:#9fc4af}
+.adm-vstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 9px}
+.adm-vst{padding:7px 4px;border-radius:11px;background:var(--soft);border:1px solid var(--line);text-align:center}
+.adm-vst b{display:block;font-size:14.5px;font-weight:900;font-variant-numeric:tabular-nums}
+.adm-vst small{display:block;font-size:9.8px;color:var(--muted);font-weight:700;margin-top:1px}
+.adm-vst.is-ok b{color:#22c55e}.adm-vst.is-wait b{color:#f59e0b}.adm-vst.is-blk b{color:#ef4444}
+.adm-vtabs{display:flex;gap:5px;margin:0 0 10px;flex-wrap:wrap}
+.adm-vtab{flex:1;min-width:64px;border:1px solid var(--line);background:var(--soft);color:var(--t);border-radius:999px;padding:7px 6px;font:700 11.5px/1 inherit;cursor:pointer}
+.adm-vtab.on{background:var(--g);color:#fff;border-color:var(--g)}
+.adm-vmeta{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+.adm-vbadge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid transparent}
+.adm-vbadge.is-ok{background:rgba(34,197,94,.14);color:#22c55e;border-color:rgba(34,197,94,.35)}
+.adm-vbadge.is-wait{background:rgba(245,158,11,.14);color:#f59e0b;border-color:rgba(245,158,11,.35)}
+.adm-vbadge.is-blk{background:rgba(239,68,68,.15);color:#ef4444;border-color:rgba(239,68,68,.38)}
+.adm-vbadge.is-flag{background:rgba(255,122,26,.16);color:#ff7a1a;border-color:rgba(255,122,26,.4)}
+.adm-vacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.adm-vbtn{border:1px solid var(--line);background:var(--soft);color:var(--t);border-radius:9px;padding:6px 10px;font:700 11.5px/1.1 inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.adm-vbtn.is-apv{border-color:rgba(34,197,94,.45);color:#22c55e;background:rgba(34,197,94,.1)}
+.adm-vbtn.is-blk{border-color:rgba(239,68,68,.45);color:#ef4444;background:rgba(239,68,68,.1)}
+.adm-vbtn.is-wa{border-color:rgba(37,211,102,.45);color:#16a34a;background:rgba(37,211,102,.1)}
 .prof-hub{gap:8px;padding:9px 10px}
 .prof-hub-l{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
 .prof-stats{gap:8px}
@@ -3259,6 +3291,19 @@ OneSignalDeferred.push(async function(OneSignal) {
 <div class="lnk-sheet-bg" id="citySheetBg" onclick="if(event.target===this)closeCitySheet()"><div class="lnk-sheet" id="citySheet"></div></div>
 <div class="lnk-sheet-bg" id="rankSheetBg" onclick="if(event.target===this)closeRankSheet()"><div class="lnk-sheet" id="rankSheet"></div></div>
 <div class="lnk-sheet-bg" id="linksSheetBg" onclick="if(event.target===this)closeLinksSheet()"><div class="lnk-sheet" id="linksSheet"></div></div>
+<div class="vt-vfy-bg" id="vtVerifyBg" role="dialog" aria-modal="true" aria-labelledby="vtVfyTitle">
+ <div class="vt-vfy-card">
+  <div class="vt-vfy-ico"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+  <h3 id="vtVfyTitle">E-posta Onayı Bekleniyor</h3>
+  <span class="vt-vfy-mail" id="vtVfyEmail"></span>
+  <p>Hesabını aktif etmek için e-posta adresine gönderdiğimiz doğrulama bağlantısına tıkla. Mail görünmüyorsa <b>Spam / Gereksiz</b> klasörünü kontrol et.</p>
+  <div class="vt-vfy-btns">
+   <button type="button" class="vt-vfy-ok" onclick="vtCheckEmailVerified()">Onayladım, Kontrol Et</button>
+   <button type="button" class="vt-vfy-re" id="vtVfyResendBtn" onclick="vtResendVerifyEmail()">Maili Tekrar Gönder</button>
+   <button type="button" class="vt-vfy-out" onclick="vtLogoutUnverified()">Çıkış Yap</button>
+  </div>
+ </div>
+</div>
 <div class="lang-sheet-bg" id="langSheetBg" onclick="if(event.target===this)closeLangSheet()"><div class="lang-sheet" id="langSheet"></div></div>
 
 <section class="scr" id="qr">
@@ -3735,6 +3780,13 @@ OneSignalDeferred.push(async function(OneSignal) {
 
  <div class="adm-card" data-founder-only="1">
   <h4>Üyeler, Rütbe ve VT Numarası</h4>
+  <div class="adm-vstats" id="admVerifyStats"></div>
+  <div class="adm-vtabs" id="admVerifyTabs">
+   <button type="button" class="adm-vtab on" data-vf="all" onclick="admSetVerifyFilter('all')">Tümü</button>
+   <button type="button" class="adm-vtab" data-vf="ok" onclick="admSetVerifyFilter('ok')">Onaylı</button>
+   <button type="button" class="adm-vtab" data-vf="wait" onclick="admSetVerifyFilter('wait')">Bekleyen</button>
+   <button type="button" class="adm-vtab" data-vf="blk" onclick="admSetVerifyFilter('blk')">Askıda</button>
+  </div>
   <div class="fld full"><label>Üye Ara (isim veya VT no)</label><input id="admUserSearch" placeholder="Ara..." oninput="admRenderUsers()"></div>
   <div id="admUserList" style="margin-top:8px"></div>
  </div>
@@ -13181,6 +13233,9 @@ function openBioPinSetup(){
    raceNo: curRace,
    wkKm: curWk,
    totalKm: curTot,
+   email: u.email || (profile && profile.email) || '',
+   phone: (profile && profile.phone) || '',
+   emailVerified: !!u.emailVerified,
    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   }, { merge: true }).catch(function(){});
  }
@@ -13299,20 +13354,33 @@ function openBioPinSetup(){
   toast('Giriş yapılıyor...');
   fbAuth.signInWithEmailAndPassword(email, pw).then(function(cred) {
    fbBusy = false;
-   if (typeof playAuthFx === 'function') playAuthFx('login');
    if (pwEl) pwEl.value = '';
    var u = cred.user;
    profile.uid = u.uid;
    profile.email = u.email || email;
+   var userDocData = {};
    return fbDb.collection('users').doc(u.uid).get().then(function(doc) {
     if (doc.exists) {
-     var d = doc.data() || {};
-     if (d.name) profile.name = d.name;
-     if (d.raceNo) profile.raceNo = d.raceNo;
+     userDocData = doc.data() || {};
+     if (userDocData.name) profile.name = userDocData.name;
+     if (userDocData.raceNo) profile.raceNo = userDocData.raceNo;
+     if (userDocData.phone && !profile.phone) profile.phone = userDocData.phone;
     } else if (!profile.name) {
      profile.name = (u.email || email).split('@')[0];
     }
    }).catch(function(){}).then(function() {
+    if (userDocData.blocked === true) {
+     try { fbAuth.signOut(); } catch (e) {}
+     if (typeof playAuthFx === 'function') playAuthFx('error');
+     toast('Hesabınız yönetim tarafından askıya alınmıştır.');
+     return;
+    }
+    var verifiedOk = !!u.emailVerified || userDocData.manualVerified === true;
+    if (userDocData.needsVerify === true && !verifiedOk) {
+     window.vtOpenVerifyGate(u.email || email);
+     return;
+    }
+    if (typeof playAuthFx === 'function') playAuthFx('login');
     memberId = profile.id || memberId;
     saveLocalProfile();
     var ln = document.getElementById('loginName');
@@ -13332,15 +13400,94 @@ function openBioPinSetup(){
   });
  };
 
- // Real Firebase Registration
+ // E-posta doğrulama yardımcıları
+ var vtVfyCooldown = 0, vtVfyTimer = null;
+ window.vtOpenVerifyGate = function(email) {
+  var em = document.getElementById('vtVfyEmail');
+  if (em) em.textContent = email || (fbAuth && fbAuth.currentUser ? fbAuth.currentUser.email : '') || '';
+  var bg = document.getElementById('vtVerifyBg');
+  if (bg) bg.classList.add('on');
+ };
+ window.vtCloseVerifyGate = function() {
+  var bg = document.getElementById('vtVerifyBg');
+  if (bg) bg.classList.remove('on');
+ };
+ window.vtResendVerifyEmail = function() {
+  if (!fbAuth || !fbAuth.currentUser) { toast('Önce giriş yapın.'); return; }
+  if (vtVfyCooldown > 0) { toast('Lütfen ' + vtVfyCooldown + ' sn bekleyin.'); return; }
+  fbAuth.currentUser.sendEmailVerification().then(function() {
+   toast('Doğrulama maili tekrar gönderildi. Spam klasörünü de kontrol edin.');
+   vtVfyCooldown = 60;
+   var btn = document.getElementById('vtVfyResendBtn');
+   if (vtVfyTimer) clearInterval(vtVfyTimer);
+   vtVfyTimer = setInterval(function() {
+    vtVfyCooldown--;
+    if (btn) {
+     btn.disabled = vtVfyCooldown > 0;
+     btn.textContent = vtVfyCooldown > 0 ? ('Tekrar gönder (' + vtVfyCooldown + ' sn)') : 'Maili Tekrar Gönder';
+    }
+    if (vtVfyCooldown <= 0) { clearInterval(vtVfyTimer); vtVfyTimer = null; }
+   }, 1000);
+  }).catch(function(err) { toast(fbErrMsg(err)); });
+ };
+ window.vtCheckEmailVerified = function() {
+  if (!fbAuth || !fbAuth.currentUser) { window.vtCloseVerifyGate(); return; }
+  var u = fbAuth.currentUser;
+  toast('Kontrol ediliyor...');
+  u.reload().then(function() {
+   var fresh = fbAuth.currentUser;
+   return fbDb.collection('users').doc(fresh.uid).get().then(function(doc) {
+    var d = doc.exists ? (doc.data() || {}) : {};
+    if (d.blocked === true) {
+     try { fbAuth.signOut(); } catch (e) {}
+     window.vtCloseVerifyGate();
+     toast('Hesabınız yönetim tarafından askıya alınmıştır.');
+     return;
+    }
+    if (fresh.emailVerified || d.manualVerified === true) {
+     fbDb.collection('users').doc(fresh.uid).set({ emailVerified: !!fresh.emailVerified }, { merge: true }).catch(function(){});
+     window.vtCloseVerifyGate();
+     if (typeof playAuthFx === 'function') playAuthFx('login');
+     memberId = profile.id || memberId;
+     saveLocalProfile();
+     inApp = true;
+     nm = profile.name || d.name || 'Üye';
+     setName();
+     fbStartSync();
+     fbSyncUserDoc();
+     go('home');
+     toast('E-posta doğrulandı! Hoş geldiniz.');
+     if (typeof offerBioOptInMaybe === 'function') offerBioOptInMaybe();
+    } else {
+     toast('Henüz onaylanmadı. E-postadaki bağlantıya tıklayıp tekrar deneyin.');
+    }
+   });
+  }).catch(function() { toast('Şu an kontrol edilemedi. İnternetinizi kontrol edin.'); });
+ };
+ window.vtLogoutUnverified = function() {
+  try { if (fbAuth) fbAuth.signOut(); } catch (e) {}
+  window.vtCloseVerifyGate();
+  toast('Çıkış yapıldı.');
+ };
+
+ // Real Firebase Registration (with validation + email verification)
  window.registerLocal = function() {
   if (fbBusy) return;
   var name = (document.getElementById('regName').value || '').trim();
   var email = (document.getElementById('regEmail').value || '').trim();
   var pw = (document.getElementById('regPw') ? document.getElementById('regPw').value : '');
   var phone = (document.getElementById('regPhone').value || '').trim();
-  if (!name) { toast('Lütfen adınızı ve soyadınızı yazın.'); return; }
-  if (!email) { toast('Lütfen geçerli bir e-posta adresi yazın.'); return; }
+  if (!name || (typeof vtValidName === 'function' ? !vtValidName(name) : name.length < 2)) {
+   toast('Lütfen geçerli bir ad soyad girin (en az 2 harf, rakamsız).'); return;
+  }
+  if (!email || (typeof vtValidEmail === 'function' ? !vtValidEmail(email) : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))) {
+   toast('Lütfen geçerli bir e-posta adresi yazın.'); return;
+  }
+  if (phone) {
+   var _pd = (typeof normPhone === 'function') ? normPhone(phone) : phone.replace(/\D/g, '');
+   if (!_pd || _pd.length < 10) { toast('Geçerli bir cep telefonu girin (5xx xxx xx xx).'); return; }
+   if (typeof fmtPhone === 'function' && _pd.length === 10) phone = fmtPhone(_pd);
+  }
   if (pw.length < 6) { toast('Şifre en az 6 karakter olmalı.'); return; }
   if (!fbReady || !fbAuth) { toast('Sunucuya bağlanılamadı. İnternetinizi kontrol edin.'); return; }
   fbBusy = true;
@@ -13355,15 +13502,16 @@ function openBioPinSetup(){
    if (emEl) emEl.value = email;
    if (ln) ln.value = name;
    if (document.getElementById('regPw')) document.getElementById('regPw').value = '';
-   if (typeof playAuthFx === 'function') playAuthFx('login');
-   inApp = true;
-   nm = name;
-   setName();
-   fbSyncUserDoc();
-   fbStartSync();
-   go('home');
-   toast('Hesabın oluşturuldu! (' + getRaceCode() + ')');
-   if (typeof offerBioOptInMaybe === 'function') offerBioOptInMaybe();
+   fbDb.collection('users').doc(u.uid).set({
+    uid: u.uid, name: name.slice(0, 60), email: email, phone: phone,
+    raceNo: rn, wkKm: 0, totalKm: 0,
+    emailVerified: false, manualVerified: false, needsVerify: true, blocked: false,
+    createdAt: Date.now(),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+   }, { merge: true }).catch(function(){});
+   try { u.sendEmailVerification().catch(function(){}); } catch (e) {}
+   window.vtOpenVerifyGate(email);
+   toast('Onay linki e-postana gönderildi!');
   }).catch(function(err) {
    fbBusy = false;
    if (typeof playAuthFx === 'function') playAuthFx('error');
@@ -15116,10 +15264,60 @@ window.delMgmtMsg = function(fid) {
   } catch (e) {}
  }
 
- // ---- Add "Yönetim Odası" toggle checkbox inside Admin Panel member list ----
+ // ---- Admin Panel: Üye doğrulama sayaçları, filtre, rozet ve moderasyon ----
+ var ADM_VFILTER = 'all';
+ var TEMP_DOMAINS = /(tempmail|guerrillamail|mailinator|10minutemail|yopmail|trashmail|throwaway|sharklasers|dispostable|getnada)/i;
+ function admUserState(u) {
+  if (u && u.blocked === true) return 'blk';
+  if (u && (u.emailVerified === true || u.manualVerified === true)) return 'ok';
+  return 'wait';
+ }
+ function admIsSuspicious(u) {
+  if (!u) return '';
+  if (u.email && TEMP_DOMAINS.test(String(u.email))) return 'Geçici e-posta';
+  var nmTxt = String(u.name || '').trim();
+  if (!nmTxt || nmTxt.length < 3 || /^\d+$/.test(nmTxt)) return 'Eksik/şüpheli ad';
+  return '';
+ }
+ window.admSetVerifyFilter = function(f) {
+  ADM_VFILTER = f || 'all';
+  document.querySelectorAll('#admVerifyTabs .adm-vtab').forEach(function(b) {
+   b.classList.toggle('on', b.getAttribute('data-vf') === ADM_VFILTER);
+  });
+  if (typeof window.admRenderUsers === 'function') window.admRenderUsers();
+ };
+ window.admToggleManualVerify = function(uid, on) {
+  if (!isAdm() || !bDb || !uid) return;
+  bDb.collection('users').doc(uid).set({ manualVerified: !!on }, { merge: true }).then(function() {
+   if (USERS_MAP[uid]) USERS_MAP[uid].manualVerified = !!on;
+   toast(on ? 'Üye manuel olarak onaylandı.' : 'Manuel onay kaldırıldı.');
+   if (typeof window.admRenderUsers === 'function') window.admRenderUsers();
+  }).catch(function() { toast('Güncellenemedi. Kuralları kontrol edin.'); });
+ };
+ window.admToggleBlock = function(uid, on) {
+  if (!isAdm() || !bDb || !uid) return;
+  bDb.collection('users').doc(uid).set({ blocked: !!on }, { merge: true }).then(function() {
+   if (USERS_MAP[uid]) USERS_MAP[uid].blocked = !!on;
+   toast(on ? 'Üye askıya alındı.' : 'Askı kaldırıldı.');
+   if (typeof window.admRenderUsers === 'function') window.admRenderUsers();
+  }).catch(function() { toast('Güncellenemedi. Kuralları kontrol edin.'); });
+ };
  var _prevAdmRenderUsers = window.admRenderUsers;
  window.admRenderUsers = function() {
   if (_prevAdmRenderUsers) _prevAdmRenderUsers.apply(this, arguments);
+  var allU = Object.keys(USERS_MAP || {});
+  var cTot = allU.length, cOk = 0, cWait = 0, cBlk = 0;
+  allU.forEach(function(k) {
+   var st = admUserState(USERS_MAP[k]);
+   if (st === 'ok') cOk++; else if (st === 'blk') cBlk++; else cWait++;
+  });
+  var statsEl = document.getElementById('admVerifyStats');
+  if (statsEl) {
+   statsEl.innerHTML = '<div class="adm-vst"><b>' + cTot + '</b><small>Toplam</small></div>'
+    + '<div class="adm-vst is-ok"><b>' + cOk + '</b><small>Onaylı</small></div>'
+    + '<div class="adm-vst is-wait"><b>' + cWait + '</b><small>Bekleyen</small></div>'
+    + '<div class="adm-vst is-blk"><b>' + cBlk + '</b><small>Askıda</small></div>';
+  }
   var rows = document.querySelectorAll('#admUserList .adm-urow');
   rows.forEach(function(row) {
    var btn = row.querySelector('button[onclick^="admSaveUser("]');
@@ -15128,11 +15326,43 @@ window.delMgmtMsg = function(fid) {
    if (!m) return;
    var uid = m[1];
    var u = USERS_MAP[uid] || {};
-   if (row.querySelector('.adm-mgmt-tog')) return;
-   var lbl = document.createElement('label');
-   lbl.className = 'adm-mgmt-tog';
-   lbl.innerHTML = '<input type="checkbox" ' + (u.mgmtChat ? 'checked' : '') + ' onchange="admToggleMgmt(\'' + esc(uid) + '\', this.checked)"> <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:0 0 auto" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Yönetim Odası yetkisi</span>';
-   row.appendChild(lbl);
+   var st = admUserState(u);
+   row.style.display = (ADM_VFILTER === 'all' || ADM_VFILTER === st) ? '' : 'none';
+   if (!row.querySelector('.adm-vmeta')) {
+    var flag = admIsSuspicious(u);
+    var bCls = st === 'ok' ? 'is-ok' : (st === 'blk' ? 'is-blk' : 'is-wait');
+    var bTxt = st === 'ok' ? (u.emailVerified ? 'E-posta Onaylı' : 'Manuel Onaylı') : (st === 'blk' ? 'Askıda' : 'Onay Bekliyor');
+    var meta = document.createElement('div');
+    meta.className = 'adm-vmeta';
+    meta.innerHTML = '<span class="adm-vbadge ' + bCls + '">' + bTxt + '</span>'
+     + (u.email ? '<span style="font-size:11px;color:var(--muted);word-break:break-all">' + esc(u.email) + '</span>' : '')
+     + (flag ? '<span class="adm-vbadge is-flag">⚠ ' + esc(flag) + '</span>' : '');
+    row.appendChild(meta);
+    var acts = document.createElement('div');
+    acts.className = 'adm-vacts';
+    var apvOn = u.manualVerified === true;
+    var blkOn = u.blocked === true;
+    var waHtml = '';
+    if (u.phone && st === 'wait') {
+     var pd = String(u.phone).replace(/\D/g, '');
+     if (pd.length === 10 && pd.charAt(0) === '5') pd = '90' + pd;
+     else if (pd.length === 11 && pd.charAt(0) === '0') pd = '9' + pd;
+     if (pd.length >= 11) {
+      var wmsg = encodeURIComponent('Merhaba ' + (u.name || '') + ', VELESBITEAM hesabını aktif etmek için e-postana gelen doğrulama linkine tıklaman yeterli (spam klasörünü de kontrol edebilirsin).');
+      waHtml = '<a class="adm-vbtn is-wa" href="https://wa.me/' + pd + '?text=' + wmsg + '" target="_blank" rel="noopener">WhatsApp Hatırlat</a>';
+     }
+    }
+    acts.innerHTML = '<button type="button" class="adm-vbtn is-apv" onclick="admToggleManualVerify(\'' + esc(uid) + '\',' + (!apvOn) + ')">' + (apvOn ? 'Manuel Onayı Kaldır' : 'Manuel Onayla') + '</button>'
+     + '<button type="button" class="adm-vbtn is-blk" onclick="admToggleBlock(\'' + esc(uid) + '\',' + (!blkOn) + ')">' + (blkOn ? 'Askıyı Kaldır' : 'Askıya Al') + '</button>'
+     + waHtml;
+    row.appendChild(acts);
+   }
+   if (!row.querySelector('.adm-mgmt-tog')) {
+    var lbl = document.createElement('label');
+    lbl.className = 'adm-mgmt-tog';
+    lbl.innerHTML = '<input type="checkbox" ' + (u.mgmtChat ? 'checked' : '') + ' onchange="admToggleMgmt(\'' + esc(uid) + '\', this.checked)"> <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:0 0 auto" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Yönetim Odası yetkisi</span>';
+    row.appendChild(lbl);
+   }
   });
  };
 
