@@ -8851,6 +8851,7 @@ function cmSyncFloatHub(){
  var bg=document.getElementById('cmFloatBadge'),ec=document.getElementById('cmEdgeCnt');
  if(bg){bg.classList.toggle('on',cnt>0);bg.textContent=cnt>99?'99+':String(cnt);}
  if(ec){ec.classList.toggle('on',cnt>0);ec.textContent=cnt>99?'99+':String(cnt);}
+ if(typeof window.vtDmSyncBadge==='function')window.vtDmSyncBadge();
  var app=document.getElementById('app'),isFull=app&&app.classList.contains('cm-full');
  var show=typeof inApp!=='undefined'&&inApp&&CM_FLOAT_ON&&!isFull;
  hb.classList.toggle('on',!!show);
@@ -21299,6 +21300,14 @@ html #vtPostFilters.vt-has-thumb > button.on{
  </div>
 </div>
 
+<div id="dmNotifBanner" role="status" aria-live="polite" onclick="vtDmNotifClick()">
+ <div class="dm-nb-av" id="dmNbAv"></div>
+ <div class="dm-nb-body">
+  <div class="dm-nb-top"><b id="dmNbName">Üye</b><span>Özel Mesaj</span></div>
+  <p id="dmNbText"></p>
+ </div>
+ <button type="button" class="dm-nb-x" onclick="event.stopPropagation();vtDmHideNotif()" aria-label="Kapat">×</button>
+</div>
 <div id="dmActionBg" onclick="if(event.target===this)vtDmCloseAction()">
  <div id="dmActionSheet" role="dialog" aria-modal="true" aria-label="Mesaj işlemleri">
   <div class="dm-act-emos" id="dmActEmos"></div>
@@ -21459,6 +21468,20 @@ html #vtPostFilters.vt-has-thumb > button.on{
 .dm-act-btn{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.05));color:var(--t);font-size:14px;font-weight:800;cursor:pointer}
 .dm-act-btn.danger{color:#f87171;border-color:rgba(248,113,113,.35)}
 .dm-act-btn.muted{color:var(--muted)}
+#dmNotifBanner{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-150%);width:calc(100% - 20px);max-width:400px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:color-mix(in srgb,var(--card,#181818) 96%,transparent);border:1.5px solid var(--o);box-shadow:0 14px 38px rgba(0,0,0,.52),0 0 0 1px rgba(255,255,255,.06) inset;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);z-index:10050;color:var(--t);cursor:pointer;opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.22,1,.36,1),opacity .22s ease;box-sizing:border-box}
+#dmNotifBanner.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#dmNotifBanner:active{transform:translate(-50%,0) scale(.985)}
+.dm-nb-av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:color-mix(in srgb,var(--o) 24%,var(--card));border:1.5px solid var(--o);color:var(--t);overflow:hidden}
+.dm-nb-av img{width:100%;height:100%;object-fit:cover;display:block}
+.dm-nb-body{flex:1;min-width:0}
+.dm-nb-top{display:flex;align-items:center;gap:6px}
+.dm-nb-top b{font-size:13.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-nb-top span{font-size:10px;font-weight:800;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,var(--o) 20%,transparent);color:var(--o);flex:none}
+#dmNbText{margin:2px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-nb-x{width:28px;height:28px;border-radius:50%;border:0;background:var(--soft,rgba(255,255,255,.08));color:var(--t);font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+#cmFloatHub.has-dm .cm-edge-cnt,
+#cmFloatHub.has-dm .cm-float-badge{background:#dc2626!important;color:#fff!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--o) 65%,transparent)!important}
+#cmFloatHub.has-dm .cm-float-orb{box-shadow:0 0 0 2.5px #dc2626,0 8px 20px rgba(0,0,0,.38)!important}
 </style>
 
 <script id="vtDmScript">
@@ -21471,6 +21494,66 @@ html #vtPostFilters.vt-has-thumb > button.on{
  var DM_ACTIVE_PEER = null;
  var DM_ACTIVE_MSG = null;
  var DM_TOTAL_UNREAD = 0;
+ var DM_INITIAL_LOADED = false;
+ var DM_LAST_SEEN_TS = {};
+ var DM_NOTIF_TIMER = 0;
+ var DM_NOTIF_PEER_UID = '';
+
+ function dmPlayChime() {
+  try {
+   var AC = window.AudioContext || window.webkitAudioContext;
+   if (!AC) return;
+   var ctx = window._vtDmAc || (window._vtDmAc = new AC());
+   if (ctx.state === 'suspended') ctx.resume().catch(function(){});
+   var now = ctx.currentTime;
+   [587.33, 880].forEach(function(freq, i){
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now + i * 0.085);
+    gain.gain.setValueAtTime(0.0001, now + i * 0.085);
+    gain.gain.exponentialRampToValueAtTime(0.075, now + i * 0.085 + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + 0.22);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + i * 0.085);
+    osc.stop(now + i * 0.085 + 0.24);
+   });
+  } catch (e) {}
+  try { if (navigator.vibrate) navigator.vibrate(90); } catch (e) {}
+ }
+
+ window.vtDmHideNotif = function() {
+  if (DM_NOTIF_TIMER) { clearTimeout(DM_NOTIF_TIMER); DM_NOTIF_TIMER = 0; }
+  var bn = document.getElementById('dmNotifBanner');
+  if (bn) bn.classList.remove('on');
+ };
+
+ window.vtDmNotifClick = function() {
+  var uid = DM_NOTIF_PEER_UID;
+  window.vtDmHideNotif();
+  if (uid) window.vtOpenDmWith(uid);
+ };
+
+ function dmShowNotif(peer, text) {
+  if (!peer || !peer.uid) return;
+  DM_NOTIF_PEER_UID = peer.uid;
+  var av = document.getElementById('dmNbAv');
+  if (av) {
+   av.innerHTML = (peer.avatar && String(peer.avatar).indexOf('data:image') === 0)
+    ? '<img src="' + peer.avatar + '" alt="">'
+    : escH(initials(peer.name));
+  }
+  var nEl = document.getElementById('dmNbName');
+  if (nEl) nEl.textContent = peer.name || 'Üye';
+  var tEl = document.getElementById('dmNbText');
+  if (tEl) tEl.textContent = text || 'Yeni bir özel mesaj gönderdi';
+  var bn = document.getElementById('dmNotifBanner');
+  if (bn) bn.classList.add('on');
+  dmPlayChime();
+  if (DM_NOTIF_TIMER) clearTimeout(DM_NOTIF_TIMER);
+  DM_NOTIF_TIMER = setTimeout(window.vtDmHideNotif, 4600);
+ }
  var DM_EMOJIS = ['👍','❤️','😂','🚴','🔥','👏'];
  var DM_QUICK = ['😊','😂','👍','🚴','🔥','👏','❤️','🙏'];
 
@@ -21586,16 +21669,32 @@ html #vtPostFilters.vt-has-thumb > button.on{
     .onSnapshot(function(snap){
      var list = [];
      var total = 0;
+     var notifyCand = null;
      snap.forEach(function(doc){
       var d = doc.data() || {};
       d.id = doc.id;
       list.push(d);
       var u = (d.unread && Number(d.unread[me])) || 0;
       if (doc.id !== DM_ACTIVE_TID) total += u;
+      var lts = tsMs(d.lastAt);
+      var prevTs = DM_LAST_SEEN_TS[doc.id] || 0;
+      if (DM_INITIAL_LOADED && lts > prevTs && d.lastBy && d.lastBy !== me && doc.id !== DM_ACTIVE_TID) {
+       var bb = Array.isArray(d.blockedBy) ? d.blockedBy : [];
+       if (bb.indexOf(me) < 0) {
+        if (!notifyCand || lts > notifyCand.ts) {
+         notifyCand = { d: d, ts: lts };
+        }
+       }
+      }
+      if (lts > prevTs) DM_LAST_SEEN_TS[doc.id] = lts;
      });
+     DM_INITIAL_LOADED = true;
      list.sort(function(a, b){ return tsMs(b.lastAt) - tsMs(a.lastAt); });
      DM_THREADS = list;
      DM_TOTAL_UNREAD = total;
+     if (notifyCand) {
+      dmShowNotif(peerFromThread(notifyCand.d), notifyCand.d.lastMsg || '');
+     }
      window.vtDmSyncBadge();
      window.vtDmRenderInbox();
      if (DM_ACTIVE_TID) {
@@ -21614,6 +21713,9 @@ html #vtPostFilters.vt-has-thumb > button.on{
   DM_ACTIVE_TID = null;
   DM_ACTIVE_PEER = null;
   DM_TOTAL_UNREAD = 0;
+  DM_INITIAL_LOADED = false;
+  DM_LAST_SEEN_TS = {};
+  window.vtDmHideNotif();
   window.vtDmSyncBadge();
  }
 
@@ -21653,10 +21755,25 @@ html #vtPostFilters.vt-has-thumb > button.on{
 
  window.vtDmSyncBadge = function() {
   var el = document.getElementById('dmUnread');
-  if (!el) return;
-  el.textContent = String(DM_TOTAL_UNREAD);
-  var show = DM_TOTAL_UNREAD > 0 && window._vtChatRoomNow !== 'dm';
-  el.style.display = show ? 'inline-block' : 'none';
+  if (el) {
+   el.textContent = String(DM_TOTAL_UNREAD);
+   var show = DM_TOTAL_UNREAD > 0 && window._vtChatRoomNow !== 'dm';
+   el.style.display = show ? 'inline-block' : 'none';
+  }
+  var hb = document.getElementById('cmFloatHub');
+  var bg = document.getElementById('cmFloatBadge');
+  var ec = document.getElementById('cmEdgeCnt');
+  if (hb) hb.classList.toggle('has-dm', DM_TOTAL_UNREAD > 0);
+  if (DM_TOTAL_UNREAD > 0) {
+   var txtCnt = DM_TOTAL_UNREAD > 99 ? '99+' : String(DM_TOTAL_UNREAD);
+   if (bg) { bg.classList.add('on'); bg.textContent = txtCnt; }
+   if (ec) { ec.classList.add('on'); ec.textContent = txtCnt; }
+  } else {
+   var cmCnt = (typeof CM !== 'undefined' && CM.length) ? CM.length : 0;
+   var cTxt = cmCnt > 99 ? '99+' : String(cmCnt);
+   if (bg) { bg.classList.toggle('on', cmCnt > 0); bg.textContent = cTxt; }
+   if (ec) { ec.classList.toggle('on', cmCnt > 0); ec.textContent = cTxt; }
+  }
  };
 
  window.vtDmRenderInbox = function() {
