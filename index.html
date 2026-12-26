@@ -8758,16 +8758,17 @@ function cmFullOpen(){
 function cmFullClose(skipReturn){
  if(!skipReturn && typeof window.vtDmHandleBack==='function' && window.vtDmHandleBack()) return;
  var app=document.getElementById('app');if(app)app.classList.remove('cm-full');
- if(!skipReturn && window._dmPrevFeedPane){
+ if(!skipReturn && window._dmPrevFeedPane && !window._dmRestoringTab){
   var prevId=window._dmPrevFeedPane;
   window._dmPrevFeedPane=null;
   var _pc0=document.getElementById('p_chat');
-  var _prevEl=document.getElementById(prevId);
   if(_pc0)_pc0.classList.remove('on');
+  var _prevEl=document.getElementById(prevId);
   if(_prevEl)_prevEl.classList.add('on');
-  var _tabMap={p_duyuru:1,p_top:2,p_rotalar:3,p_akis:4};
+  var _tabMap={p_news:1,p_top:2,p_route:3,p_akis:4};
   if(typeof _tabMap[prevId]==='number'&&typeof commTab==='function'){
-   try{commTab(_tabMap[prevId]);}catch(e){}
+   window._dmRestoringTab=true;
+   try{commTab(_tabMap[prevId]);}catch(e){}finally{window._dmRestoringTab=false;}
   }
   CM_RETURN_SCR=null;
   cmSyncFloatHub();
@@ -21802,19 +21803,32 @@ html #vtPostFilters.vt-has-thumb > button.on{
   var pChatEl = document.getElementById('p_chat');
   var needFullOpen = !app || !app.classList.contains('cm-full') || (feedEl && !feedEl.classList.contains('on')) || (pChatEl && !pChatEl.classList.contains('on'));
   if (needFullOpen) {
+   // MUST save the active Topluluk pane BEFORE cmFloatOpen() switches #feed to p_chat!
+   var curScrNow = document.querySelector('.scr.on');
+   if (curScrNow && curScrNow.id === 'feed') {
+    var prevPane = document.querySelector('#feed .cpn.on');
+    if (prevPane && prevPane.id && prevPane.id !== 'p_chat') {
+     window._dmPrevFeedPane = prevPane.id;
+    } else if (typeof window._vtLastCommTab === 'number' && window._vtLastCommTab > 0) {
+     var _cIds = ['p_chat','p_news','p_top','p_route','p_akis'];
+     window._dmPrevFeedPane = _cIds[window._vtLastCommTab] || 'p_akis';
+    }
+    // Fallback: detect active #ctabs button
+    if (!window._dmPrevFeedPane) {
+     var _cBtns = document.querySelectorAll('#ctabs button');
+     var _cIds2 = ['p_chat','p_news','p_top','p_route','p_akis'];
+     for (var ci = 1; ci < _cBtns.length; ci++) {
+      if (_cBtns[ci].classList.contains('on')) { window._dmPrevFeedPane = _cIds2[ci]; break; }
+     }
+    }
+   }
    if (typeof window.cmFloatOpen === 'function') {
     window.cmFloatOpen();
    } else if (typeof window.cmFullOpen === 'function') {
-    var curScr = document.querySelector('.scr.on');
-    if (curScr && curScr.id && curScr.id !== 'feed' && typeof go === 'function') {
+    if (curScrNow && curScrNow.id && curScrNow.id !== 'feed' && typeof go === 'function') {
      go('feed', false, true);
     }
     window.cmFullOpen();
-   }
-   // Save which Topluluk pane was active (e.g. p_top, p_akis, p_duyuru, p_rotalar) so we restore it cleanly on exit
-   var prevPane = document.querySelector('#feed .cpn.on');
-   if (prevPane && prevPane.id && prevPane.id !== 'p_chat') {
-    window._dmPrevFeedPane = prevPane.id;
    }
    // Ensure #p_chat panel is active so #dmWrap & back buttons are guaranteed visible
    var fPanes = document.querySelectorAll('#feed .cpn');
