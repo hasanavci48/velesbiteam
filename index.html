@@ -15158,7 +15158,9 @@ function openBioPinSetup(){
   // Action button: Edit / Share on own card, Clap on others
   var actHtml = isMe
    ? '<div class="pp-own-acts"><button type="button" onclick="closePublicProfile();go(\'myprofile\')">Profili Düzenle</button><button type="button" class="sec" onclick="shareOwnClubCard(\'' + esc(u.name || 'Üye') + '\',\'' + esc(u.raceNo || '048') + '\')">Paylaş</button></div>'
-   : '<button type="button" class="pp-cheer" id="ppCheerBtn" onclick="cheerMember(\'' + esc(u.uid) + '\')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg></span> Tebrik Et <span id="ppCheerN">(' + (Number(u.cheers) || 0) + ')</span></button>';
+   : '<button type="button" class="pp-cheer" id="ppCheerBtn" onclick="cheerMember(\'' + esc(u.uid) + '\')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg></span> Tebrik Et <span id="ppCheerN">(' + (Number(u.cheers) || 0) + ')</span></button>'
+     + '<div class="pp-dm-box"><input type="text" id="ppDmInput" maxlength="500" placeholder="Özel mesaj yaz..." autocomplete="off" onkeydown="if(event.key===\'Enter\'){event.preventDefault();vtSendQuickDm(\'' + esc(u.uid) + '\');}"><button type="button" class="pp-dm-send" onclick="vtSendQuickDm(\'' + esc(u.uid) + '\')" aria-label="Özel mesaj gönder"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></button></div>'
+     + '<button type="button" class="pp-dm-link" onclick="vtOpenDmWith(\'' + esc(u.uid) + '\')">Sohbeti Aç →</button>';
 
   var statusLine = online ? '<span class="live-dot-inline"></span>Şu an çevrimiçi' : (u.lastSeen ? ('Son görülme: ' + relTime(u.lastSeen)) : ('Üye #VT-' + esc(u.raceNo || '048')));
 
@@ -21294,6 +21296,14 @@ html #vtPostFilters.vt-has-thumb > button.on{
 .pp-dm-btn{flex:1;min-height:44px;border-radius:14px;border:1.5px solid var(--o);background:var(--card,#181818);color:var(--t);font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,background .15s}
 .pp-dm-btn:active{transform:scale(.98)}
 .pp-dm-btn .pp-ico svg{width:17px;height:17px}
+.pp-dm-box{display:flex;align-items:center;gap:8px;margin-top:10px;padding:4px 4px 4px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--soft,rgba(255,255,255,.06))}
+.pp-dm-box:focus-within{border-color:var(--o)}
+.pp-dm-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--t);font-size:13.5px;outline:none;font-family:inherit;height:36px}
+.pp-dm-box input::placeholder{color:var(--muted)}
+.pp-dm-send{width:38px;height:38px;border-radius:12px;border:0;background:var(--o);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:transform .12s}
+.pp-dm-send:active{transform:scale(.94)}
+.pp-dm-send svg{width:18px;height:18px}
+.pp-dm-link{display:inline-flex;align-items:center;justify-content:center;gap:4px;margin:8px auto 0;padding:4px 10px;border:0;background:transparent;color:var(--o);font-size:12.5px;font-weight:800;cursor:pointer}
 
 #dmWrap{display:none;flex:1;min-height:0;flex-direction:column;position:relative;overflow:hidden}
 #app.cm-full.dm-active #dmWrap{display:flex}
@@ -21538,7 +21548,10 @@ html #vtPostFilters.vt-has-thumb > button.on{
      DM_TOTAL_UNREAD = total;
      window.vtDmSyncBadge();
      window.vtDmRenderInbox();
-     if (DM_ACTIVE_TID) syncBlockedUi();
+     if (DM_ACTIVE_TID) {
+      syncBlockedUi();
+      if (!dmMsgsUnsub && activeThreadObj()) startMsgsSync(DM_ACTIVE_TID);
+     }
     }, function(){});
   } catch (e) {}
  }
@@ -21556,6 +21569,36 @@ html #vtPostFilters.vt-has-thumb > button.on{
 
  function stopMsgsSync() {
   if (dmMsgsUnsub) { try { dmMsgsUnsub(); } catch(e){} dmMsgsUnsub = null; }
+ }
+
+ function startMsgsSync(tid) {
+  if (!ensureFb() || !tid) return;
+  if (dmMsgsUnsub) return;
+  var me = myUid();
+  dmMsgsUnsub = dmDb.collection('dm_threads').doc(tid).collection('messages')
+   .orderBy('ts', 'desc').limit(60)
+   .onSnapshot(function(snap){
+    var arr = [];
+    snap.forEach(function(doc){
+     var d = doc.data() || {};
+     d.id = doc.id;
+     arr.push(d);
+    });
+    arr.reverse();
+    DM_MSGS = arr;
+    var list = document.getElementById('dmMsgList');
+    var nearBottom = !list || (list.scrollHeight - list.scrollTop - list.clientHeight < 120);
+    renderMessages();
+    if (nearBottom) setTimeout(window.vtDmScrollBottom, 30);
+    var tNow = activeThreadObj();
+    if (tNow && tNow.unread && tNow.unread[me] > 0) {
+     var u2 = {}; u2['unread.' + me] = 0;
+     dmDb.collection('dm_threads').doc(tid).update(u2).catch(function(){});
+    }
+   }, function(){
+    // Thread doc may not exist yet; reset handle so we retry after first message creates it
+    stopMsgsSync();
+   });
  }
 
  window.vtDmSyncBadge = function() {
@@ -21746,28 +21789,14 @@ html #vtPostFilters.vt-has-thumb > button.on{
   stopMsgsSync();
   DM_MSGS = [];
   renderMessages();
-  dmMsgsUnsub = dmDb.collection('dm_threads').doc(DM_ACTIVE_TID).collection('messages')
-   .orderBy('ts', 'desc').limit(60)
-   .onSnapshot(function(snap){
-    var arr = [];
-    snap.forEach(function(doc){
-     var d = doc.data() || {};
-     d.id = doc.id;
-     arr.push(d);
-    });
-    arr.reverse();
-    DM_MSGS = arr;
-    var list = document.getElementById('dmMsgList');
-    var nearBottom = !list || (list.scrollHeight - list.scrollTop - list.clientHeight < 120);
-    renderMessages();
-    if (nearBottom) setTimeout(window.vtDmScrollBottom, 30);
-    // Keep unread reset while thread is open
-    var tNow = activeThreadObj();
-    if (tNow && tNow.unread && tNow.unread[me] > 0) {
-     var u2 = {}; u2['unread.' + me] = 0;
-     dmDb.collection('dm_threads').doc(DM_ACTIVE_TID).update(u2).catch(function(){});
-    }
-   }, function(){});
+  var _openTid = DM_ACTIVE_TID;
+  if (tExisting) {
+   startMsgsSync(_openTid);
+  } else {
+   dmDb.collection('dm_threads').doc(_openTid).get().then(function(doc){
+    if (DM_ACTIVE_TID === _openTid && doc && doc.exists) startMsgsSync(_openTid);
+   }).catch(function(){});
+  }
  };
 
  window.vtDmCloseThread = function() {
@@ -21807,6 +21836,12 @@ html #vtPostFilters.vt-has-thumb > button.on{
   var peer = DM_ACTIVE_PEER;
   var nowVal = firebase.firestore.FieldValue.serverTimestamp();
 
+  // Optimistic render so first message shows instantly
+  var optId = 'tmp_' + Date.now();
+  DM_MSGS.push({ id: optId, from: me, text: text, ts: Date.now(), reactions: {} });
+  renderMessages();
+  setTimeout(window.vtDmScrollBottom, 20);
+
   var names = {}; names[me] = meObj.name || 'Üye'; names[peer.uid] = peer.name || 'Üye';
   var nos = {}; nos[me] = meObj.raceNo || '048'; nos[peer.uid] = peer.raceNo || '048';
   var tRef = dmDb.collection('dm_threads').doc(tid);
@@ -21845,10 +21880,35 @@ html #vtPostFilters.vt-has-thumb > button.on{
     reactions: {}
    });
   }).then(function(){
+   if (DM_ACTIVE_TID === tid && !dmMsgsUnsub) startMsgsSync(tid);
    setTimeout(window.vtDmScrollBottom, 40);
   }).catch(function(){
+   DM_MSGS = DM_MSGS.filter(function(m){ return m.id !== optId; });
+   renderMessages();
    toast('Mesaj gönderilemedi. Firestore kurallarını kontrol edin.');
   });
+ };
+
+ window.vtSendQuickDm = function(peerUid) {
+  var inp = document.getElementById('ppDmInput');
+  var text = inp ? inp.value.trim() : '';
+  if (!text) {
+   window.vtOpenDmWith(peerUid);
+   return;
+  }
+  if (!ensureFb()) { toast('Bağlantı henüz hazır değil.'); return; }
+  var me = myUid();
+  if (!me) { toast('Mesaj göndermek için giriş yapmalısın.'); return; }
+  if (!peerUid || peerUid === me) { toast('Kendine mesaj gönderemezsin.'); return; }
+  inp.value = '';
+  window.vtOpenDmWith(peerUid);
+  setTimeout(function(){
+   var dmInp = document.getElementById('dmInput');
+   if (dmInp) {
+    dmInp.value = text;
+    window.vtDmSend();
+   }
+  }, 60);
  };
 
  window.vtDmToggleQuickEmo = function() {
