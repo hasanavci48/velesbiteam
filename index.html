@@ -13106,7 +13106,7 @@ function openBioPinSetup(){
   appId: "1:387510808448:web:c4e241b81e955cc01d5b65"
  };
  var fbAuth = null, fbDb = null, fbReady = false;
- var fbUnsubs = [], FB_TOP = [], fbBusy = false;
+ var fbUnsubs = [], FB_TOP = [], fbBusy = false, vtRegInFlight = false;
 
  try {
   if (typeof firebase !== 'undefined' && firebase.initializeApp) {
@@ -13491,6 +13491,7 @@ function openBioPinSetup(){
   if (pw.length < 6) { toast('Şifre en az 6 karakter olmalı.'); return; }
   if (!fbReady || !fbAuth) { toast('Sunucuya bağlanılamadı. İnternetinizi kontrol edin.'); return; }
   fbBusy = true;
+  vtRegInFlight = true;
   toast('Hesabınız oluşturuluyor...');
   fbAuth.createUserWithEmailAndPassword(email, pw).then(function(cred) {
    fbBusy = false;
@@ -13508,12 +13509,15 @@ function openBioPinSetup(){
     emailVerified: false, manualVerified: false, needsVerify: true, blocked: false,
     createdAt: Date.now(),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-   }, { merge: true }).catch(function(){});
+   }, { merge: true }).then(function(){ vtRegInFlight = false; }).catch(function(){ vtRegInFlight = false; });
    try { u.sendEmailVerification().catch(function(){}); } catch (e) {}
+   inApp = false;
+   fbStopSync();
    window.vtOpenVerifyGate(email);
    toast('Onay linki e-postana gönderildi!');
   }).catch(function(err) {
    fbBusy = false;
+   vtRegInFlight = false;
    if (typeof playAuthFx === 'function') playAuthFx('error');
    toast(fbErrMsg(err));
   });
@@ -13732,23 +13736,57 @@ function openBioPinSetup(){
     }
     var emEl = document.getElementById('loginEmail');
     if (emEl && profile.email) emEl.value = profile.email;
+
+    function vtEnterVerifiedSession() {
+     inApp = true;
+     setName();
+     fbStartSync();
+     fbSyncUserDoc();
+     var onLoginScr = document.getElementById('login') && document.getElementById('login').classList.contains('on');
+     var onRegScr = document.getElementById('register') && document.getElementById('register').classList.contains('on');
+     if (onLoginScr || onRegScr) go('home');
+    }
+
+    if (vtRegInFlight && !user.emailVerified) {
+     inApp = false;
+     fbStopSync();
+     if (typeof window.vtOpenVerifyGate === 'function') window.vtOpenVerifyGate(user.email || profile.email);
+     return;
+    }
+
     fbDb.collection('users').doc(user.uid).get().then(function(doc) {
+     var d = doc.exists ? (doc.data() || {}) : {};
      if (doc.exists) {
-      var d = doc.data() || {};
       if (d.name) profile.name = d.name;
       if (d.raceNo) profile.raceNo = d.raceNo;
       nm = profile.name || nm;
       saveLocalProfile();
       setName();
      }
-    }).catch(function(){});
-    inApp = true;
-    setName();
-    fbStartSync();
-    fbSyncUserDoc();
-    var onLoginScr = document.getElementById('login') && document.getElementById('login').classList.contains('on');
-    var onRegScr = document.getElementById('register') && document.getElementById('register').classList.contains('on');
-    if (onLoginScr || onRegScr) go('home');
+     if (d.blocked === true) {
+      inApp = false;
+      fbStopSync();
+      try { fbAuth.signOut(); } catch (e) {}
+      toast('Hesabınız yönetim tarafından askıya alınmıştır.');
+      return;
+     }
+     var verifiedOk = !!user.emailVerified || d.manualVerified === true;
+     if ((d.needsVerify === true && !verifiedOk) || (vtRegInFlight && !verifiedOk)) {
+      inApp = false;
+      fbStopSync();
+      if (typeof window.vtOpenVerifyGate === 'function') window.vtOpenVerifyGate(user.email || profile.email);
+      return;
+     }
+     vtEnterVerifiedSession();
+    }).catch(function(){
+     if (!user.emailVerified && vtRegInFlight) {
+      inApp = false;
+      fbStopSync();
+      if (typeof window.vtOpenVerifyGate === 'function') window.vtOpenVerifyGate(user.email || profile.email);
+      return;
+     }
+     vtEnterVerifiedSession();
+    });
    } else {
     fbStopSync();
     FB_TOP = [];
