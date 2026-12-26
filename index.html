@@ -698,6 +698,8 @@ button.prof-bio-loc:active{transform:scale(.95)}
 :root[data-fs="2"] .lnk-card-txt b{font-size:15px}
 :root[data-fs="2"] .lnk-card-txt small{font-size:12.5px}
 @media (prefers-reduced-motion:reduce){.lnk-wheel-spin{animation:none!important}.lnk-card,.lnk-wlogo,.lnk-hub-ring{transition:none!important}}
+.vt-err-field{border-color:#ef4444!important;box-shadow:0 0 0 3px rgba(239,68,68,.22)!important}
+.vt-err-msg{display:block;font-size:11.5px;font-weight:700;color:#ef4444;margin:4px 2px 0;line-height:1.25}
 .prof-hub{gap:8px;padding:9px 10px}
 .prof-hub-l{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
 .prof-stats{gap:8px}
@@ -6424,7 +6426,109 @@ document.addEventListener('click',function(e){
  if(bdd&&bdd.classList.contains('on')&&!e.target.closest('.city-wrap'))bdd.classList.remove('on');
 });
 function loadProfileForm(){if(profile.name&&!profile.first&&!profile.last){var nameParts=profile.name.split(' ');profile.first=nameParts.shift()||'';profile.last=nameParts.join(' ')}var ids={pmail:'email',pn:'first',ps:'last',pphone:'phone',pcity:'city',pclub:'club',pinstagram:'instagram',pblood:'blood',psize:'size',pice:'ice',pbio:'bio'};var _pr=document.getElementById('prace');if(_pr)_pr.value=getRaceNo();Object.keys(ids).forEach(function(id){var el=document.getElementById(id);if(el)el.value=profile[ids[id]]|| (id==='pclub'?'velesbiteam':'')});if(profile.avatar){var im=document.getElementById('avi');im.src=profile.avatar;im.style.display='block';document.getElementById('avp').style.display='none'}}
-function saveProfile(){profile.email=document.getElementById('pmail').value.trim();profile.first=document.getElementById('pn').value.trim();profile.last=document.getElementById('ps').value.trim();profile.phone=document.getElementById('pphone').value.trim();profile.city=((document.getElementById('pcity')||{}).value||'').trim();profile.bio=((document.getElementById('pbio')||{}).value||'').trim().slice(0,200);profile.club=document.getElementById('pclub').value.trim();profile.instagram=document.getElementById('pinstagram').value.trim();profile.blood=(document.getElementById('pblood')||{}).value||'';profile.size=(document.getElementById('psize')||{}).value||'';profile.ice=((document.getElementById('pice')||{}).value||'').trim();profile.raceNo=getRaceNo();profile.name=(profile.first+' '+profile.last).trim()||profile.name||'Üye';nm=profile.name;memberId=profile.id||memberId;if(profile.instagram){profile.links=profile.links||{};profile.links.ig=profile.instagram}if(saveLocalProfile()){setName();toast('Profil bu cihaza kaydedildi.')}}
+function vtClearValErr(scopeId){
+ var sc=document.getElementById(scopeId);if(!sc)return;
+ sc.querySelectorAll('.vt-err-field').forEach(function(el){el.classList.remove('vt-err-field')});
+ sc.querySelectorAll('.vt-err-msg').forEach(function(el){el.remove()});
+}
+function vtShowValErr(el,msg,focusEl){
+ var target=focusEl||el;
+ if(target&&target.classList)target.classList.add('vt-err-field');
+ var host=(el&&el.closest)?el.closest('.fld'):null;
+ if(host){
+  var old=host.querySelector('.vt-err-msg');if(old)old.remove();
+  var sp=document.createElement('small');sp.className='vt-err-msg';sp.textContent=tr(msg);
+  host.appendChild(sp);
+ }
+ if(target&&target.scrollIntoView){try{target.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+ if(target&&target.focus){try{target.focus({preventScroll:true})}catch(e){try{target.focus()}catch(e2){}}}
+ toast(tr(msg));
+}
+function vtValidName(v){
+ var t=String(v||'').trim();
+ if(t.length<2||t.length>40)return false;
+ return /^[A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+(?:[\s'-][A-Za-zÇĞİÖŞÜçğıöşüÂÎÛâîû]+)*$/.test(t);
+}
+function vtValidEmail(v){
+ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v||'').trim());
+}
+function vtCheckPhone(inputEl){
+ var raw=String((inputEl&&inputEl.value)||'').trim();
+ if(!raw)return{ok:true,empty:true,val:'',norm:''};
+ var row=(inputEl&&inputEl.closest)?inputEl.closest('.ph-row'):null;
+ var ccEl=row?row.querySelector('.cc-d'):null;
+ var cc=ccEl?ccEl.textContent.trim():'+90';
+ var digits=raw.replace(/\D/g,'');
+ if(cc==='+90'){
+  var d=(typeof normPhone==='function')?normPhone(raw):'';
+  if(!d){
+   var c=digits;
+   if(c.length===12&&c.indexOf('90')===0)c=c.slice(2);
+   if(c.length===11&&c.charAt(0)==='0')c=c.slice(1);
+   if(/^5\d{9}$/.test(c))d=c;
+  }
+  if(!d)return{ok:false,empty:false,val:raw,norm:''};
+  var pretty=(typeof fmtPhone==='function')?fmtPhone(d):('+90 '+d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6,8)+' '+d.slice(8));
+  return{ok:true,empty:false,val:pretty,norm:d};
+ }
+ if(digits.length<7||digits.length>15)return{ok:false,empty:false,val:raw,norm:''};
+ return{ok:true,empty:false,val:cc+' '+digits,norm:cc+digits};
+}
+function vtValidDob(v){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||'')))return false;
+ var dt=new Date(v+'T12:00:00');
+ if(isNaN(dt.getTime()))return false;
+ var y=dt.getFullYear();
+ if(y<1915)return false;
+ var now=new Date();now.setHours(23,59,59,999);
+ return dt.getTime()<=now.getTime();
+}
+function vtValidIg(v){
+ var t=String(v||'').trim();
+ if(!t)return true;
+ if(/\s/.test(t))return false;
+ if(/^https?:\/\/(www\.)?instagram\.com\/[A-Za-z0-9._-]+/i.test(t))return true;
+ var c=t.replace(/^@+/,'');
+ return /^[A-Za-z0-9._]{2,30}$/.test(c);
+}
+(function(){
+ ['myprofile','famform'].forEach(function(id){
+  var el=document.getElementById(id);if(!el)return;
+  ['input','change'].forEach(function(ev){
+   el.addEventListener(ev,function(e){
+    var t=e.target;if(!t)return;
+    if(t.classList)t.classList.remove('vt-err-field');
+    var h=t.closest?t.closest('.fld'):null;
+    if(h){var m=h.querySelector('.vt-err-msg');if(m)m.remove();}
+   });
+  });
+ });
+})();
+function saveProfile(){
+ vtClearValErr('myprofile');
+ var emEl=document.getElementById('pmail'),fnEl=document.getElementById('pn'),lnEl=document.getElementById('ps'),phEl=document.getElementById('pphone'),igEl=document.getElementById('pinstagram');
+ var em=emEl.value.trim(),fn=fnEl.value.trim(),ln=lnEl.value.trim(),ig=igEl.value.trim();
+ if(!fn||!vtValidName(fn)){vtShowValErr(fnEl,'Lütfen geçerli bir ad girin (en az 2 harf).');return}
+ if(!ln||!vtValidName(ln)){vtShowValErr(lnEl,'Lütfen geçerli bir soyad girin (en az 2 harf).');return}
+ if(em&&!vtValidEmail(em)){vtShowValErr(emEl,'Geçerli bir e-posta adresi girin.');return}
+ var pc=vtCheckPhone(phEl);
+ if(!pc.ok){vtShowValErr(phEl,'Geçerli bir cep telefonu girin (5xx xxx xx xx).');return}
+ if(ig&&!vtValidIg(ig)){vtShowValErr(igEl,'Geçerli bir Instagram kullanıcı adı girin.');return}
+ if(pc.val)phEl.value=pc.val;
+ profile.email=em;profile.first=fn;profile.last=ln;profile.phone=pc.val;
+ profile.city=((document.getElementById('pcity')||{}).value||'').trim();
+ profile.bio=((document.getElementById('pbio')||{}).value||'').trim().slice(0,200);
+ profile.club=document.getElementById('pclub').value.trim();
+ profile.instagram=ig;
+ profile.blood=(document.getElementById('pblood')||{}).value||'';
+ profile.size=(document.getElementById('psize')||{}).value||'';
+ profile.ice=((document.getElementById('pice')||{}).value||'').trim();
+ profile.raceNo=getRaceNo();
+ profile.name=(profile.first+' '+profile.last).trim()||profile.name||'Üye';
+ nm=profile.name;memberId=profile.id||memberId;
+ if(profile.instagram){profile.links=profile.links||{};profile.links.ig=profile.instagram}
+ if(saveLocalProfile()){setName();toast('Profil bu cihaza kaydedildi.')}
+}
 document.getElementById('avf').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;if(!f.type.match(/^image\//)){toast('Lütfen bir fotoğraf seçin.');return}var r=new FileReader();r.onload=function(){var img=new Image();img.onload=function(){var c=document.createElement('canvas'),max=320,scale=Math.min(1,max/Math.max(img.width,img.height));c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);c.getContext('2d').drawImage(img,0,0,c.width,c.height);profile.avatar=c.toDataURL('image/jpeg',.72);var i=document.getElementById('avi');i.src=profile.avatar;i.style.display='block';document.getElementById('avp').style.display='none';if(saveLocalProfile()){if(typeof renderComm==='function')renderComm();if(typeof renderProfHub==='function')renderProfHub();toast('Profil fotoğrafı kaydedildi.')}};img.src=r.result};r.readAsDataURL(f)});
 loadProfileForm();
 document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('pointerdown',function(){b.querySelector('use').setAttribute('href','#i-'+b.dataset.i+'-f')})});
@@ -7802,10 +7906,39 @@ function renderFam(){try{renderProfFamStrip();}catch(e){}var h='';if(!FM.length)
  FM.forEach(function(m,i){var avH='<span class="fam-av">'+(m.avatar?'<img src="'+esc(m.avatar)+'" alt="">':'<svg class="ic" aria-hidden="true"><use href="#i-user-duo"/></svg>')+'</span>';h+='<div class="rr" onclick="openFam('+i+')" style="cursor:pointer"><div class="fam-row-l">'+avH+'<div style="min-width:0"><b style="min-width:0;font-size:17px">'+esc((m.n+' '+m.s).trim())+'</b>'+(m.rel?'<small>'+tr(m.rel)+'</small>':'')+(m.ph?'<small>'+esc(m.ph)+'</small>':'')+'</div></div><button onclick="event.stopPropagation();delFam('+i+')">'+tr('Sil')+'</button></div>'});
  document.getElementById('famlist').innerHTML=h}
 function openFam(i){famIdx=i;var m=i>=0?FM[i]:{};Object.keys(FF).forEach(function(id){document.getElementById(id).value=m[FF[id]]||(id==='f_club'&&i<0?'velesbiteam':'')});FAM_AV=m.avatar||'';var favf=document.getElementById('favf');if(favf)favf.value='';syncFamAvUi();go('famform')}
-function saveFam(){var m={},miss=null;Object.keys(FF).forEach(function(id){var v=document.getElementById(id).value.trim();m[FF[id]]=v;if(!v&&!miss)miss=id;});if(miss){toast('Lütfen tüm aile üyesi bilgilerini doldurun.');var el=document.getElementById(miss==='f_dob'?'f_dobPickBtn':miss);if(el&&el.focus)el.focus();return}
+function saveFam(){
+ vtClearValErr('famform');
+ var relEl=document.getElementById('f_rel'),nEl=document.getElementById('f_n'),sEl=document.getElementById('f_s'),dobEl=document.getElementById('f_dob'),dobBtn=document.getElementById('f_dobPickBtn'),mailEl=document.getElementById('f_mail'),phEl=document.getElementById('f_ph'),igEl=document.getElementById('f_ig');
+ var rel=relEl.value.trim(),fn=nEl.value.trim(),ln=sEl.value.trim(),dob=dobEl.value.trim(),mail=mailEl.value.trim(),ig=igEl.value.trim();
+ if(!rel){vtShowValErr(relEl,'Lütfen yakınlık / ilişki seçin.');return}
+ if(!fn||!vtValidName(fn)){vtShowValErr(nEl,'Lütfen geçerli bir ad girin (en az 2 harf).');return}
+ if(!ln||!vtValidName(ln)){vtShowValErr(sEl,'Lütfen geçerli bir soyad girin (en az 2 harf).');return}
+ if(!dob||!vtValidDob(dob)){vtShowValErr(dobEl,'Lütfen geçerli bir doğum tarihi seçin.',dobBtn);return}
+ if(mail&&!vtValidEmail(mail)){vtShowValErr(mailEl,'Geçerli bir e-posta adresi girin.');return}
+ var pc=vtCheckPhone(phEl);
+ if(!pc.ok){vtShowValErr(phEl,'Geçerli bir cep telefonu girin (5xx xxx xx xx).');return}
+ if(ig&&!vtValidIg(ig)){vtShowValErr(igEl,'Geçerli bir Instagram kullanıcı adı girin.');return}
+ var fullKey=(fn+' '+ln).toLocaleLowerCase('tr-TR').replace(/\s+/g,' ');
+ var dup=FM.some(function(item,idx){
+  if(idx===famIdx)return false;
+  var ik=((item.n||'')+' '+(item.s||'')).trim().toLocaleLowerCase('tr-TR').replace(/\s+/g,' ');
+  if(ik&&ik===fullKey)return true;
+  if(pc.norm&&item.ph){
+   var ip=String(item.ph).replace(/\D/g,'');
+   if(ip.length===12&&ip.indexOf('90')===0)ip=ip.slice(2);
+   if(ip.length===11&&ip.charAt(0)==='0')ip=ip.slice(1);
+   if(ip&&ip===pc.norm)return true;
+  }
+  return false;
+ });
+ if(dup){vtShowValErr(nEl,'Bu kişi zaten aile listesinde kayıtlı.');return}
+ var m={};
+ Object.keys(FF).forEach(function(id){m[FF[id]]=document.getElementById(id).value.trim()});
+ m.ph=pc.val;
  if(FAM_AV)m.avatar=FAM_AV;
  if(famIdx>=0){var old=FM[famIdx];FM[famIdx]=m;if(!sv('vfam',FM)){FM[famIdx]=old;return}}else{FM.push(m);if(!sv('vfam',FM)){FM.pop();return}}
- try{renderProfFamStrip();}catch(e){}toast('Aile üyesi kaydedildi.');go('family')}
+ try{renderProfFamStrip();}catch(e){}toast('Aile üyesi kaydedildi.');go('family')
+}
 function delFam(i){window.vtConfirmAction(tr('Bu aile üyesi silinsin mi?'),function(){var old=FM.splice(i,1)[0];if(!sv('vfam',FM)){FM.splice(i,0,old);return}renderFam();try{renderProfFamStrip();}catch(e){}},{title:tr('Aile üyesi sil'),ok:tr('Sil'),danger:true})}
 
 var HK=ld('vhk'),HV={l:[],i:0,k:'',t:null},HP='',HSEEN=(function(){try{return JSON.parse(localStorage.getItem('vhs'))||{}}catch(e){return{}}})();
