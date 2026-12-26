@@ -8758,6 +8758,22 @@ function cmFullOpen(){
 function cmFullClose(skipReturn){
  if(!skipReturn && typeof window.vtDmHandleBack==='function' && window.vtDmHandleBack()) return;
  var app=document.getElementById('app');if(app)app.classList.remove('cm-full');
+ if(!skipReturn && window._dmPrevFeedPane){
+  var prevId=window._dmPrevFeedPane;
+  window._dmPrevFeedPane=null;
+  var _pc0=document.getElementById('p_chat');
+  var _prevEl=document.getElementById(prevId);
+  if(_pc0)_pc0.classList.remove('on');
+  if(_prevEl)_prevEl.classList.add('on');
+  var _tabMap={p_duyuru:1,p_top:2,p_rotalar:3,p_akis:4};
+  if(typeof _tabMap[prevId]==='number'&&typeof commTab==='function'){
+   try{commTab(_tabMap[prevId]);}catch(e){}
+  }
+  CM_RETURN_SCR=null;
+  cmSyncFloatHub();
+  if(typeof vgSyncFloatHub==='function')vgSyncFloatHub();
+  return;
+ }
  if(!skipReturn&&window._cmFromAkis){
   window._cmFromAkis=false;
   var _pc=document.getElementById('p_chat'),_pa=document.getElementById('p_akis');
@@ -21363,14 +21379,46 @@ html #vtPostFilters.vt-has-thumb > button.on{
 .dm-menu-pop button:last-child{border-bottom:0}
 .dm-menu-pop button.danger{color:#f87171}
 
-#dmMsgList{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 16px;display:flex;flex-direction:column;gap:6px}
+#app.cm-full .dm-th-hd .cm-full-back,
+.dm-pk-hd .cm-full-back,
+#app.cm-full #cmFullHd .cm-full-back{
+  position:static!important;
+  width:40px!important;
+  height:40px!important;
+  min-width:40px!important;
+  max-width:40px!important;
+  flex:0 0 40px!important;
+  padding:0!important;
+  border-radius:50%!important;
+  color:var(--t)!important;
+  background:color-mix(in srgb,var(--card) 82%,transparent)!important;
+  border:1px solid color-mix(in srgb,var(--o) 38%,var(--line))!important;
+  backdrop-filter:blur(12px)!important;
+  -webkit-backdrop-filter:blur(12px)!important;
+  box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.1)!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+#app.cm-full .dm-th-hd .cm-full-back .ic,
+.dm-pk-hd .cm-full-back .ic,
+#app.cm-full #cmFullHd .cm-full-back .ic{
+  width:20px!important;
+  height:20px!important;
+  display:block!important;
+  margin:0!important;
+}
+#dmMsgList{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:12px 12px 16px;display:flex;flex-direction:column;gap:6px}
+#dmMsgList::-webkit-scrollbar{display:none}
 .dm-day{align-self:center;margin:8px 0 4px;padding:3px 10px;border-radius:999px;background:var(--soft,rgba(255,255,255,.06));border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted)}
 .dm-msg{max-width:82%;display:flex;flex-direction:column;align-self:flex-start}
 .dm-msg.me{align-self:flex-end}
-.dm-bub{padding:9px 12px;border-radius:16px;border-bottom-left-radius:5px;background:var(--card);border:1px solid var(--line);color:var(--t);font-size:14px;line-height:1.42;word-break:break-word;cursor:pointer;position:relative}
+.dm-bub{padding:7px 11px 7px 12px;border-radius:16px;border-bottom-left-radius:5px;background:var(--card);border:1px solid var(--line);color:var(--t);font-size:14px;line-height:1.38;word-break:break-word;cursor:pointer;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 .dm-msg.me .dm-bub{background:var(--o);color:#111;border-color:transparent;border-bottom-left-radius:16px;border-bottom-right-radius:5px;font-weight:600}
-.dm-bub-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;font-size:10.5px;color:var(--muted)}
-.dm-msg.me .dm-bub-meta{color:rgba(17,17,17,.72)}
+.dm-bub-txt{white-space:pre-wrap}
+.dm-bub-meta{float:right;margin:5px 0 -1px 9px;font-size:10.5px;line-height:1;color:var(--muted);white-space:nowrap;font-weight:600}
+.dm-msg.me .dm-bub-meta{color:rgba(17,17,17,.68)}
+.dm-bub::after{content:"";display:block;clear:both}
 .dm-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .dm-msg.me .dm-reacts{justify-content:flex-end}
 .dm-rc{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:11.5px;color:var(--t);cursor:pointer}
@@ -21711,8 +21759,8 @@ html #vtPostFilters.vt-has-thumb > button.on{
    }
    html += '<div class="dm-msg' + (isMe ? ' me' : '') + '">'
     + '<div class="dm-bub" onclick="vtDmOpenAction(\'' + escH(m.id) + '\')">'
-    + '<div>' + escH(m.text || '') + '</div>'
-    + '<div class="dm-bub-meta">' + escH(fmtClock(ms)) + '</div>'
+    + '<span class="dm-bub-meta">' + escH(fmtClock(ms)) + '</span>'
+    + '<span class="dm-bub-txt">' + escH(m.text || '') + '</span>'
     + '</div>'
     + (rHtml ? '<div class="dm-reacts">' + rHtml + '</div>' : '')
     + '</div>';
@@ -21762,6 +21810,11 @@ html #vtPostFilters.vt-has-thumb > button.on{
      go('feed', false, true);
     }
     window.cmFullOpen();
+   }
+   // Save which Topluluk pane was active (e.g. p_top, p_akis, p_duyuru, p_rotalar) so we restore it cleanly on exit
+   var prevPane = document.querySelector('#feed .cpn.on');
+   if (prevPane && prevPane.id && prevPane.id !== 'p_chat') {
+    window._dmPrevFeedPane = prevPane.id;
    }
    // Ensure #p_chat panel is active so #dmWrap & back buttons are guaranteed visible
    var fPanes = document.querySelectorAll('#feed .cpn');
