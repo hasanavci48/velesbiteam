@@ -3564,9 +3564,52 @@ OneSignalDeferred.push(async function(OneSignal) {
    <div class="cm-full-meta"><b>VELESBITEAM Sohbet</b><small id="cmFullSub">Tam ekran sohbet</small></div>
    <button type="button" class="cm-full-rad" id="cmFullRadBtn" onclick="radToggle()" aria-label="VELESBITEAM Radyo"><img class="cm-rad-logo" data-lg alt=""><span class="cm-rad-eq" aria-hidden="true"><i></i><i></i><i></i></span><svg class="ic cm-rad-st" aria-hidden="true"><use href="#i-rad-play"/></svg></button>
   </div>
-  <div id="roomTabs" class="room-tabs" style="display:none;flex:none">
+  <div id="roomTabs" class="room-tabs" style="display:flex;flex:none">
  <button type="button" class="on" id="roomTabGen" onclick="setChatRoom('gen')">Genel Sohbet</button>
- <button type="button" id="roomTabMgmt" onclick="setChatRoom('mgmt')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:0 0 auto" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Yönetim</span> <span class="rt-badge" id="mgmtUnread" style="display:none">0</span></button>
+ <button type="button" id="roomTabMgmt" style="display:none" onclick="setChatRoom('mgmt')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:0 0 auto" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Yönetim</span> <span class="rt-badge" id="mgmtUnread" style="display:none">0</span></button>
+ <button type="button" id="roomTabDm" onclick="setChatRoom('dm')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;flex:0 0 auto" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Mesajlar</span> <span class="rt-badge" id="dmUnread" style="display:none">0</span></button>
+</div>
+<div id="dmWrap" aria-label="Özel Mesajlar">
+ <div id="dmInbox">
+  <div class="dm-ib-top">
+   <div class="dm-search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="dmSearch" placeholder="Kişi veya mesaj ara..." oninput="vtDmRenderInbox()">
+   </div>
+   <button type="button" class="dm-new-btn" onclick="vtDmOpenPicker()" aria-label="Yeni Mesaj">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <span>Yeni</span>
+   </button>
+  </div>
+  <div id="dmThreadList"></div>
+ </div>
+ <div id="dmThread">
+  <div class="dm-th-hd">
+   <button type="button" class="back cm-full-back" onclick="vtDmCloseThread()" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button>
+   <button type="button" class="dm-th-peer" id="dmThPeerBtn" onclick="vtDmOpenPeerProfile()">
+    <div class="dm-av sm" id="dmThAv"></div>
+    <div class="dm-th-meta"><b id="dmThName">Üye</b><small id="dmThSub">#VT-048</small></div>
+   </button>
+   <div class="dm-th-menu-wrap">
+    <button type="button" class="dm-icon-btn" id="dmThMenuBtn" onclick="vtDmToggleMenu(event)" aria-label="Sohbet menüsü">
+     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+    </button>
+    <div class="dm-menu-pop" id="dmMenuPop" role="menu">
+     <button type="button" onclick="vtDmOpenPeerProfile();vtDmCloseMenu()">Profili Gör</button>
+     <button type="button" class="danger" id="dmBlockMenuBtn" onclick="vtDmToggleBlock()">Kişiyi Engelle</button>
+    </div>
+   </div>
+  </div>
+  <div id="dmMsgList"></div>
+  <button type="button" id="dmScrollDown" onclick="vtDmScrollBottom()" aria-label="En alta in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+  <div id="dmBlockedBar" style="display:none"></div>
+  <div class="dm-comp" id="dmComp">
+   <button type="button" class="dm-emo-toggle" onclick="vtDmToggleQuickEmo()" aria-label="Emoji ekle">😊</button>
+   <input type="text" id="dmInput" maxlength="500" placeholder="Özel mesaj yaz..." autocomplete="off">
+   <button type="button" class="snd" id="dmSendBtn" onclick="vtDmSend()" aria-label="Gönder"><svg class="ic"><use href="#i-send"/></svg></button>
+  </div>
+  <div id="dmQuickEmo" style="display:none"></div>
+ </div>
 </div>
 <div id="cmpinBox" style="flex:none"></div>
   <div id="cmlist"></div><button type="button" id="cmScrollDown" onclick="cmScroll()" aria-label="En alta in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -8497,6 +8540,7 @@ function shareCard(){var im=new Image();im.onload=function(){var c=document.crea
 window.histId='login';try{history.replaceState({s:'login'},'')}catch(e){}
 window.addEventListener('popstate',function(e){var st=e.state;if(!st||!st.s)return;
  var ov=['wov','cam','hka','hkv'].filter(function(i){return document.getElementById(i).classList.contains('on')})[0];
+ if(typeof window.vtDmHandlePopstate==='function' && window.vtDmHandlePopstate()){try{history.pushState({s:window.histId},'')}catch(x){}return}
  if(ov){if(ov==='wov')closeWheel();else if(ov==='cam')closeCam();else if(ov==='hka')cancelStory();else closeStories();try{history.pushState({s:window.histId},'')}catch(x){}return}
  if(st.s==='login'&&inApp){history.back();return}
  if(!inApp&&['login','register','contact'].indexOf(st.s)<0){go('login',true);return}
@@ -8712,6 +8756,7 @@ function cmFullOpen(){
  cmScroll();
 }
 function cmFullClose(skipReturn){
+ if(!skipReturn && typeof window.vtDmHandleBack==='function' && window.vtDmHandleBack()) return;
  var app=document.getElementById('app');if(app)app.classList.remove('cm-full');
  if(!skipReturn&&window._cmFromAkis){
   window._cmFromAkis=false;
@@ -14816,7 +14861,10 @@ function openBioPinSetup(){
     + '</div>'
     + (u.bike ? '<div class="pp-bike"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="17" r="3.5"/><circle cx="18" cy="17" r="3.5"/><path d="M6 17l4.5-8H14l4 8M10.5 9l3.5 8M9 6h3"/></svg></span>' + esc(u.bike) + '</div>' : '')
     + linksHtml
-    + '<button type="button" class="pp-cheer" id="ppCheerBtn" onclick="cheerMember(\'' + esc(u.uid) + '\')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg></span> Tebrik Et <span id="ppCheerN">(' + cheersCount + ')</span></button>';
+    + '<div class="pp-act-row">'
+    + '<button type="button" class="pp-cheer" id="ppCheerBtn" onclick="cheerMember(\'' + esc(u.uid) + '\')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg></span> Tebrik Et <span id="ppCheerN">(' + cheersCount + ')</span></button>'
+    + ((ppAuth && ppAuth.currentUser && ppAuth.currentUser.uid !== u.uid) ? '<button type="button" class="pp-dm-btn" onclick="vtOpenDmWith(\'' + esc(u.uid) + '\')"><span class="pp-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span> Mesaj At</button>' : '')
+    + '</div>';
   bg.classList.add('on');
  };
 
@@ -15144,25 +15192,39 @@ function openBioPinSetup(){
  // ---- Yönetim Odası (Admin/Staff Private Chat) ----
  function syncRoomTabsUi() {
   var bar = document.getElementById('roomTabs');
-  if (bar) bar.style.display = canMgmt() ? 'flex' : 'none';
+  if (bar) bar.style.display = 'flex';
   if (!canMgmt() && CHAT_ROOM === 'mgmt') CHAT_ROOM = 'gen';
   var bGen = document.getElementById('roomTabGen');
   var bMgmt = document.getElementById('roomTabMgmt');
+  var bDm = document.getElementById('roomTabDm');
   if (bGen) bGen.classList.toggle('on', CHAT_ROOM === 'gen');
-  if (bMgmt) bMgmt.classList.toggle('on', CHAT_ROOM === 'mgmt');
+  if (bMgmt) {
+   bMgmt.style.display = canMgmt() ? 'inline-flex' : 'none';
+   bMgmt.classList.toggle('on', CHAT_ROOM === 'mgmt');
+  }
+  if (bDm) bDm.classList.toggle('on', CHAT_ROOM === 'dm');
   var ub = document.getElementById('mgmtUnread');
   if (ub) {
    ub.textContent = String(MGMT_UNREAD);
-   ub.style.display = (MGMT_UNREAD > 0 && CHAT_ROOM === 'gen') ? 'inline-block' : 'none';
+   ub.style.display = (MGMT_UNREAD > 0 && CHAT_ROOM !== 'mgmt') ? 'inline-block' : 'none';
   }
+  var app = document.getElementById('app');
+  if (app) app.classList.toggle('dm-active', CHAT_ROOM === 'dm');
+  if (typeof window.vtDmSyncBadge === 'function') window.vtDmSyncBadge();
  }
 
  window.setChatRoom = function(room) { var _prevRm = CHAT_ROOM;
   if (room === 'mgmt' && !canMgmt()) { toast('Bu oda yalnızca yönetim ekibine açıktır.'); return; }
-  CHAT_ROOM = (room === 'mgmt') ? 'mgmt' : 'gen';
+  CHAT_ROOM = (room === 'mgmt') ? 'mgmt' : (room === 'dm' ? 'dm' : 'gen');
+  window._vtChatRoomNow = CHAT_ROOM;
   var _cmiLim = document.getElementById('cmi'); if (_cmiLim) _cmiLim.maxLength = (CHAT_ROOM === 'mgmt' ? 400 : 300);
   if (CHAT_ROOM === 'mgmt') MGMT_UNREAD = 0;
   syncRoomTabsUi();
+  if (CHAT_ROOM === 'dm') {
+   if (typeof window.vtDmOnRoomEnter === 'function') window.vtDmOnRoomEnter();
+   return;
+  }
+  if (typeof window.vtDmOnRoomLeave === 'function') window.vtDmOnRoomLeave();
   if (typeof renderChat === 'function') renderChat();
   if (typeof cmScroll === 'function') cmScroll();
   if (!window._vtChatSwCommit && _prevRm !== CHAT_ROOM && typeof window.vtAnimEl === 'function') window.vtAnimEl('cmlist', CHAT_ROOM === 'mgmt' ? 'l' : 'r');
@@ -21198,6 +21260,786 @@ html #vtPostFilters.vt-has-thumb > button.on{
   else run();
   setTimeout(run,350);
   document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
+})();
+</script>
+
+<!-- ===== VELESBITEAM Özel Mesajlar (DM) Modalları ===== -->
+<div id="dmPickerBg" onclick="if(event.target===this)vtDmClosePicker()">
+ <div id="dmPickerCard" role="dialog" aria-modal="true" aria-label="Yeni Mesaj">
+  <div class="dm-pk-hd">
+   <button type="button" class="back cm-full-back" onclick="vtDmClosePicker()" aria-label="Geri"><svg class="ic" aria-hidden="true"><use href="#i-back-duo"/></svg></button>
+   <b>Yeni Mesaj</b>
+   <button type="button" class="dm-pk-x" onclick="vtDmClosePicker()" aria-label="Kapat">×</button>
+  </div>
+  <div class="dm-search-wrap dm-pk-search">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+   <input type="search" id="dmPickerSearch" placeholder="Üye adı veya #numara ara..." oninput="vtDmRenderPicker()">
+  </div>
+  <div id="dmPickerList"></div>
+ </div>
+</div>
+
+<div id="dmActionBg" onclick="if(event.target===this)vtDmCloseAction()">
+ <div id="dmActionSheet" role="dialog" aria-modal="true" aria-label="Mesaj işlemleri">
+  <div class="dm-act-emos" id="dmActEmos"></div>
+  <button type="button" class="dm-act-btn" onclick="vtDmCopyActive()">Metni Kopyala</button>
+  <button type="button" class="dm-act-btn danger" id="dmActDelBtn" onclick="vtDmDeleteActive()">Mesajı Sil</button>
+  <button type="button" class="dm-act-btn muted" onclick="vtDmCloseAction()">Vazgeç</button>
+ </div>
+</div>
+
+<style id="vtDmStyles">
+.pp-act-row{display:flex;gap:8px;margin-top:12px}
+.pp-act-row .pp-cheer{flex:1;margin-top:0!important}
+.pp-dm-btn{flex:1;min-height:44px;border-radius:14px;border:1.5px solid var(--o);background:var(--card,#181818);color:var(--t);font-weight:800;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,background .15s}
+.pp-dm-btn:active{transform:scale(.98)}
+.pp-dm-btn .pp-ico svg{width:17px;height:17px}
+
+#dmWrap{display:none;flex:1;min-height:0;flex-direction:column;position:relative;overflow:hidden}
+#app.cm-full.dm-active #dmWrap{display:flex}
+#app.cm-full.dm-active #cmpinBox,
+#app.cm-full.dm-active #cmlist,
+#app.cm-full.dm-active #cmScrollDown,
+#app.cm-full.dm-active .cmbar{display:none!important}
+#app.cm-full.dm-active.dm-thread-open #cmFullHd,
+#app.cm-full.dm-active.dm-thread-open #roomTabs{display:none!important}
+
+#dmInbox{display:flex;flex:1;min-height:0;flex-direction:column}
+#app.cm-full.dm-active.dm-thread-open #dmInbox{display:none!important}
+
+#dmThread{display:none;flex:1;min-height:0;flex-direction:column;position:relative}
+#app.cm-full.dm-active.dm-thread-open #dmThread{display:flex}
+
+.dm-ib-top{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}
+.dm-search-wrap{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:var(--soft,rgba(255,255,255,.06));border:1px solid var(--line);border-radius:14px;padding:0 12px;height:40px}
+.dm-search-wrap svg{width:16px;height:16px;color:var(--muted);flex:none}
+.dm-search-wrap input{flex:1;min-width:0;border:0;background:transparent;color:var(--t);font-size:13.5px;outline:none;font-family:inherit}
+.dm-search-wrap input::placeholder{color:var(--muted)}
+.dm-new-btn{height:40px;padding:0 14px;border-radius:14px;border:0;background:var(--o);color:#111;font-weight:800;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex:none;white-space:nowrap}
+.dm-new-btn svg{width:16px;height:16px}
+.dm-new-btn:active{transform:scale(.97)}
+
+#dmThreadList{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 10px 18px;display:flex;flex-direction:column;gap:6px}
+.dm-row{width:100%;display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--t);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.dm-row:active{transform:scale(.99)}
+.dm-row.unread{border-color:color-mix(in srgb,var(--o) 55%,var(--line))}
+.dm-av{position:relative;width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;background:color-mix(in srgb,var(--o) 22%,var(--card));color:var(--t);border:1.5px solid color-mix(in srgb,var(--o) 50%,var(--line));overflow:hidden}
+.dm-av.sm{width:36px;height:36px;font-size:13px}
+.dm-av img{width:100%;height:100%;object-fit:cover;display:block}
+.dm-row-body{flex:1;min-width:0}
+.dm-row-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dm-row-top b{font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-row-top time{font-size:11px;color:var(--muted);flex:none;font-weight:600}
+.dm-row-bot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+.dm-row-bot span{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-row.unread .dm-row-bot span{color:var(--t);font-weight:700}
+.dm-ubadge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.dm-empty{margin:auto 16px;padding:28px 18px;text-align:center;border:1px dashed var(--line);border-radius:20px;background:var(--card)}
+.dm-empty b{display:block;font-size:15px;margin-bottom:6px}
+.dm-empty p{font-size:13px;color:var(--muted);margin:0 0 14px;line-height:1.45}
+
+.dm-th-hd{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line);flex:none;position:relative;z-index:8}
+.dm-th-peer{flex:1;min-width:0;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:var(--t);text-align:left;padding:0;cursor:pointer}
+.dm-th-meta{min-width:0;flex:1}
+.dm-th-meta b{display:block;font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-th-meta small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dm-th-menu-wrap{position:relative;flex:none}
+.dm-icon-btn{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.05));color:var(--t);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dm-icon-btn svg{width:19px;height:19px}
+.dm-menu-pop{display:none;position:absolute;top:44px;right:0;min-width:170px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);overflow:hidden;z-index:30}
+.dm-menu-pop.on{display:flex;flex-direction:column}
+.dm-menu-pop button{padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--t);text-align:left;font-size:13.5px;font-weight:700;cursor:pointer}
+.dm-menu-pop button:last-child{border-bottom:0}
+.dm-menu-pop button.danger{color:#f87171}
+
+#dmMsgList{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 16px;display:flex;flex-direction:column;gap:6px}
+.dm-day{align-self:center;margin:8px 0 4px;padding:3px 10px;border-radius:999px;background:var(--soft,rgba(255,255,255,.06));border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--muted)}
+.dm-msg{max-width:82%;display:flex;flex-direction:column;align-self:flex-start}
+.dm-msg.me{align-self:flex-end}
+.dm-bub{padding:9px 12px;border-radius:16px;border-bottom-left-radius:5px;background:var(--card);border:1px solid var(--line);color:var(--t);font-size:14px;line-height:1.42;word-break:break-word;cursor:pointer;position:relative}
+.dm-msg.me .dm-bub{background:var(--o);color:#111;border-color:transparent;border-bottom-left-radius:16px;border-bottom-right-radius:5px;font-weight:600}
+.dm-bub-meta{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;font-size:10.5px;color:var(--muted)}
+.dm-msg.me .dm-bub-meta{color:rgba(17,17,17,.72)}
+.dm-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
+.dm-msg.me .dm-reacts{justify-content:flex-end}
+.dm-rc{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:11.5px;color:var(--t);cursor:pointer}
+.dm-rc.mine{border-color:var(--o)}
+
+#dmScrollDown{position:absolute;right:14px;bottom:76px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--t);display:none;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;z-index:6}
+#dmScrollDown.on{display:flex}
+#dmScrollDown svg{width:18px;height:18px}
+
+#dmBlockedBar{flex:none;padding:10px 14px;background:rgba(220,38,38,.12);border-top:1px solid rgba(220,38,38,.35);color:#fca5a5;font-size:12.5px;font-weight:700;text-align:center}
+#dmBlockedBar button{margin-left:8px;border:1px solid rgba(248,113,113,.5);background:transparent;color:#fff;border-radius:8px;padding:3px 9px;font-size:11.5px;font-weight:800;cursor:pointer}
+
+.dm-comp{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+.dm-comp.disabled{opacity:.5;pointer-events:none}
+.dm-emo-toggle{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.05));font-size:19px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.dm-comp input{flex:1;min-width:0;height:42px;border-radius:21px;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.06));color:var(--t);padding:0 15px;font-size:14px;outline:none;font-family:inherit}
+.dm-comp input::placeholder{color:var(--muted)}
+.dm-comp .snd{width:42px;height:42px;border-radius:50%;border:0;background:var(--o);color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.dm-comp .snd svg{width:19px;height:19px}
+
+#dmQuickEmo{flex:none;display:flex;align-items:center;justify-content:space-around;gap:4px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+#dmQuickEmo button{width:38px;height:38px;border-radius:12px;border:0;background:var(--soft,rgba(255,255,255,.06));font-size:20px;cursor:pointer}
+
+#dmPickerBg,#dmActionBg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:9998;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box}
+#dmPickerBg.on,#dmActionBg.on{display:flex}
+#dmPickerBg{align-items:center}
+#dmPickerCard{width:100%;max-width:420px;max-height:82vh;display:flex;flex-direction:column;background:var(--card,#181818);color:var(--t);border:1.5px solid var(--o);border-radius:22px;overflow:hidden;box-shadow:0 20px 55px rgba(0,0,0,.55)}
+.dm-pk-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none}
+.dm-pk-hd b{flex:1;font-size:16px;font-weight:800}
+.dm-pk-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.06));color:var(--t);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.dm-pk-search{margin:10px 12px 6px;flex:none}
+#dmPickerList{flex:1;min-height:0;overflow-y:auto;padding:4px 10px 14px;display:flex;flex-direction:column;gap:6px}
+
+#dmActionSheet{width:100%;max-width:400px;background:var(--card,#181818);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+.dm-act-emos{display:flex;align-items:center;justify-content:space-around;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.dm-act-emos button{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.06));font-size:21px;cursor:pointer}
+.dm-act-btn{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--soft,rgba(255,255,255,.05));color:var(--t);font-size:14px;font-weight:800;cursor:pointer}
+.dm-act-btn.danger{color:#f87171;border-color:rgba(248,113,113,.35)}
+.dm-act-btn.muted{color:var(--muted)}
+</style>
+
+<script id="vtDmScript">
+(function(){
+ var dmDb = null, dmAuth = null;
+ var dmThreadsUnsub = null, dmMsgsUnsub = null;
+ var DM_THREADS = [];
+ var DM_MSGS = [];
+ var DM_ACTIVE_TID = null;
+ var DM_ACTIVE_PEER = null;
+ var DM_ACTIVE_MSG = null;
+ var DM_TOTAL_UNREAD = 0;
+ var DM_EMOJIS = ['👍','❤️','😂','🚴','🔥','👏'];
+ var DM_QUICK = ['😊','😂','👍','🚴','🔥','👏','❤️','🙏'];
+
+ function ensureFb() {
+  if (dmDb && dmAuth) return true;
+  try {
+   if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length) {
+    dmAuth = firebase.auth();
+    dmDb = firebase.firestore();
+    return true;
+   }
+  } catch (e) {}
+  return false;
+ }
+
+ function myUid() {
+  return (dmAuth && dmAuth.currentUser) ? dmAuth.currentUser.uid : '';
+ }
+
+ function escH(s) {
+  if (typeof window.esc === 'function') return window.esc(String(s == null ? '' : s));
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+ }
+
+ function makeTid(a, b) {
+  return 'dm_' + [String(a || ''), String(b || '')].sort().join('_');
+ }
+
+ function getUserObj(uid) {
+  var map = window.VT_USER_MAP || {};
+  return map[uid] || null;
+ }
+
+ function getAllUsers() {
+  var map = window.VT_USER_MAP || {};
+  var out = [];
+  for (var k in map) {
+   if (Object.prototype.hasOwnProperty.call(map, k) && map[k]) out.push(map[k]);
+  }
+  out.sort(function(a, b){
+   return String(a.name || '').localeCompare(String(b.name || ''), 'tr');
+  });
+  return out;
+ }
+
+ function initials(name) {
+  var parts = String(name || 'Ü').trim().split(/\s+/).slice(0, 2);
+  return parts.map(function(w){ return w.charAt(0).toUpperCase(); }).join('') || 'Ü';
+ }
+
+ function avHtml(avatar, name, small) {
+  var cls = 'dm-av' + (small ? ' sm' : '');
+  if (avatar && String(avatar).indexOf('data:image') === 0) {
+   return '<div class="' + cls + '"><img src="' + avatar + '" alt=""></div>';
+  }
+  return '<div class="' + cls + '">' + escH(initials(name)) + '</div>';
+ }
+
+ function tsMs(v) {
+  if (!v) return 0;
+  if (typeof v === 'number') return v;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (v.seconds) return v.seconds * 1000;
+  return 0;
+ }
+
+ function fmtTime(ms) {
+  if (!ms) return '';
+  var d = new Date(ms), now = new Date();
+  var sameDay = d.toDateString() === now.toDateString();
+  if (sameDay) return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  var yest = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === yest.toDateString()) return 'Dün';
+  return d.toLocaleDateString('tr-TR', {day:'numeric', month:'short'});
+ }
+
+ function fmtDayLabel(ms) {
+  if (!ms) return '';
+  var d = new Date(ms), now = new Date();
+  if (d.toDateString() === now.toDateString()) return 'Bugün';
+  var yest = new Date(now.getTime() - 86400000);
+  if (d.toDateString() === yest.toDateString()) return 'Dün';
+  return d.toLocaleDateString('tr-TR', {day:'numeric', month:'long', year:'numeric'});
+ }
+
+ function fmtClock(ms) {
+  if (!ms) return '';
+  var d = new Date(ms);
+  return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+ }
+
+ function peerFromThread(t) {
+  var me = myUid();
+  var pid = (Array.isArray(t.members) ? t.members.filter(function(id){ return id !== me; })[0] : '') || '';
+  var u = getUserObj(pid);
+  return {
+   uid: pid,
+   name: (u && u.name) || (t.memberNames && t.memberNames[pid]) || 'Üye',
+   avatar: (u && u.avatar) || '',
+   raceNo: (u && u.raceNo) || (t.memberNos && t.memberNos[pid]) || '048'
+  };
+ }
+
+ function startThreadsSync() {
+  if (!ensureFb()) return;
+  var me = myUid();
+  if (!me || dmThreadsUnsub) return;
+  try {
+   dmThreadsUnsub = dmDb.collection('dm_threads')
+    .where('members', 'array-contains', me)
+    .onSnapshot(function(snap){
+     var list = [];
+     var total = 0;
+     snap.forEach(function(doc){
+      var d = doc.data() || {};
+      d.id = doc.id;
+      list.push(d);
+      var u = (d.unread && Number(d.unread[me])) || 0;
+      if (doc.id !== DM_ACTIVE_TID) total += u;
+     });
+     list.sort(function(a, b){ return tsMs(b.lastAt) - tsMs(a.lastAt); });
+     DM_THREADS = list;
+     DM_TOTAL_UNREAD = total;
+     window.vtDmSyncBadge();
+     window.vtDmRenderInbox();
+     if (DM_ACTIVE_TID) syncBlockedUi();
+    }, function(){});
+  } catch (e) {}
+ }
+
+ function stopThreadsSync() {
+  if (dmThreadsUnsub) { try { dmThreadsUnsub(); } catch(e){} dmThreadsUnsub = null; }
+  stopMsgsSync();
+  DM_THREADS = [];
+  DM_MSGS = [];
+  DM_ACTIVE_TID = null;
+  DM_ACTIVE_PEER = null;
+  DM_TOTAL_UNREAD = 0;
+  window.vtDmSyncBadge();
+ }
+
+ function stopMsgsSync() {
+  if (dmMsgsUnsub) { try { dmMsgsUnsub(); } catch(e){} dmMsgsUnsub = null; }
+ }
+
+ window.vtDmSyncBadge = function() {
+  var el = document.getElementById('dmUnread');
+  if (!el) return;
+  el.textContent = String(DM_TOTAL_UNREAD);
+  var show = DM_TOTAL_UNREAD > 0 && window._vtChatRoomNow !== 'dm';
+  el.style.display = show ? 'inline-block' : 'none';
+ };
+
+ window.vtDmRenderInbox = function() {
+  var box = document.getElementById('dmThreadList');
+  if (!box) return;
+  var me = myUid();
+  var qEl = document.getElementById('dmSearch');
+  var q = qEl ? qEl.value.trim().toLowerCase() : '';
+  var rows = DM_THREADS.filter(function(t){
+   if (!q) return true;
+   var p = peerFromThread(t);
+   return String(p.name).toLowerCase().indexOf(q) >= 0
+    || String(p.raceNo).toLowerCase().indexOf(q) >= 0
+    || String(t.lastMsg || '').toLowerCase().indexOf(q) >= 0;
+  });
+  if (!rows.length) {
+   box.innerHTML = '<div class="dm-empty">'
+    + '<b>' + (q ? 'Sonuç bulunamadı' : 'Henüz özel mesajın yok') + '</b>'
+    + '<p>' + (q ? 'Farklı bir isim veya #numara dene.' : 'Kulüp arkadaşlarınla birebir mesajlaşmak için yeni bir sohbet başlatabilirsin.') + '</p>'
+    + (q ? '' : '<button type="button" class="dm-new-btn" onclick="vtDmOpenPicker()">İlk Mesajını Başlat</button>')
+    + '</div>';
+   return;
+  }
+  box.innerHTML = rows.map(function(t){
+   var p = peerFromThread(t);
+   var un = (t.unread && Number(t.unread[me])) || 0;
+   var prefix = t.lastBy === me ? 'Sen: ' : '';
+   var blocked = Array.isArray(t.blockedBy) && t.blockedBy.length > 0;
+   var snippet = blocked ? 'Engellendi' : (t.lastMsg ? prefix + t.lastMsg : 'Sohbet başlatıldı');
+   return '<button type="button" class="dm-row' + (un > 0 ? ' unread' : '') + '" onclick="vtOpenDmWith(\'' + escH(p.uid) + '\')">'
+    + avHtml(p.avatar, p.name, false)
+    + '<div class="dm-row-body">'
+    + '<div class="dm-row-top"><b>' + escH(p.name) + '</b><time>' + escH(fmtTime(tsMs(t.lastAt))) + '</time></div>'
+    + '<div class="dm-row-bot"><span>' + escH(snippet) + '</span>'
+    + (un > 0 ? '<span class="dm-ubadge">' + un + '</span>' : '')
+    + '</div></div></button>';
+  }).join('');
+ };
+
+ function activeThreadObj() {
+  for (var i = 0; i < DM_THREADS.length; i++) {
+   if (DM_THREADS[i].id === DM_ACTIVE_TID) return DM_THREADS[i];
+  }
+  return null;
+ }
+
+ function syncBlockedUi() {
+  var bar = document.getElementById('dmBlockedBar');
+  var comp = document.getElementById('dmComp');
+  var menuBtn = document.getElementById('dmBlockMenuBtn');
+  var t = activeThreadObj();
+  var me = myUid();
+  var bb = (t && Array.isArray(t.blockedBy)) ? t.blockedBy : [];
+  var iBlocked = bb.indexOf(me) >= 0;
+  var peerBlocked = DM_ACTIVE_PEER && bb.indexOf(DM_ACTIVE_PEER.uid) >= 0;
+  if (menuBtn) menuBtn.textContent = iBlocked ? 'Engeli Kaldır' : 'Kişiyi Engelle';
+  if (!bar || !comp) return;
+  if (iBlocked) {
+   bar.style.display = 'block';
+   bar.innerHTML = 'Bu kişiyi engelledin. <button type="button" onclick="vtDmToggleBlock()">Engeli Kaldır</button>';
+   comp.classList.add('disabled');
+  } else if (peerBlocked) {
+   bar.style.display = 'block';
+   bar.innerHTML = 'Bu kişiye şu anda mesaj gönderilemiyor.';
+   comp.classList.add('disabled');
+  } else {
+   bar.style.display = 'none';
+   comp.classList.remove('disabled');
+  }
+ }
+
+ function renderMessages() {
+  var box = document.getElementById('dmMsgList');
+  if (!box) return;
+  var me = myUid();
+  if (!DM_MSGS.length) {
+   box.innerHTML = '<div class="dm-empty"><b>Merhaba de! 👋</b><p>' + escH((DM_ACTIVE_PEER && DM_ACTIVE_PEER.name) || 'Üye') + ' ile özel sohbetin hazır.</p></div>';
+   return;
+  }
+  var html = '', lastDay = '';
+  DM_MSGS.forEach(function(m){
+   var ms = tsMs(m.ts);
+   var day = fmtDayLabel(ms);
+   if (day && day !== lastDay) {
+    lastDay = day;
+    html += '<div class="dm-day">' + escH(day) + '</div>';
+   }
+   var isMe = m.from === me;
+   var reacts = m.reactions || {};
+   var counts = {}, myReact = '';
+   for (var u in reacts) {
+    if (!Object.prototype.hasOwnProperty.call(reacts, u)) continue;
+    var em = reacts[u];
+    if (!em) continue;
+    counts[em] = (counts[em] || 0) + 1;
+    if (u === me) myReact = em;
+   }
+   var rHtml = '';
+   for (var emk in counts) {
+    rHtml += '<span class="dm-rc' + (myReact === emk ? ' mine' : '') + '" onclick="event.stopPropagation();vtDmToggleReact(\'' + escH(m.id) + '\',\'' + escH(emk) + '\')">' + escH(emk) + (counts[emk] > 1 ? ' ' + counts[emk] : '') + '</span>';
+   }
+   html += '<div class="dm-msg' + (isMe ? ' me' : '') + '">'
+    + '<div class="dm-bub" onclick="vtDmOpenAction(\'' + escH(m.id) + '\')">'
+    + '<div>' + escH(m.text || '') + '</div>'
+    + '<div class="dm-bub-meta">' + escH(fmtClock(ms)) + '</div>'
+    + '</div>'
+    + (rHtml ? '<div class="dm-reacts">' + rHtml + '</div>' : '')
+    + '</div>';
+  });
+  box.innerHTML = html;
+ }
+
+ window.vtDmScrollBottom = function() {
+  var box = document.getElementById('dmMsgList');
+  if (box) box.scrollTop = box.scrollHeight;
+  var btn = document.getElementById('dmScrollDown');
+  if (btn) btn.classList.remove('on');
+ };
+
+ window.vtDmOnRoomEnter = function() {
+  startThreadsSync();
+  window.vtDmRenderInbox();
+  window.vtDmSyncBadge();
+ };
+
+ window.vtDmOnRoomLeave = function() {
+  window.vtDmCloseThread();
+  window.vtDmCloseMenu();
+ };
+
+ window.vtOpenDmWith = function(peerUid) {
+  if (!ensureFb()) { toast('Bağlantı henüz hazır değil.'); return; }
+  var me = myUid();
+  if (!me) { toast('Mesaj göndermek için giriş yapmalısın.'); return; }
+  if (!peerUid || peerUid === me) { toast('Kendine mesaj gönderemezsin.'); return; }
+
+  // Close profile card or picker if open
+  if (typeof window.closePublicProfile === 'function') window.closePublicProfile();
+  window.vtDmClosePicker();
+
+  // Open full-screen chat & switch to DM tab
+  var app = document.getElementById('app');
+  if (app && !app.classList.contains('cm-full') && typeof window.cmFullOpen === 'function') {
+   window.cmFullOpen();
+  }
+  if (typeof window.setChatRoom === 'function') window.setChatRoom('dm');
+
+  startThreadsSync();
+  var u = getUserObj(peerUid);
+  var tExisting = DM_THREADS.filter(function(t){ return t.id === makeTid(me, peerUid); })[0];
+  DM_ACTIVE_PEER = {
+   uid: peerUid,
+   name: (u && u.name) || (tExisting && tExisting.memberNames && tExisting.memberNames[peerUid]) || 'Üye',
+   avatar: (u && u.avatar) || '',
+   raceNo: (u && u.raceNo) || (tExisting && tExisting.memberNos && tExisting.memberNos[peerUid]) || '048'
+  };
+  DM_ACTIVE_TID = makeTid(me, peerUid);
+
+  var avEl = document.getElementById('dmThAv');
+  if (avEl) {
+   avEl.innerHTML = (DM_ACTIVE_PEER.avatar && DM_ACTIVE_PEER.avatar.indexOf('data:image') === 0)
+    ? '<img src="' + DM_ACTIVE_PEER.avatar + '" alt="">'
+    : escH(initials(DM_ACTIVE_PEER.name));
+  }
+  var nEl = document.getElementById('dmThName');
+  if (nEl) nEl.textContent = DM_ACTIVE_PEER.name;
+  var sEl = document.getElementById('dmThSub');
+  if (sEl) sEl.textContent = '#VT-' + DM_ACTIVE_PEER.raceNo;
+
+  if (app) app.classList.add('dm-thread-open');
+  try { history.pushState({s: window.histId, dmThread: true}, ''); } catch(e){}
+  syncBlockedUi();
+
+  // Clear unread count in Firestore if thread exists
+  if (tExisting && tExisting.unread && tExisting.unread[me] > 0) {
+   var upd = {}; upd['unread.' + me] = 0;
+   dmDb.collection('dm_threads').doc(DM_ACTIVE_TID).update(upd).catch(function(){});
+  }
+
+  stopMsgsSync();
+  DM_MSGS = [];
+  renderMessages();
+  dmMsgsUnsub = dmDb.collection('dm_threads').doc(DM_ACTIVE_TID).collection('messages')
+   .orderBy('ts', 'desc').limit(60)
+   .onSnapshot(function(snap){
+    var arr = [];
+    snap.forEach(function(doc){
+     var d = doc.data() || {};
+     d.id = doc.id;
+     arr.push(d);
+    });
+    arr.reverse();
+    DM_MSGS = arr;
+    var list = document.getElementById('dmMsgList');
+    var nearBottom = !list || (list.scrollHeight - list.scrollTop - list.clientHeight < 120);
+    renderMessages();
+    if (nearBottom) setTimeout(window.vtDmScrollBottom, 30);
+    // Keep unread reset while thread is open
+    var tNow = activeThreadObj();
+    if (tNow && tNow.unread && tNow.unread[me] > 0) {
+     var u2 = {}; u2['unread.' + me] = 0;
+     dmDb.collection('dm_threads').doc(DM_ACTIVE_TID).update(u2).catch(function(){});
+    }
+   }, function(){});
+ };
+
+ window.vtDmCloseThread = function() {
+  stopMsgsSync();
+  DM_ACTIVE_TID = null;
+  DM_ACTIVE_PEER = null;
+  DM_MSGS = [];
+  window.vtDmCloseMenu();
+  var qe = document.getElementById('dmQuickEmo');
+  if (qe) qe.style.display = 'none';
+  var app = document.getElementById('app');
+  if (app) app.classList.remove('dm-thread-open');
+  window.vtDmSyncBadge();
+  window.vtDmRenderInbox();
+ };
+
+ window.vtDmOpenPeerProfile = function() {
+  if (DM_ACTIVE_PEER && DM_ACTIVE_PEER.uid && typeof window.openPublicProfile === 'function') {
+   window.openPublicProfile(DM_ACTIVE_PEER.uid);
+  }
+ };
+
+ window.vtDmSend = function() {
+  if (!ensureFb() || !DM_ACTIVE_TID || !DM_ACTIVE_PEER) return;
+  var me = myUid();
+  var inp = document.getElementById('dmInput');
+  var text = inp ? inp.value.trim() : '';
+  if (!text) return;
+  var t = activeThreadObj();
+  if (t && Array.isArray(t.blockedBy) && t.blockedBy.length > 0) {
+   toast('Engellenen sohbete mesaj gönderilemez.');
+   return;
+  }
+  inp.value = '';
+  var meObj = getUserObj(me) || {};
+  var tid = DM_ACTIVE_TID;
+  var peer = DM_ACTIVE_PEER;
+  var nowVal = firebase.firestore.FieldValue.serverTimestamp();
+
+  var names = {}; names[me] = meObj.name || 'Üye'; names[peer.uid] = peer.name || 'Üye';
+  var nos = {}; nos[me] = meObj.raceNo || '048'; nos[peer.uid] = peer.raceNo || '048';
+  var tRef = dmDb.collection('dm_threads').doc(tid);
+
+  var threadPatch = {
+   members: [me, peer.uid].sort(),
+   memberNames: names,
+   memberNos: nos,
+   lastMsg: text.slice(0, 120),
+   lastBy: me,
+   lastAt: nowVal
+  };
+  threadPatch['unread.' + peer.uid] = firebase.firestore.FieldValue.increment(1);
+  threadPatch['unread.' + me] = 0;
+
+  var setInit = {
+   members: [me, peer.uid].sort(),
+   memberNames: names,
+   memberNos: nos,
+   lastMsg: text.slice(0, 120),
+   lastBy: me,
+   lastAt: nowVal,
+   unread: {},
+   blockedBy: []
+  };
+  setInit.unread[me] = 0;
+  setInit.unread[peer.uid] = 1;
+
+  tRef.update(threadPatch).catch(function(){
+   return tRef.set(setInit, {merge: true});
+  }).then(function(){
+   return tRef.collection('messages').add({
+    from: me,
+    text: text,
+    ts: nowVal,
+    reactions: {}
+   });
+  }).then(function(){
+   setTimeout(window.vtDmScrollBottom, 40);
+  }).catch(function(){
+   toast('Mesaj gönderilemedi. Firestore kurallarını kontrol edin.');
+  });
+ };
+
+ window.vtDmToggleQuickEmo = function() {
+  var qe = document.getElementById('dmQuickEmo');
+  if (!qe) return;
+  if (!qe.innerHTML) {
+   qe.innerHTML = DM_QUICK.map(function(e){
+    return '<button type="button" onclick="vtDmInsertEmo(\'' + e + '\')">' + e + '</button>';
+   }).join('');
+  }
+  qe.style.display = (qe.style.display === 'none' || !qe.style.display) ? 'flex' : 'none';
+ };
+
+ window.vtDmInsertEmo = function(em) {
+  var inp = document.getElementById('dmInput');
+  if (!inp) return;
+  inp.value += em;
+  inp.focus();
+ };
+
+ window.vtDmToggleMenu = function(ev) {
+  if (ev) ev.stopPropagation();
+  var pop = document.getElementById('dmMenuPop');
+  if (pop) pop.classList.toggle('on');
+ };
+ window.vtDmCloseMenu = function() {
+  var pop = document.getElementById('dmMenuPop');
+  if (pop) pop.classList.remove('on');
+ };
+
+ window.vtDmToggleBlock = function() {
+  window.vtDmCloseMenu();
+  if (!ensureFb() || !DM_ACTIVE_TID || !DM_ACTIVE_PEER) return;
+  var me = myUid();
+  var t = activeThreadObj();
+  var bb = (t && Array.isArray(t.blockedBy)) ? t.blockedBy : [];
+  var iBlocked = bb.indexOf(me) >= 0;
+  var ref = dmDb.collection('dm_threads').doc(DM_ACTIVE_TID);
+  var peer = DM_ACTIVE_PEER;
+  var meObj = getUserObj(me) || {};
+  var names = {}; names[me] = meObj.name || 'Üye'; names[peer.uid] = peer.name || 'Üye';
+  var nos = {}; nos[me] = meObj.raceNo || '048'; nos[peer.uid] = peer.raceNo || '048';
+  var action = iBlocked
+   ? firebase.firestore.FieldValue.arrayRemove(me)
+   : firebase.firestore.FieldValue.arrayUnion(me);
+  ref.set({members: [me, peer.uid].sort(), memberNames: names, memberNos: nos}, {merge: true})
+   .then(function(){ return ref.update({blockedBy: action}); })
+   .then(function(){ toast(iBlocked ? 'Engel kaldırıldı.' : 'Kişi engellendi.'); })
+   .catch(function(){ toast('İşlem tamamlanamadı.'); });
+ };
+
+ window.vtDmOpenAction = function(mid) {
+  var m = DM_MSGS.filter(function(x){ return x.id === mid; })[0];
+  if (!m) return;
+  DM_ACTIVE_MSG = m;
+  var emWrap = document.getElementById('dmActEmos');
+  if (emWrap) {
+   emWrap.innerHTML = DM_EMOJIS.map(function(e){
+    return '<button type="button" onclick="vtDmToggleReact(\'' + escH(mid) + '\',\'' + e + '\');vtDmCloseAction()">' + e + '</button>';
+   }).join('');
+  }
+  var delBtn = document.getElementById('dmActDelBtn');
+  if (delBtn) delBtn.style.display = (m.from === myUid()) ? 'block' : 'none';
+  var bg = document.getElementById('dmActionBg');
+  if (bg) bg.classList.add('on');
+ };
+ window.vtDmCloseAction = function() {
+  var bg = document.getElementById('dmActionBg');
+  if (bg) bg.classList.remove('on');
+  DM_ACTIVE_MSG = null;
+ };
+
+ window.vtDmToggleReact = function(mid, em) {
+  if (!ensureFb() || !DM_ACTIVE_TID || !mid) return;
+  var me = myUid();
+  var m = DM_MSGS.filter(function(x){ return x.id === mid; })[0];
+  var cur = (m && m.reactions && m.reactions[me]) || '';
+  var patch = {};
+  patch['reactions.' + me] = (cur === em) ? firebase.firestore.FieldValue.delete() : em;
+  dmDb.collection('dm_threads').doc(DM_ACTIVE_TID).collection('messages').doc(mid).update(patch).catch(function(){});
+ };
+
+ window.vtDmCopyActive = function() {
+  var t = DM_ACTIVE_MSG ? (DM_ACTIVE_MSG.text || '') : '';
+  window.vtDmCloseAction();
+  if (!t) return;
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('Mesaj kopyalandı.'); }).catch(function(){});
+  else toast(t);
+ };
+
+ window.vtDmDeleteActive = function() {
+  var m = DM_ACTIVE_MSG;
+  window.vtDmCloseAction();
+  if (!m || !ensureFb() || !DM_ACTIVE_TID || m.from !== myUid()) return;
+  dmDb.collection('dm_threads').doc(DM_ACTIVE_TID).collection('messages').doc(m.id).delete()
+   .then(function(){ toast('Mesaj silindi.'); })
+   .catch(function(){ toast('Mesaj silinemedi.'); });
+ };
+
+ window.vtDmOpenPicker = function() {
+  var bg = document.getElementById('dmPickerBg');
+  if (!bg) return;
+  var s = document.getElementById('dmPickerSearch');
+  if (s) s.value = '';
+  window.vtDmRenderPicker();
+  bg.classList.add('on');
+  try { history.pushState({s: window.histId, dmPicker: true}, ''); } catch(e){}
+  setTimeout(function(){ if (s) s.focus(); }, 120);
+ };
+ window.vtDmClosePicker = function() {
+  var bg = document.getElementById('dmPickerBg');
+  if (bg) bg.classList.remove('on');
+ };
+ window.vtDmRenderPicker = function() {
+  var box = document.getElementById('dmPickerList');
+  if (!box) return;
+  var me = myUid();
+  var qEl = document.getElementById('dmPickerSearch');
+  var q = qEl ? qEl.value.trim().toLowerCase() : '';
+  var users = getAllUsers().filter(function(u){
+   if (!u.uid || u.uid === me) return false;
+   if (!q) return true;
+   return String(u.name || '').toLowerCase().indexOf(q) >= 0
+    || String(u.raceNo || '').toLowerCase().indexOf(q) >= 0;
+  });
+  if (!users.length) {
+   box.innerHTML = '<div class="dm-empty"><b>Üye bulunamadı</b><p>Farklı bir isim veya #numara dene.</p></div>';
+   return;
+  }
+  box.innerHTML = users.map(function(u){
+   return '<button type="button" class="dm-row" onclick="vtOpenDmWith(\'' + escH(u.uid) + '\')">'
+    + avHtml(u.avatar, u.name, false)
+    + '<div class="dm-row-body">'
+    + '<div class="dm-row-top"><b>' + escH(u.name || 'Üye') + '</b><time>#VT-' + escH(u.raceNo || '048') + '</time></div>'
+    + '<div class="dm-row-bot"><span>' + escH(u.city || 'VELESBITEAM Üyesi') + '</span></div>'
+    + '</div></button>';
+  }).join('');
+ };
+
+ // Step-by-step back navigation for both UI button & Android hardware back
+ window.vtDmHandleBack = function() {
+  var act = document.getElementById('dmActionBg');
+  if (act && act.classList.contains('on')) { window.vtDmCloseAction(); return true; }
+  var pk = document.getElementById('dmPickerBg');
+  if (pk && pk.classList.contains('on')) { window.vtDmClosePicker(); return true; }
+  var pp = document.getElementById('pubProfBg');
+  if (pp && pp.classList.contains('on') && typeof window.closePublicProfile === 'function') { window.closePublicProfile(); return true; }
+  var app = document.getElementById('app');
+  if (app && app.classList.contains('cm-full') && app.classList.contains('dm-active')) {
+   if (app.classList.contains('dm-thread-open')) {
+    window.vtDmCloseThread();
+    return true;
+   }
+   if (typeof window.setChatRoom === 'function') {
+    window.setChatRoom('gen');
+    return true;
+   }
+  }
+  return false;
+ };
+
+ window.vtDmHandlePopstate = function() {
+  return window.vtDmHandleBack();
+ };
+
+ document.addEventListener('click', function(){ window.vtDmCloseMenu(); });
+ document.addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && e.target && e.target.id === 'dmInput') {
+   e.preventDefault();
+   window.vtDmSend();
+  }
+ });
+
+ var msgListEl = document.getElementById('dmMsgList');
+ if (msgListEl) {
+  msgListEl.addEventListener('scroll', function(){
+   var btn = document.getElementById('dmScrollDown');
+   if (!btn) return;
+   var dist = msgListEl.scrollHeight - msgListEl.scrollTop - msgListEl.clientHeight;
+   btn.classList.toggle('on', dist > 160);
+  });
+ }
+
+ // Boot sync on auth state
+ setTimeout(function(){
+  if (!ensureFb()) return;
+  dmAuth.onAuthStateChanged(function(user){
+   if (user) startThreadsSync();
+   else stopThreadsSync();
+  });
+ }, 400);
 })();
 </script>
 </body></html>
