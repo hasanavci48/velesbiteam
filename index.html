@@ -20622,8 +20622,9 @@ html #vtPostFilters.vt-has-thumb > button.on{
     var cLock = 0, cDir = 0, cFrom = -1, cTo = -1;
     var _cmPeek = null, _cmSettleT = 0, _cmPendingRoom = null;
     function mgmtVisible() {
-      var rt = document.getElementById('roomTabs');
-      return !!(rt && rt.style.display !== 'none' && getComputedStyle(rt).display !== 'none');
+      if (window._vtChatRoomNow === 'dm') return false;
+      var bm = document.getElementById('roomTabMgmt');
+      return !!(bm && bm.style.display !== 'none' && getComputedStyle(bm).display !== 'none');
     }
     function chatCurIdx() {
       var bs = document.querySelectorAll('#roomTabs button');
@@ -21737,7 +21738,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
   window.vtDmCloseMenu();
  };
 
- window.vtOpenDmWith = function(peerUid) {
+ window.vtOpenDmWith = function(peerUid, initialText) {
   if (!ensureFb()) { toast('Bağlantı henüz hazır değil.'); return; }
   var me = myUid();
   if (!me) { toast('Mesaj göndermek için giriş yapmalısın.'); return; }
@@ -21747,10 +21748,26 @@ html #vtPostFilters.vt-has-thumb > button.on{
   if (typeof window.closePublicProfile === 'function') window.closePublicProfile();
   window.vtDmClosePicker();
 
-  // Open full-screen chat & switch to DM tab
+  // Open full-screen chat properly from ANY screen (e.g. Top 10 / #home / #p_akis)
   var app = document.getElementById('app');
-  if (app && !app.classList.contains('cm-full') && typeof window.cmFullOpen === 'function') {
-   window.cmFullOpen();
+  var feedEl = document.getElementById('feed');
+  var pChatEl = document.getElementById('p_chat');
+  var needFullOpen = !app || !app.classList.contains('cm-full') || (feedEl && !feedEl.classList.contains('on')) || (pChatEl && !pChatEl.classList.contains('on'));
+  if (needFullOpen) {
+   if (typeof window.cmFloatOpen === 'function') {
+    window.cmFloatOpen();
+   } else if (typeof window.cmFullOpen === 'function') {
+    var curScr = document.querySelector('.scr.on');
+    if (curScr && curScr.id && curScr.id !== 'feed' && typeof go === 'function') {
+     go('feed', false, true);
+    }
+    window.cmFullOpen();
+   }
+   // Ensure #p_chat panel is active so #dmWrap & back buttons are guaranteed visible
+   var fPanes = document.querySelectorAll('#feed .cpn');
+   for (var fi = 0; fi < fPanes.length; fi++) {
+    fPanes[fi].classList.toggle('on', fPanes[fi].id === 'p_chat');
+   }
   }
   if (typeof window.setChatRoom === 'function') window.setChatRoom('dm');
 
@@ -21796,6 +21813,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
    dmDb.collection('dm_threads').doc(_openTid).get().then(function(doc){
     if (DM_ACTIVE_TID === _openTid && doc && doc.exists) startMsgsSync(_openTid);
    }).catch(function(){});
+  }
+  if (initialText && String(initialText).trim()) {
+   var dmInpNow = document.getElementById('dmInput');
+   if (dmInpNow) {
+    dmInpNow.value = String(initialText).trim();
+    window.vtDmSend();
+   }
   }
  };
 
@@ -21901,14 +21925,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
   if (!me) { toast('Mesaj göndermek için giriş yapmalısın.'); return; }
   if (!peerUid || peerUid === me) { toast('Kendine mesaj gönderemezsin.'); return; }
   inp.value = '';
-  window.vtOpenDmWith(peerUid);
-  setTimeout(function(){
-   var dmInp = document.getElementById('dmInput');
-   if (dmInp) {
-    dmInp.value = text;
-    window.vtDmSend();
-   }
-  }, 60);
+  window.vtOpenDmWith(peerUid, text);
  };
 
  window.vtDmToggleQuickEmo = function() {
