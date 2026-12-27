@@ -2906,6 +2906,24 @@ OneSignalDeferred.push(async function(OneSignal) {
 .prof-fam-pill{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--t);background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--o) 22%,rgba(255,255,255,.09));white-space:nowrap}
 .prof-fam-pill b{color:var(--o);font-weight:800}
 </style>
+<style id="vtPerfCss">
+/* Mobil kaydırma akıcılığı ve GPU/pil optimizasyonu */
+.cmb, .dm-bub, .dm-row, .vt-post, .on-row, .top-row, .ev-card, .rt-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.dm-row, .cmb, .vt-post {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+@media (hover: none) and (pointer: coarse) {
+  #app.cm-full .cm-full-hd,
+  #dmNotifBanner {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+}
+</style>
 </head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
@@ -13258,6 +13276,9 @@ function openBioPinSetup(){
 
    fbAuth = firebase.auth();
    fbDb = firebase.firestore();
+   try {
+    fbDb.enablePersistence({ synchronizeTabs: true }).catch(function(){});
+   } catch (pe) {}
    fbReady = true;
   }
  } catch (e) {
@@ -21429,6 +21450,8 @@ html #vtPostFilters.vt-has-thumb > button.on{
 .dm-bub-meta{float:right;margin:5px 0 -1px 9px;font-size:10.5px;line-height:1;color:var(--muted);white-space:nowrap;font-weight:600}
 .dm-msg.me .dm-bub-meta{color:rgba(17,17,17,.68)}
 .dm-bub::after{content:"";display:block;clear:both}
+.dm-tick{font-style:normal;font-size:10.5px;letter-spacing:-1px;margin-left:2px;opacity:.68;font-weight:800}
+.dm-tick.read{opacity:1;color:#0e2518}
 .dm-reacts{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}
 .dm-msg.me .dm-reacts{justify-content:flex-end}
 .dm-rc{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:11.5px;color:var(--t);cursor:pointer}
@@ -21700,6 +21723,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
      if (DM_ACTIVE_TID) {
       syncBlockedUi();
       if (!dmMsgsUnsub && activeThreadObj()) startMsgsSync(DM_ACTIVE_TID);
+      else if (DM_MSGS.length) renderMessages();
      }
     }, function(){});
   } catch (e) {}
@@ -21854,7 +21878,16 @@ html #vtPostFilters.vt-has-thumb > button.on{
    return;
   }
   var html = '', lastDay = '';
-  DM_MSGS.forEach(function(m){
+  var tObj = activeThreadObj();
+  var peerUnread = (tObj && DM_ACTIVE_PEER && tObj.unread) ? (Number(tObj.unread[DM_ACTIVE_PEER.uid]) || 0) : 0;
+  var myMsgIdxs = [];
+  for (var mi = 0; mi < DM_MSGS.length; mi++) {
+   if (DM_MSGS[mi].from === me) myMsgIdxs.push(mi);
+  }
+  var readCutIdx = (peerUnread > 0 && myMsgIdxs.length >= peerUnread)
+   ? myMsgIdxs[myMsgIdxs.length - peerUnread]
+   : (peerUnread > 0 ? -1 : Infinity);
+  DM_MSGS.forEach(function(m, idx){
    var ms = tsMs(m.ts);
    var day = fmtDayLabel(ms);
    if (day && day !== lastDay) {
@@ -21877,7 +21910,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
    }
    html += '<div class="dm-msg' + (isMe ? ' me' : '') + '">'
     + '<div class="dm-bub" onclick="vtDmOpenAction(\'' + escH(m.id) + '\')">'
-    + '<span class="dm-bub-meta">' + escH(fmtClock(ms)) + '</span>'
+    + '<span class="dm-bub-meta">' + escH(fmtClock(ms)) + (isMe ? (idx < readCutIdx ? ' <i class="dm-tick read" title="Okundu">✓✓</i>' : ' <i class="dm-tick" title="Gönderildi">✓</i>') : '') + '</span>'
     + '<span class="dm-bub-txt">' + escH(m.text || '') + '</span>'
     + '</div>'
     + (rHtml ? '<div class="dm-reacts">' + rHtml + '</div>' : '')
@@ -22301,6 +22334,39 @@ html #vtPostFilters.vt-has-thumb > button.on{
    else stopThreadsSync();
   });
  }, 400);
+})();
+</script>
+<script id="vtPerfScript">
+(function(){
+ function markImgs() {
+  try {
+   var imgs = document.querySelectorAll('#p_akis img, #p_top img, #dmWrap img, #cmlist img');
+   for (var i = 0; i < imgs.length; i++) {
+    var im = imgs[i];
+    if (!im.getAttribute('decoding')) im.setAttribute('decoding', 'async');
+    if (!im.getAttribute('loading')) im.setAttribute('loading', 'lazy');
+   }
+  } catch (e) {}
+ }
+ var obsTimer = 0;
+ function scheduleMark() {
+  if (obsTimer) return;
+  obsTimer = setTimeout(function(){ obsTimer = 0; markImgs(); }, 450);
+ }
+ function initObs() {
+  setTimeout(markImgs, 600);
+  if (typeof MutationObserver === 'undefined') return;
+  var mo = new MutationObserver(scheduleMark);
+  ['p_akis', 'p_top', 'dmWrap', 'cmlist'].forEach(function(id){
+   var el = document.getElementById(id);
+   if (el) mo.observe(el, { childList: true, subtree: true });
+  });
+ }
+ if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initObs);
+ } else {
+  initObs();
+ }
 })();
 </script>
 </body></html>
