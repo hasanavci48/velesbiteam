@@ -22508,6 +22508,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
 .vts-vw-row small{color:#a9bab1;font-size:11px;display:block}
 #vtStPause{position:absolute;top:max(58px,calc(env(safe-area-inset-top,10px) + 48px));left:50%;transform:translateX(-50%);z-index:24;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;display:none}
 #vtStPause.on{display:block}
+#hkv.vts-paused #hkb b,#hkv.vts-paused #hkb i,#hkv.vts-paused #hkb s{animation-play-state:paused!important}
 #hkv.vts-v2-active .hk-qbar{display:none!important}
 #hkv,#hkc,#hkc img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none}
 #hkv.vts-v2-active #hklkC{display:none!important}
@@ -22572,11 +22573,16 @@ html #vtPostFilters.vt-has-thumb > button.on{
   }
   function memberList(){
     try {
-      if (typeof PP_USERS !== 'undefined' && Array.isArray(PP_USERS) && PP_USERS.length) {
-        return PP_USERS.slice(0, 25).map(function(u){ return { name: u.name || u.n || 'Üye', uid: u.uid || '' }; }).filter(function(x){ return !!x.name; });
+      var mp = window.VT_USER_MAP || {};
+      var keys = Object.keys(mp);
+      if (keys.length) {
+        return keys.map(function(k){
+          var u = mp[k] || {};
+          return { name: String(u.name || u.n || 'Üye'), uid: String(u.uid || k) };
+        }).filter(function(x){ return !!x.name && !!x.uid; });
       }
     } catch(e){}
-    return [{ name:'Hasan Avcı', uid:'' },{ name:'Mustafa Yolpak', uid:'' },{ name:'Fahrettin Şahna', uid:'' }];
+    return [];
   }
 
   function ensureEditor(){
@@ -23300,15 +23306,18 @@ html #vtPostFilters.vt-has-thumb > button.on{
         var me = firebase.auth().currentUser.uid;
         if (!peerUid || peerUid === me) { toast('Kendine mesaj gönderemezsin.'); return; }
         var db = (typeof stDb !== 'undefined' && stDb) ? stDb : firebase.firestore();
-        var tid = [me, peerUid].sort().join('_');
+        var tid = 'dm_' + [String(me), String(peerUid)].sort().join('_');
         var myNm = (typeof myName === 'function' ? myName() : 'Üye').slice(0,40);
         var ts = Date.now();
         var tRef = db.collection('dm_threads').doc(tid);
+        var peerMap = window.VT_USER_MAP || {};
+        var peerNm = (peerMap[peerUid] && peerMap[peerUid].name) || '';
         var tObj = { members: [me, peerUid], lastMsg: String(txt).slice(0,120), lastTs: ts, lastFrom: me, memberNames: {}, unread: {} };
         tObj.memberNames[me] = myNm;
+        if (peerNm) tObj.memberNames[peerUid] = peerNm;
         tObj.unread[peerUid] = firebase.firestore.FieldValue.increment(1);
         tRef.set(tObj, { merge: true }).then(function(){
-          return tRef.collection('messages').add({ from: me, to: peerUid, text: String(txt).slice(0,400), ts: ts });
+          return tRef.collection('messages').add({ from: me, text: String(txt).slice(0,400), ts: ts, reactions: {} });
         }).then(function(){
           toast('Mesaj gönderildi ✓');
         }).catch(function(){
@@ -23344,35 +23353,52 @@ html #vtPostFilters.vt-has-thumb > button.on{
     // Block native Android long-press image download popup
     hkv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     // Real hold-to-pause + swipe-up on own story
-    var sy = null, holdTimer = null, isPaused = false;
+    var sy = null, holdTimer = null, isPaused = false, blockNextClick = false;
     function setPaused(p){
       isPaused = p;
+      hkv.classList.toggle('vts-paused', p);
       var pb = document.getElementById('vtStPause');
       if (pb) pb.classList.toggle('on', p);
-      if (p) { if (typeof HV !== 'undefined' && HV.t) { clearTimeout(HV.t); HV.t = null; } }
-      else { if (typeof HV !== 'undefined' && !HV.t && typeof nextSlide === 'function') { HV.t = setTimeout(nextSlide, 6500); } }
+      if (p) {
+        blockNextClick = true;
+        if (typeof HV !== 'undefined' && HV.t) { clearTimeout(HV.t); HV.t = null; }
+      } else {
+        if (typeof HV !== 'undefined' && !HV.t && typeof nextSlide === 'function') {
+          HV.t = setTimeout(nextSlide, 6500);
+        }
+      }
     }
-    hkv.addEventListener('pointerdown', function(e){
-      if (e.target.closest('button, input, #vtStVwSheetBg, #vtStVwEmoOv, #hkLivePoll, .vts-vw-men')) return;
-      sy = e.clientY;
+    hkv.addEventListener('click', function(e){
+      if (blockNextClick) {
+        blockNextClick = false;
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    }, true);
+    function startHold(y, target){
+      if (target && target.closest('button, input, #vtStVwSheetBg, #vtStVwEmoOv, #hkLivePoll, .vts-vw-men')) return;
+      sy = y;
       clearTimeout(holdTimer);
-      holdTimer = setTimeout(function(){ setPaused(true); }, 220);
-    });
-    function endHold(e){
+      holdTimer = setTimeout(function(){ setPaused(true); }, 180);
+    }
+    function endHold(y){
       clearTimeout(holdTimer);
-      if (isPaused) setPaused(false);
-      if (sy !== null && e && typeof e.clientY === 'number' && sy - e.clientY > 52) {
+      if (isPaused) { setPaused(false); setTimeout(function(){ blockNextClick = false; }, 120); }
+      if (sy !== null && typeof y === 'number' && sy - y > 52) {
         var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
         var uid = (typeof _vtCurUid === 'function') ? _vtCurUid() : '';
         if (st && st.uid && st.uid === uid) openViewersSheet();
       }
       sy = null;
     }
-    hkv.addEventListener('pointerup', function(e){
+    hkv.addEventListener('touchstart', function(e){ var t=e.touches&&e.touches[0]; if(t) startHold(t.clientY, e.target); }, { passive: true });
+    hkv.addEventListener('touchend', function(e){ var t=e.changedTouches&&e.changedTouches[0]; endHold(t?t.clientY:null); }, { passive: true });
+    hkv.addEventListener('touchcancel', function(){ clearTimeout(holdTimer); });
+    hkv.addEventListener('mousedown', function(e){ startHold(e.clientY, e.target); });
+    hkv.addEventListener('mouseup', function(e){
       if (!e.target.closest('#vtStVwEmoOv, #vtStVwReply')) emoOv.classList.remove('on');
-      endHold(e);
+      endHold(e.clientY);
     });
-    hkv.addEventListener('pointercancel', endHold);
     inp.addEventListener('focus', function(){ if (typeof HV !== 'undefined' && HV.t) { clearTimeout(HV.t); HV.t = null; } });
   }
 
