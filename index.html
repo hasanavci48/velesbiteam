@@ -22520,7 +22520,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
 #hkv.vts-v2-active #hkLivePoll .hkp-btn{border-radius:999px!important;padding:8px 13px!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important}
 #hkv.vts-v2-active #hkLivePoll .hkp-btn.mine{border-color:#f0a82e!important}
 #hkv.vts-v2-active #hkLivePoll .hkp-tot{margin-top:7px!important;font-size:11px!important;color:#cbd5d1!important}
-.vts-vw-men{position:absolute;z-index:22;border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#f0a82e,#e07a16);color:#111;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.vts-vw-men{position:absolute!important;z-index:26!important;display:inline-flex!important;align-items:center!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;border:0!important;cursor:pointer!important;padding:9px 15px!important;border-radius:999px!important;background:linear-gradient(135deg,#f0a82e,#e07a16)!important;color:#111!important;font-weight:800!important;font-size:14px!important;line-height:1.25!important;white-space:nowrap!important;box-shadow:0 6px 16px rgba(0,0,0,.42)!important;width:auto!important;height:auto!important}
 </style>
 <script id="vtStoryV2Js">
 (function(){
@@ -23308,7 +23308,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
         var db = (typeof stDb !== 'undefined' && stDb) ? stDb : firebase.firestore();
         var tid = 'dm_' + [String(me), String(peerUid)].sort().join('_');
         var myNm = (typeof myName === 'function' ? myName() : 'Üye').slice(0,40);
-        var ts = Date.now();
+        var ts = firebase.firestore.FieldValue.serverTimestamp();
         var tRef = db.collection('dm_threads').doc(tid);
         var peerMap = window.VT_USER_MAP || {};
         var peerNm = (peerMap[peerUid] && peerMap[peerUid].name) || '';
@@ -23492,14 +23492,23 @@ html #vtPostFilters.vt-has-thumb > button.on{
         b.style.transform = 'translate(-50%,-50%) scale(' + (m.scale||1) + ') rotate(' + (m.rot||0) + 'deg)';
         b.onclick = function(ev){
           ev.stopPropagation();
-          if (m.uid && typeof window.vtOpenDmWith === 'function') {
+          var targetUid = m.uid || '';
+          if (!targetUid && window.VT_USER_MAP) {
+            var qn = String(m.name || '').trim().toLowerCase();
+            Object.keys(window.VT_USER_MAP).some(function(k){
+              var u = window.VT_USER_MAP[k] || {};
+              if (String(u.name || u.n || '').trim().toLowerCase() === qn) { targetUid = String(u.uid || k); return true; }
+              return false;
+            });
+          }
+          if (targetUid && typeof window.vtOpenDmWith === 'function') {
             if (typeof closeStories === 'function') closeStories();
-            window.vtOpenDmWith(m.uid);
-          } else if (m.uid && typeof window.openPublicProfile === 'function') {
+            window.vtOpenDmWith(targetUid);
+          } else if (targetUid && typeof window.openPublicProfile === 'function') {
             if (typeof closeStories === 'function') closeStories();
-            window.openPublicProfile(m.uid);
+            window.openPublicProfile(targetUid);
           } else {
-            toast('@' + m.name);
+            toast('@' + m.name + ' bulunamadı.');
           }
         };
         _hkv.appendChild(b);
