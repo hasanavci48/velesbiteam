@@ -23103,7 +23103,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
           var ly = (parseFloat(layer.style.top)/100) * H;
           var sc = parseFloat(layer.dataset.scale) || 1;
           var rt = (parseFloat(layer.dataset.rot) || 0) * Math.PI / 180;
-          if (layer.dataset.kind === 'poll' || layer.dataset.kind === 'loc' || layer.dataset.kind === 'mention') return;
+          if (layer.dataset.kind === 'poll' || layer.dataset.kind === 'loc') return;
           var child = layer.firstElementChild; if (!child) return;
 
           ctx.save();
@@ -23240,11 +23240,44 @@ html #vtPostFilters.vt-has-thumb > button.on{
       }
       var _mEls = document.querySelectorAll('#vtsCanvas .vts-layer[data-kind="mention"]');
       if (_mEls && _mEls.length) {
+        var _umap = window.VT_USER_MAP || {};
         docData.mentions = Array.prototype.map.call(_mEls, function(el){
-          return { name: el.dataset.mname || '', uid: el.dataset.muid || '', x: parseFloat(el.style.left)||50, y: parseFloat(el.style.top)||32, scale: parseFloat(el.dataset.scale)||1, rot: parseFloat(el.dataset.rot)||0 };
+          var mn = String(el.dataset.mname || '').trim();
+          var mu = String(el.dataset.muid || '').trim();
+          if (!mu && mn) {
+            var qn = mn.toLowerCase();
+            Object.keys(_umap).some(function(k){
+              var u = _umap[k] || {};
+              if (String(u.name || u.n || '').trim().toLowerCase() === qn) { mu = String(u.uid || k); return true; }
+              return false;
+            });
+          }
+          return { name: mn, uid: mu, x: parseFloat(el.style.left)||50, y: parseFloat(el.style.top)||32, scale: parseFloat(el.dataset.scale)||1, rot: parseFloat(el.dataset.rot)||0 };
         });
       }
       return dbObj.collection('stories').doc(String(nowId)).set(docData).then(function(){
+        if (Array.isArray(docData.mentions) && docData.mentions.length) {
+          var _meUid = authObj.currentUser.uid;
+          var _meNm = (typeof myName === 'function' ? myName() : 'Üye').slice(0,40);
+          var _sent = {};
+          docData.mentions.forEach(function(mn){
+            if (!mn || !mn.uid || mn.uid === _meUid || _sent[mn.uid]) return;
+            _sent[mn.uid] = 1;
+            try {
+              var _tid = 'dm_' + [String(_meUid), String(mn.uid)].sort().join('_');
+              var _tRef = dbObj.collection('dm_threads').doc(_tid);
+              var _ts = firebase.firestore.FieldValue.serverTimestamp();
+              var _msg = _meNm + ' hikayesinde senden bahsetti! 🚴';
+              var _tObj = { members: [_meUid, mn.uid], lastMsg: _msg, lastTs: _ts, lastFrom: _meUid, memberNames: {}, unread: {} };
+              _tObj.memberNames[_meUid] = _meNm;
+              if (mn.name) _tObj.memberNames[mn.uid] = mn.name;
+              _tObj.unread[mn.uid] = firebase.firestore.FieldValue.increment(1);
+              _tRef.set(_tObj, { merge: true }).then(function(){
+                return _tRef.collection('messages').add({ from: _meUid, text: _msg, ts: _ts, reactions: {} });
+              }).catch(function(){});
+            } catch(_){}
+          });
+        }
         closeEditor();
         toast('Hikaye tüm üyelerle paylaşıldı!');
       });
