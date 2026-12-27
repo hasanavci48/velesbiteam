@@ -23268,21 +23268,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
             if (!mn || !mn.uid || mn.uid === _meUid || _sent[mn.uid]) return;
             _sent[mn.uid] = 1;
             try {
-              var _tid = 'dm_' + [String(_meUid), String(mn.uid)].sort().join('_');
-              var _tRef = dbObj.collection('dm_threads').doc(_tid);
-              var _ts = firebase.firestore.FieldValue.serverTimestamp();
               var _msg = _meNm + ' hikayesinde senden bahsetti! 🚴';
-              var _tObj = { members: [_meUid, mn.uid], lastMsg: _msg, lastTs: _ts, lastFrom: _meUid, memberNames: {}, unread: {} };
-              _tObj.memberNames[_meUid] = _meNm;
-              if (mn.name) _tObj.memberNames[mn.uid] = mn.name;
-              _tObj.unread[mn.uid] = firebase.firestore.FieldValue.increment(1);
-              _tRef.set(_tObj, { merge: true }).then(function(){
-                return _tRef.collection('messages').add({ from: _meUid, text: _msg, ts: _ts, reactions: {} });
-              }).then(function(){
-                toast('@' + (mn.name || 'Üye') + ' kişisine bildirim gönderildi ✓');
-              }).catch(function(err){
-                toast('Bahsetme mesajı gönderilemedi: ' + ((err && err.code) || 'hata'));
-              });
+              if (typeof window._vtWriteExactDm === 'function') {
+                window._vtWriteExactDm(dbObj, _meUid, mn.uid, mn.name || '', _msg,
+                  function(){ toast('@' + (mn.name || 'Üye') + ' kişisine bildirim gönderildi ✓'); },
+                  function(err){ toast('Bahsetme mesajı gönderilemedi: ' + ((err && err.code) || 'hata')); }
+                );
+              }
             } catch(_){}
           });
         }
@@ -23339,6 +23331,50 @@ html #vtPostFilters.vt-has-thumb > button.on{
     );
     var inp = document.getElementById('vtStVwInp');
     var emoOv = document.getElementById('vtStVwEmoOv');
+    function _vtWriteExactDm(db, me, peerUid, peerNmHint, txt, onOk, onErr){
+      var tid = 'dm_' + [String(me), String(peerUid)].sort().join('_');
+      var umap = window.VT_USER_MAP || {};
+      var meObj = umap[me] || {}, peerObj = umap[peerUid] || {};
+      var myNm = String(meObj.name || (typeof myName === 'function' ? myName() : 'Üye')).slice(0,40);
+      var peerNm = String(peerObj.name || peerNmHint || 'Üye').slice(0,40);
+      var names = {}; names[me] = myNm; names[peerUid] = peerNm;
+      var nos = {}; nos[me] = meObj.raceNo || '048'; nos[peerUid] = peerObj.raceNo || '048';
+      var nowVal = firebase.firestore.FieldValue.serverTimestamp();
+      var cleanTxt = String(txt || '').slice(0,400);
+      var tRef = db.collection('dm_threads').doc(tid);
+      var patch = {
+        members: [String(me), String(peerUid)].sort(),
+        memberNames: names,
+        memberNos: nos,
+        lastMsg: cleanTxt.slice(0,120),
+        lastBy: me,
+        lastAt: nowVal
+      };
+      patch['unread.' + peerUid] = firebase.firestore.FieldValue.increment(1);
+      patch['unread.' + me] = 0;
+      var initDoc = {
+        members: [String(me), String(peerUid)].sort(),
+        memberNames: names,
+        memberNos: nos,
+        lastMsg: cleanTxt.slice(0,120),
+        lastBy: me,
+        lastAt: nowVal,
+        unread: {},
+        blockedBy: []
+      };
+      initDoc.unread[me] = 0;
+      initDoc.unread[peerUid] = 1;
+      tRef.update(patch).catch(function(){
+        return tRef.set(initDoc, { merge: true });
+      }).then(function(){
+        return tRef.collection('messages').add({ from: me, text: cleanTxt, ts: nowVal, reactions: {} });
+      }).then(function(){
+        if (onOk) onOk();
+      }).catch(function(err){
+        if (onErr) onErr(err);
+      });
+    }
+    window._vtWriteExactDm = _vtWriteExactDm;
     function sendStoryDmDirect(peerUid, txt){
       try {
         if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.auth || !firebase.auth().currentUser) {
@@ -23347,26 +23383,14 @@ html #vtPostFilters.vt-has-thumb > button.on{
         var me = firebase.auth().currentUser.uid;
         if (!peerUid || peerUid === me) { toast('Kendine mesaj gönderemezsin.'); return; }
         var db = (typeof stDb !== 'undefined' && stDb) ? stDb : firebase.firestore();
-        var tid = 'dm_' + [String(me), String(peerUid)].sort().join('_');
-        var myNm = (typeof myName === 'function' ? myName() : 'Üye').slice(0,40);
-        var ts = firebase.firestore.FieldValue.serverTimestamp();
-        var tRef = db.collection('dm_threads').doc(tid);
-        var peerMap = window.VT_USER_MAP || {};
-        var peerNm = (peerMap[peerUid] && peerMap[peerUid].name) || '';
-        var tObj = { members: [me, peerUid], lastMsg: String(txt).slice(0,120), lastTs: ts, lastFrom: me, memberNames: {}, unread: {} };
-        tObj.memberNames[me] = myNm;
-        if (peerNm) tObj.memberNames[peerUid] = peerNm;
-        tObj.unread[peerUid] = firebase.firestore.FieldValue.increment(1);
-        tRef.set(tObj, { merge: true }).then(function(){
-          return tRef.collection('messages').add({ from: me, text: String(txt).slice(0,400), ts: ts, reactions: {} });
-        }).then(function(){
-          toast('Mesaj gönderildi ✓');
-        }).catch(function(){
-          // Fallback: open DM thread with text pre-filled
-          if (typeof closeStories === 'function') closeStories();
-          if (typeof window.vtOpenDmWith === 'function') window.vtOpenDmWith(peerUid, txt);
-          else toast('Mesaj gönderilemedi.');
-        });
+        _vtWriteExactDm(db, me, peerUid, '', txt,
+          function(){ toast('Mesaj gönderildi ✓'); },
+          function(){
+            if (typeof closeStories === 'function') closeStories();
+            if (typeof window.vtOpenDmWith === 'function') window.vtOpenDmWith(peerUid, txt);
+            else toast('Mesaj gönderilemedi.');
+          }
+        );
       } catch(e){
         toast('Mesaj gönderilemedi.');
       }
