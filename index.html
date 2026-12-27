@@ -22510,6 +22510,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
 #vtStPause.on{display:block}
 #hkv.vts-paused #hkb b,#hkv.vts-paused #hkb i,#hkv.vts-paused #hkb s{animation-play-state:paused!important}
 #hkv.vts-v2-active .hk-qbar{display:none!important}
+#hkv.vts-v2-active #hkc{inset:0!important;padding:0!important}#hkv.vts-v2-active #hkc img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:0!important}
 #hkv,#hkc,#hkc img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none}
 #hkv.vts-v2-active #hklkC{display:none!important}
 #hkv.vts-v2-active #hklk{width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;right:12px!important;bottom:max(14px,env(safe-area-inset-bottom,14px))!important}
@@ -23174,8 +23175,8 @@ html #vtPostFilters.vt-has-thumb > button.on{
             var txt = child.textContent.trim();
             var isGold = child.classList.contains('mention') || child.classList.contains('vts-hash');
             var isWhite = child.classList.contains('loc');
-            ctx.font = '800 ' + (15*sx) + 'px system-ui,sans-serif';
-            var tw = ctx.measureText(txt).width + 36*sx, th = 38*sy;
+            ctx.font = '800 ' + (14*sx) + 'px system-ui,sans-serif';
+            var tw = ctx.measureText(txt).width + 26*sx, th = 32*sx;
             ctx.fillStyle = isWhite ? '#ffffff' : (isGold ? '#f0a82e' : 'rgba(14,37,24,0.92)');
             roundRect(ctx,-tw/2,-th/2,tw,th,th/2); ctx.fill();
             if (!isWhite && !isGold) { ctx.strokeStyle='#f0a82e'; ctx.lineWidth=2.5; ctx.stroke(); }
