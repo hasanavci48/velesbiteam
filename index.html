@@ -14673,7 +14673,7 @@ function openBioPinSetup(){
        rxu: (d.rxu && typeof d.rxu === 'object') ? d.rxu : {},
        poll: (d.poll && d.poll.q) ? { q: String(d.poll.q), a: String(d.poll.a || 'Evet'), b: String(d.poll.b || 'Hayır') } : null,
        pv: (d.pv && typeof d.pv === 'object') ? d.pv : {},
-       loc: (d.loc && d.loc.label) ? { label: String(d.loc.label), q: String(d.loc.q || d.loc.label) } : null,
+       loc: (d.loc && d.loc.label) ? { label: String(d.loc.label), q: String(d.loc.q || d.loc.label), x: d.loc.x, y: d.loc.y, scale: d.loc.scale, rot: d.loc.rot } : null,
        views: (d.views && typeof d.views === 'object') ? d.views : {}
       });
      }
@@ -22497,7 +22497,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
 #vtStVwEmoOv .grid button{background:none;border:0;font-size:36px;cursor:pointer;line-height:1}
 #vtStVwOwnBar{position:absolute;left:14px;bottom:max(16px,env(safe-area-inset-bottom,16px));z-index:22;display:none;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(10,18,13,.76);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:800;line-height:1.25;cursor:pointer}
 #vtStVwOwnBar.on{display:inline-flex}
-#vtStVwLocBtn{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:22;display:none;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.96);color:#111;font-weight:800;font-size:13px;border:0;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+#vtStVwLocBtn{position:absolute;left:50%;top:22%;transform:translate(-50%,-50%);z-index:22;white-space:nowrap;line-height:1.25;display:none;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.96);color:#111;font-weight:800;font-size:13px;border:0;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 #vtStVwLocBtn.on{display:inline-flex}
 #vtStVwSheetBg{position:absolute;inset:0;z-index:45;background:rgba(0,0,0,.58);display:none;align-items:flex-end}
 #vtStVwSheetBg.on{display:flex}
@@ -23083,6 +23083,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
           var ly = (parseFloat(layer.style.top)/100) * H;
           var sc = parseFloat(layer.dataset.scale) || 1;
           var rt = (parseFloat(layer.dataset.rot) || 0) * Math.PI / 180;
+          if (layer.dataset.kind === 'poll' || layer.dataset.kind === 'loc') return;
           var child = layer.firstElementChild; if (!child) return;
 
           ctx.save();
@@ -23197,8 +23198,17 @@ html #vtPostFilters.vt-has-thumb > button.on{
         cap: (document.getElementById('vtsCap').value || '').trim().slice(0,80),
         t: nowId
       };
+      var _locEl = document.querySelector('#vtsCanvas .vts-layer[data-kind="loc"]');
+      if (_locEl && activeLoc && activeLoc.label) {
+        activeLoc.x = parseFloat(_locEl.style.left) || 50;
+        activeLoc.y = parseFloat(_locEl.style.top) || 68;
+        activeLoc.scale = parseFloat(_locEl.dataset.scale) || 1;
+        activeLoc.rot = parseFloat(_locEl.dataset.rot) || 0;
+        docData.loc = activeLoc;
+      } else if (activeLoc && activeLoc.label) {
+        docData.loc = activeLoc;
+      }
       if (activePoll && activePoll.q) docData.poll = activePoll;
-      if (activeLoc && activeLoc.label) docData.loc = activeLoc;
       return dbObj.collection('stories').doc(String(nowId)).set(docData).then(function(){
         closeEditor();
         toast('Hikaye tüm üyelerle paylaşıldı!');
@@ -23335,6 +23345,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
     var locBtn = document.getElementById('vtStVwLocBtn');
     if (st && st.loc && st.loc.label) {
       locBtn.textContent = '📍 ' + st.loc.label + ' ↗';
+      var lx = (typeof st.loc.x === 'number') ? st.loc.x : 50;
+      var ly = (typeof st.loc.y === 'number') ? st.loc.y : 22;
+      var lsc = (typeof st.loc.scale === 'number') ? st.loc.scale : 1;
+      var lrt = (typeof st.loc.rot === 'number') ? st.loc.rot : 0;
+      locBtn.style.left = lx + '%';
+      locBtn.style.top = ly + '%';
+      locBtn.style.transform = 'translate(-50%,-50%) scale(' + lsc + ') rotate(' + lrt + 'deg)';
       locBtn.classList.add('on');
     } else {
       locBtn.classList.remove('on');
