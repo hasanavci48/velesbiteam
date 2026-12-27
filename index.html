@@ -14672,14 +14672,16 @@ function openBioPinSetup(){
        likes: (d.likes && typeof d.likes === 'object') ? d.likes : {},
        rxu: (d.rxu && typeof d.rxu === 'object') ? d.rxu : {},
        poll: (d.poll && d.poll.q) ? { q: String(d.poll.q), a: String(d.poll.a || 'Evet'), b: String(d.poll.b || 'Hayır') } : null,
-       pv: (d.pv && typeof d.pv === 'object') ? d.pv : {}
+       pv: (d.pv && typeof d.pv === 'object') ? d.pv : {},
+       loc: (d.loc && d.loc.label) ? { label: String(d.loc.label), q: String(d.loc.q || d.loc.label) } : null,
+       views: (d.views && typeof d.views === 'object') ? d.views : {}
       });
      }
     });
     FB_STORIES = arr;
     // Sync own stories into HK so own circle works identically
     HK = arr.filter(function(s) { return s.uid === myUid; }).map(function(s) {
-     return { id: s.id, fid: s.fid, uid: s.uid, img: s.img, cap: s.cap, t: s.t, likes: s.likes || {}, rxu: s.rxu || {}, poll: s.poll || null, pv: s.pv || {} };
+     return { id: s.id, fid: s.fid, uid: s.uid, img: s.img, cap: s.cap, t: s.t, likes: s.likes || {}, rxu: s.rxu || {}, poll: s.poll || null, pv: s.pv || {}, loc: s.loc || null, views: s.views || {} };
     });
     if (typeof renderStories === 'function') renderStories();
     admRenderStories();
@@ -22382,6 +22384,923 @@ html #vtPostFilters.vt-has-thumb > button.on{
  } else {
   initObs();
  }
+})();
+</script>
+<style id="vtStoryV2Css">
+#vtStEd{position:fixed;inset:0;z-index:9992;display:none;flex-direction:column;background:#08120c;color:#f5f7f5;overflow:hidden;font-family:inherit;touch-action:none}
+#vtStEd.on{display:flex}
+.vts-canvas{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(155deg,#134e32 0%,#0b2217 48%,#3c2608 100%);touch-action:none}
+.vts-bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.vts-bg-art{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 22%,rgba(240,168,46,.26),transparent 46%),radial-gradient(circle at 82% 76%,rgba(31,122,77,.38),transparent 52%)}
+.vts-wm-logo{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:74%;max-width:300px;height:auto;pointer-events:none;opacity:.14;filter:saturate(.72) brightness(.95);user-select:none;z-index:2;display:none}
+.vts-wm-logo.on{display:block}
+.vts-frame{position:absolute;inset:10px;border-radius:18px;pointer-events:none;z-index:4;border:2px solid rgba(240,168,46,.76);box-shadow:inset 0 0 0 2px rgba(19,78,50,.65);display:none}
+.vts-frame.on{display:block}
+.vts-frame img{position:absolute;right:10px;bottom:10px;width:44px;height:44px;object-fit:contain;opacity:.92;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}
+.vts-draw{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+.vts-draw.on{pointer-events:auto;cursor:crosshair}
+.vts-top{position:absolute;top:max(10px,env(safe-area-inset-top,10px));left:12px;right:12px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.vts-top>*{pointer-events:auto}
+.vts-back{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(10,18,13,.62);color:#fff;font-size:24px;display:grid;place-items:center;cursor:pointer;line-height:1}
+.vts-modes{display:flex;gap:4px;background:rgba(10,18,13,.62);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px}
+.vts-modes button{border:0;background:none;color:#d6ded9;font-size:12px;font-weight:800;padding:6px 11px;border-radius:999px;cursor:pointer}
+.vts-modes button.on{background:#f0a82e;color:#111}
+.vts-chip-btn{border:1px solid rgba(255,255,255,.18);background:rgba(10,18,13,.62);color:#fff;border-radius:999px;padding:8px 11px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.vts-rail{position:absolute;right:10px;top:max(66px,calc(env(safe-area-inset-top,10px) + 56px));z-index:20;display:flex;flex-direction:column;gap:8px}
+.vts-rail button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(10,18,13,.62);color:#fff;font-size:17px;font-weight:900;display:grid;place-items:center;cursor:pointer;position:relative}
+.vts-rail button.on{background:#f0a82e;color:#111;border-color:#f0a82e}
+.vts-rail button span.lbl{position:absolute;right:50px;background:rgba(10,18,13,.78);color:#fff;font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.vts-grad-strip{position:absolute;bottom:14px;left:12px;right:12px;z-index:19;display:none;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.vts-grad-strip.on{display:flex}
+.vts-grad-dot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.65);cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.vts-grad-dot.on{border-color:#fff;transform:scale(1.18)}
+.vts-grad-dot.is-logo{padding:0;display:grid;place-items:center;overflow:hidden;border-color:rgba(240,168,46,.82)}
+.vts-grad-dot.is-logo img{width:22px;height:22px;object-fit:contain;pointer-events:none}
+.vts-grad-dot.is-logo.on{border-color:#f0a82e;box-shadow:0 0 0 2px rgba(240,168,46,.4),0 4px 10px rgba(0,0,0,.4)}
+.vts-flt-strip{position:absolute;bottom:14px;left:10px;right:10px;z-index:24;display:none;gap:6px;overflow-x:auto;padding:7px 8px;border-radius:16px;background:rgba(0,0,0,.78);scrollbar-width:none}
+.vts-flt-strip.on{display:flex}
+.vts-flt-strip button{flex:0 0 auto;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:7px 11px;font-size:12px;font-weight:700;cursor:pointer}
+.vts-flt-strip button.on{background:#f0a82e;color:#111;border-color:#f0a82e}
+.vts-draw-tb{position:absolute;bottom:14px;left:12px;right:12px;z-index:24;display:none;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.78)}
+.vts-draw-tb.on{display:flex}
+.vts-draw-tb .dc{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.65);cursor:pointer;padding:0}
+.vts-draw-tb .dc.on{border-color:#f0a82e;transform:scale(1.18)}
+.vts-draw-tb .act{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer}
+.vts-trash{position:absolute;bottom:18px;left:50%;transform:translateX(-50%) scale(.8);width:48px;height:48px;border-radius:50%;background:rgba(220,38,38,.88);color:#fff;display:grid;place-items:center;font-size:20px;opacity:0;pointer-events:none;z-index:28;transition:all .16s}
+.vts-trash.on{opacity:1;transform:translateX(-50%) scale(1)}
+.vts-trash.hot{transform:translateX(-50%) scale(1.24);background:#ef4444}
+.vts-bottom{display:flex;align-items:center;gap:8px;padding:10px 12px max(12px,env(safe-area-inset-bottom,12px));background:#0a150f;border-top:1px solid rgba(255,255,255,.1);z-index:25}
+.vts-bottom input{flex:1;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;padding:0 15px;font-size:14px;outline:none}
+.vts-send{height:42px;padding:0 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#f0a82e,#e07a16);color:#111;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap}
+.vts-layer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(1) rotate(0deg);z-index:14;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;max-width:86%;text-align:center}
+.vts-txt{padding:6px 12px;border-radius:12px;line-height:1.22;white-space:pre-wrap;word-break:break-word;text-shadow:0 2px 10px rgba(0,0,0,.55)}
+.vts-txt.f-classic{font-weight:700}.vts-txt.f-bold{font-weight:900;letter-spacing:-.4px}.vts-txt.f-serif{font-family:Georgia,serif;font-style:italic}.vts-txt.f-mono{font-family:monospace;font-weight:800;letter-spacing:.5px}
+.vts-txt.bg-soft{background:rgba(0,0,0,.56)}.vts-txt.bg-solid{background:#f0a82e;color:#111!important;text-shadow:none}
+.vts-pill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.38)}
+.vts-pill.loc{background:rgba(255,255,255,.96);color:#111}
+.vts-pill.mention{background:linear-gradient(135deg,#f0a82e,#e07a16);color:#111}
+.vts-pill.dark{background:rgba(14,37,24,.92);color:#fff;border:1.5px solid rgba(240,168,46,.78)}
+.vts-slogan{padding:9px 16px;border-radius:14px;background:rgba(14,37,24,.9);border:1.5px solid #f0a82e;color:#fff;font-weight:900;font-size:16px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.38)}
+.vts-hash{padding:8px 15px;border-radius:999px;background:linear-gradient(135deg,#f0a82e,#e07a16);color:#111;font-weight:900;font-size:15px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.vts-mono{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:96px;height:96px;border-radius:50%;background:rgba(14,37,24,.92);border:3px solid #f0a82e;color:#f0a82e;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.vts-mono b{font-size:32px;line-height:1;font-weight:900}.vts-mono small{font-size:8px;letter-spacing:1px;font-weight:800;color:#fff;margin-top:2px}
+.vts-logo img{width:118px;height:118px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.vts-stamp img{width:126px;height:126px;object-fit:contain;pointer-events:none;opacity:.38;filter:saturate(.82)}
+.vts-stat{display:inline-flex;flex-direction:column;align-items:center;padding:10px 16px;border-radius:16px;background:rgba(10,18,13,.9);border:1.5px solid rgba(240,168,46,.82);color:#fff;white-space:nowrap;box-shadow:0 8px 18px rgba(0,0,0,.42)}
+.vts-stat small{font-size:10px;font-weight:800;color:#f0a82e;letter-spacing:.4px}.vts-stat b{font-size:20px;font-weight:900;line-height:1.15;margin-top:2px}
+.vts-count{background:rgba(14,37,24,.92);border:1.5px solid #f0a82e;border-radius:16px;padding:10px 14px;color:#fff;min-width:170px;box-shadow:0 8px 20px rgba(0,0,0,.42)}
+.vts-count b{display:block;font-size:12px;color:#f0a82e}.vts-count .t{font-size:19px;font-weight:900;margin-top:2px}.vts-count small{font-size:10px;color:#cbd5d1}
+.vts-emoji{font-size:52px;line-height:1;filter:drop-shadow(0 6px 12px rgba(0,0,0,.45))}
+/* Text sheet */
+.vts-tx-ov{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.8);display:none;flex-direction:column;padding:max(12px,env(safe-area-inset-top,12px)) 14px max(14px,env(safe-area-inset-bottom,14px))}
+.vts-tx-ov.on{display:flex}
+.vts-tx-top{display:flex;justify-content:space-between;align-items:center}
+.vts-tx-top button{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer}
+.vts-tx-top button.done{background:#f0a82e;color:#111}
+.vts-tx-mid{flex:1;display:flex;align-items:center;gap:10px}
+.vts-tx-mid textarea{flex:1;background:transparent;border:0;outline:none;color:#fff;font-size:28px;font-weight:700;text-align:center;resize:none;line-height:1.25}
+.vts-tx-sz{display:flex;flex-direction:column;align-items:center;gap:4px;width:28px;color:#fff}
+.vts-tx-sz input[type=range]{writing-mode:vertical-lr;direction:rtl;width:22px;height:145px;accent-color:#f0a82e}
+.vts-tx-row{display:flex;gap:6px;overflow-x:auto;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.vts-tx-row button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.vts-tx-row button.on{background:#fff;color:#111}
+.vts-tx-row .col{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.72)}
+.vts-tx-row .col.on{border-color:#f0a82e;transform:scale(1.18)}
+/* Sticker drawer */
+.vts-stk-bg{position:absolute;inset:0;z-index:42;background:rgba(0,0,0,.55);display:none;align-items:flex-end}
+.vts-stk-bg.on{display:flex}
+.vts-stk-dr{width:100%;max-height:74%;background:#111d16;border-radius:22px 22px 0 0;border-top:1px solid rgba(255,255,255,.14);padding:10px 14px max(18px,env(safe-area-inset-bottom,18px));display:flex;flex-direction:column;gap:10px;overflow-y:auto}
+.vts-handle{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.28);margin:0 auto}
+.vts-search{height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font-size:13px;outline:none;width:100%}
+.vts-chips{display:flex;flex-wrap:wrap;gap:8px}
+.vts-chip{border:0;border-radius:999px;padding:9px 13px;font-size:13px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px;background:#fff;color:#111}
+.vts-chip.vt{background:linear-gradient(135deg,#134e32,#0e2518);color:#fff;border:1.5px solid rgba(240,168,46,.9)}
+.vts-chip.vt img{width:18px;height:18px;object-fit:contain;border-radius:50%}
+.vts-sec{font-size:11px;font-weight:800;color:#f0a82e;text-transform:uppercase;letter-spacing:.4px;margin:8px 0 5px}
+.vts-lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vts-lcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:8px 4px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:700}
+.vts-lcard img{width:40px;height:40px;object-fit:contain}
+.vts-lcard.stamp img{opacity:.42}
+.vts-sublist{display:flex;flex-direction:column;gap:6px}
+.vts-sublist button{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer}
+.vts-emos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:28px}
+.vts-emos button{background:rgba(255,255,255,.06);border:0;border-radius:12px;padding:10px;cursor:pointer}
+/* Viewer Enhancements inside #hkv */
+#vtStVwReply{position:absolute;left:12px;right:68px;bottom:max(14px,env(safe-area-inset-bottom,14px));z-index:22;display:none;align-items:center;gap:6px}
+#vtStVwReply.on{display:flex}
+#vtStVwReply input{flex:1;height:40px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.46);color:#fff;padding:0 14px;font-size:13px;outline:none}
+#vtStVwReply button{height:40px;padding:0 14px;border-radius:999px;border:0;background:#f0a82e;color:#111;font-weight:900;font-size:12px;cursor:pointer}
+#vtStVwEmoOv{position:absolute;left:14px;right:14px;bottom:max(72px,calc(env(safe-area-inset-bottom,14px) + 58px));z-index:26;display:none;flex-direction:column;align-items:center;gap:8px;padding:14px 12px;border-radius:20px;background:rgba(8,18,12,.86);border:1px solid rgba(255,255,255,.14)}
+#vtStVwEmoOv.on{display:flex}
+#vtStVwEmoOv .ttl{font-size:11px;font-weight:800;color:#cbd5d1}
+#vtStVwEmoOv .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 22px}
+#vtStVwEmoOv .grid button{background:none;border:0;font-size:36px;cursor:pointer;line-height:1}
+#vtStVwOwnBar{position:absolute;left:14px;bottom:max(16px,env(safe-area-inset-bottom,16px));z-index:22;display:none;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:rgba(10,18,13,.76);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+#vtStVwOwnBar.on{display:inline-flex}
+#vtStVwLocBtn{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:22;display:none;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.96);color:#111;font-weight:800;font-size:13px;border:0;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+#vtStVwLocBtn.on{display:inline-flex}
+#vtStVwSheetBg{position:absolute;inset:0;z-index:45;background:rgba(0,0,0,.58);display:none;align-items:flex-end}
+#vtStVwSheetBg.on{display:flex}
+#vtStVwSheet{width:100%;max-height:66%;background:#111d16;border-radius:22px 22px 0 0;border-top:1px solid rgba(255,255,255,.15);padding:10px 14px max(20px,env(safe-area-inset-bottom,20px));overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.vts-vw-row{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px}
+.vts-vw-row small{color:#a9bab1;font-size:11px;display:block}
+#vtStPause{position:absolute;top:max(58px,calc(env(safe-area-inset-top,10px) + 48px));left:50%;transform:translateX(-50%);z-index:24;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;display:none}
+#vtStPause.on{display:block}
+#hkv.vts-v2-active .hk-qbar{display:none!important}
+</style>
+<script id="vtStoryV2Js">
+(function(){
+  if (window.__vtStoryV2Loaded) return;
+  window.__vtStoryV2Loaded = true;
+
+  var GRADS = [
+    'linear-gradient(155deg,#134e32 0%,#0b2217 48%,#3c2608 100%)',
+    'linear-gradient(155deg,#0f3d2e 0%,#1f7a4d 100%)',
+    'linear-gradient(145deg,#3b1d0a 0%,#c76d0c 100%)',
+    'linear-gradient(155deg,#102a43 0%,#1b6b93 100%)',
+    'linear-gradient(155deg,#2d142c 0%,#801336 100%)',
+    'linear-gradient(155deg,#111827 0%,#374151 100%)',
+    'radial-gradient(circle at 50% 44%,#15402a 0%,#0b2217 58%,#07120c 100%)'
+  ];
+  var LOGO_GRAD_IDX = 6;
+  var FILTERS = [
+    { name:'Normal', css:'none' },
+    { name:'Canlı', css:'saturate(1.38) contrast(1.08)' },
+    { name:'Sıcak', css:'sepia(0.28) saturate(1.25)' },
+    { name:'Soğuk', css:'hue-rotate(15deg) saturate(1.12)' },
+    { name:'Sinema', css:'contrast(1.18) brightness(0.92)' },
+    { name:'Siyah-Beyaz', css:'grayscale(1) contrast(1.12)' }
+  ];
+  var COLORS = ['#ffffff','#f0a82e','#22c55e','#38bdf8','#f43f5e','#111111'];
+  var LOCS = ['Menteşe, Muğla','Ula Göleti','Akbük Koyu','Marmaris Yolu','Köyceğiz Sahili'];
+  var EMOS = ['🚴','🔥','⚡','🏆','🌄','☕','💪','❤️'];
+  var QUICK_DM_EMOS = ['😂','😮','😍','👏','🔥','🚴'];
+
+  var mode = 'create', gradIdx = 0, curFlt = 0, frameOn = false, drawOn = false, drawCol = '#f0a82e';
+  var txtFont = 'f-classic', txtBg = '', txtCol = '#ffffff', txtAlign = 'center', txtSize = 26;
+  var stkMode = 'main', activeLoc = null, activePoll = null, layerSeq = 1;
+  var viewedSent = {};
+
+  function getLogoSrc(){
+    var sp = document.querySelector('#splash img');
+    return (sp && sp.src) ? sp.src : '';
+  }
+  function esc(x){ return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function myWeeklyKm(){
+    try {
+      if (typeof RD === 'undefined' || !Array.isArray(RD)) return 0;
+      var cut = Date.now() - 7*86400000, sum = 0;
+      RD.forEach(function(r){
+        var dt = r && r.d ? new Date(r.d + 'T12:00:00').getTime() : 0;
+        if (dt >= cut) sum += Number(r.km) || 0;
+      });
+      return Math.round(sum * 10) / 10;
+    } catch(e){ return 0; }
+  }
+  function memberNames(){
+    try {
+      if (typeof PP_USERS !== 'undefined' && Array.isArray(PP_USERS) && PP_USERS.length) {
+        return PP_USERS.slice(0, 20).map(function(u){ return u.name || u.n || 'Üye'; }).filter(Boolean);
+      }
+    } catch(e){}
+    return ['Hasan Avcı','Mustafa Yolpak','Fahrettin Şahna','VELESBITEAM'];
+  }
+
+  function ensureEditor(){
+    var ed = document.getElementById('vtStEd');
+    if (ed) return ed;
+    var logo = getLogoSrc();
+    ed = document.createElement('div');
+    ed.id = 'vtStEd';
+    ed.setAttribute('role','dialog');
+    ed.innerHTML =
+      '<div class="vts-canvas" id="vtsCanvas">'
+      + '<img class="vts-bg-img" id="vtsBgImg" alt="">'
+      + '<div class="vts-bg-art" id="vtsBgArt"></div>'
+      + '<img class="vts-wm-logo" id="vtsWmLogo" src="' + esc(logo) + '" alt="">'
+      + '<div class="vts-frame" id="vtsFrame"><img src="' + esc(logo) + '" alt=""></div>'
+      + '<canvas class="vts-draw" id="vtsDraw"></canvas>'
+      + '<div class="vts-top">'
+        + '<button type="button" class="vts-back" id="vtsCloseBtn" aria-label="Kapat">‹</button>'
+        + '<div class="vts-modes"><button type="button" id="vtsMCr" class="on">Aa Oluştur</button><button type="button" id="vtsMPh">Foto</button></div>'
+        + '<label class="vts-chip-btn">📷 Galeri<input type="file" accept="image/*" hidden id="vtsFileInp"></label>'
+      + '</div>'
+      + '<div class="vts-rail">'
+        + '<button type="button" id="vtsRTxt"><span class="lbl">Metin</span>Aa</button>'
+        + '<button type="button" id="vtsRStk"><span class="lbl">Çıkartma</span>😊</button>'
+        + '<button type="button" id="vtsRMen"><span class="lbl">Bahset</span>@</button>'
+        + '<button type="button" id="vtsRDraw"><span class="lbl">Çiz</span>✎</button>'
+        + '<button type="button" id="vtsRFlt"><span class="lbl">Filtre</span>✨</button>'
+        + '<button type="button" id="vtsRCam"><span class="lbl">Kamera</span>📸</button>'
+      + '</div>'
+      + '<div class="vts-grad-strip on" id="vtsGradStrip"></div>'
+      + '<div class="vts-flt-strip" id="vtsFltStrip"></div>'
+      + '<div class="vts-draw-tb" id="vtsDrawTb">'
+        + COLORS.map(function(c,i){ return '<button type="button" class="dc'+(c==='#f0a82e'?' on':'')+'" data-c="'+c+'" style="background:'+c+'"></button>'; }).join('')
+        + '<button type="button" class="act" id="vtsDrawClr">Temizle</button>'
+        + '<button type="button" class="act" id="vtsDrawDone">Bitti</button>'
+      + '</div>'
+      + '<div class="vts-trash" id="vtsTrash">🗑</div>'
+      + '<div class="vts-tx-ov" id="vtsTxOv">'
+        + '<div class="vts-tx-top"><button type="button" id="vtsTxCancel">İptal</button><button type="button" class="done" id="vtsTxDone">Bitti</button></div>'
+        + '<div class="vts-tx-mid">'
+          + '<div class="vts-tx-sz"><small style="font-size:10px;font-weight:800">A+</small><input type="range" id="vtsTxSize" min="16" max="46" value="26"><small style="font-size:10px;font-weight:800">A-</small></div>'
+          + '<textarea id="vtsTxInp" rows="3" maxlength="140" placeholder="Bir şeyler yaz..."></textarea>'
+        + '</div>'
+        + '<div class="vts-tx-row" id="vtsTxFonts">'
+          + '<button type="button" class="on" data-f="f-classic">Klasik</button>'
+          + '<button type="button" data-f="f-bold">Kalın</button>'
+          + '<button type="button" data-f="f-serif">İtalik</button>'
+          + '<button type="button" data-f="f-mono">Başlık</button>'
+        + '</div>'
+        + '<div class="vts-tx-row" id="vtsTxStyles">'
+          + '<button type="button" class="on" data-bg="">Şeffaf</button>'
+          + '<button type="button" data-bg="bg-soft">Yarı Koyu</button>'
+          + '<button type="button" data-bg="bg-solid">Sarı Kutu</button>'
+          + '<button type="button" id="vtsTxAlign">Ortala</button>'
+        + '</div>'
+        + '<div class="vts-tx-row" id="vtsTxCols">'
+          + COLORS.map(function(c,i){ return '<button type="button" class="col'+(i===0?' on':'')+'" data-c="'+c+'" style="background:'+c+'"></button>'; }).join('')
+        + '</div>'
+      + '</div>'
+      + '<div class="vts-stk-bg" id="vtsStkBg"><div class="vts-stk-dr">'
+        + '<div class="vts-handle"></div>'
+        + '<input type="text" class="vts-search" id="vtsStkSearch" placeholder="Çıkartma, konum veya üye ara...">'
+        + '<div id="vtsStkBody"></div>'
+      + '</div></div>'
+      + '</div>'
+      + '<div class="vts-bottom">'
+        + '<input type="text" id="vtsCap" maxlength="80" placeholder="Bir açıklama ekle...">'
+        + '<button type="button" class="vts-send" id="vtsShareBtn">Paylaş ➤</button>'
+      + '</div>';
+    document.body.appendChild(ed);
+    bindEditorEvents();
+    return ed;
+  }
+
+  function updateWmLogo(){
+    var show = (mode === 'create' && gradIdx === LOGO_GRAD_IDX);
+    document.getElementById('vtsWmLogo').classList.toggle('on', show);
+    document.getElementById('vtsBgArt').style.opacity = show ? '0.45' : '1';
+  }
+  function setMode(m){
+    mode = m;
+    document.getElementById('vtsMCr').classList.toggle('on', m === 'create');
+    document.getElementById('vtsMPh').classList.toggle('on', m === 'photo');
+    document.getElementById('vtsGradStrip').classList.toggle('on', m === 'create');
+    if (m === 'create') {
+      document.getElementById('vtsBgImg').removeAttribute('src');
+      document.getElementById('vtsCanvas').style.background = GRADS[gradIdx];
+    }
+    updateWmLogo();
+  }
+  function sizeDrawCanvas(){
+    var c = document.getElementById('vtsDraw'), cv = document.getElementById('vtsCanvas');
+    if (!c || !cv) return;
+    var r = cv.getBoundingClientRect();
+    if (c.width !== Math.round(r.width) || c.height !== Math.round(r.height)) {
+      c.width = Math.max(1, Math.round(r.width));
+      c.height = Math.max(1, Math.round(r.height));
+    }
+  }
+  function addLayer(innerEl, xPct, yPct){
+    var wrap = document.createElement('div');
+    wrap.className = 'vts-layer';
+    wrap.style.left = xPct + '%';
+    wrap.style.top = yPct + '%';
+    wrap.dataset.scale = '1';
+    wrap.dataset.rot = '0';
+    wrap.dataset.id = String(layerSeq++);
+    wrap.appendChild(innerEl);
+    document.getElementById('vtsCanvas').appendChild(wrap);
+    makeInteractive(wrap);
+    return wrap;
+  }
+  function makeInteractive(el){
+    var pts = new Map(), dragStart = null, gStart = null, trash = document.getElementById('vtsTrash');
+    function applyXf(){
+      var sc = parseFloat(el.dataset.scale) || 1;
+      var rt = parseFloat(el.dataset.rot) || 0;
+      el.style.transform = 'translate(-50%,-50%) scale(' + sc + ') rotate(' + rt + 'deg)';
+    }
+    function dist(){ var a = Array.from(pts.values()); return Math.hypot(a[1].x-a[0].x, a[1].y-a[0].y) || 1; }
+    function ang(){ var a = Array.from(pts.values()); return Math.atan2(a[1].y-a[0].y, a[1].x-a[0].x) * 180 / Math.PI; }
+    el.addEventListener('pointerdown', function(e){
+      if (drawOn) return;
+      e.stopPropagation();
+      try { el.setPointerCapture(e.pointerId); } catch(_){}
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      el.style.zIndex = String(15 + (layerSeq++ % 10));
+      if (pts.size === 1) {
+        dragStart = { sx: e.clientX, sy: e.clientY, lx: parseFloat(el.style.left), ly: parseFloat(el.style.top) };
+        trash.classList.add('on');
+      } else if (pts.size === 2) {
+        dragStart = null;
+        trash.classList.remove('on','hot');
+        gStart = { d: dist(), a: ang(), sc: parseFloat(el.dataset.scale)||1, rt: parseFloat(el.dataset.rot)||0 };
+      }
+    });
+    el.addEventListener('pointermove', function(e){
+      if (!pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && gStart) {
+        var ns = Math.max(0.4, Math.min(3.0, gStart.sc * (dist()/gStart.d)));
+        var nr = gStart.rt + (ang() - gStart.a);
+        [0,90,-90,180,-180].forEach(function(sn){ if (Math.abs(nr - sn) < 5) nr = sn; });
+        el.dataset.scale = String(ns); el.dataset.rot = String(nr);
+        applyXf();
+      } else if (pts.size === 1 && dragStart) {
+        var r = document.getElementById('vtsCanvas').getBoundingClientRect();
+        el.style.left = Math.max(6, Math.min(94, dragStart.lx + ((e.clientX-dragStart.sx)/r.width)*100)) + '%';
+        el.style.top = Math.max(8, Math.min(92, dragStart.ly + ((e.clientY-dragStart.sy)/r.height)*100)) + '%';
+        var tr = trash.getBoundingClientRect();
+        trash.classList.toggle('hot', Math.hypot(e.clientX-(tr.left+tr.width/2), e.clientY-(tr.top+tr.height/2)) < 48);
+      }
+    });
+    function endPtr(e){
+      if (!pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (pts.size === 1) {
+        var rem = Array.from(pts.values())[0];
+        dragStart = { sx: rem.x, sy: rem.y, lx: parseFloat(el.style.left), ly: parseFloat(el.style.top) };
+        gStart = null;
+      } else if (pts.size === 0) {
+        if (trash.classList.contains('hot')) {
+          if (el.dataset.kind === 'loc') activeLoc = null;
+          if (el.dataset.kind === 'poll') activePoll = null;
+          el.remove();
+        }
+        dragStart = null; gStart = null; trash.classList.remove('on','hot');
+      }
+    }
+    el.addEventListener('pointerup', endPtr);
+    el.addEventListener('pointercancel', endPtr);
+    el.addEventListener('wheel', function(e){
+      e.preventDefault();
+      var sc = Math.max(0.4, Math.min(3.0, (parseFloat(el.dataset.scale)||1) + (e.deltaY<0?0.08:-0.08)));
+      el.dataset.scale = String(sc); applyXf();
+    }, { passive: false });
+  }
+
+  function openStk(m){
+    stkMode = m || 'main';
+    document.getElementById('vtsStkSearch').value = '';
+    document.getElementById('vtsStkBg').classList.add('on');
+    renderStk();
+  }
+  function closeStk(){ document.getElementById('vtsStkBg').classList.remove('on'); }
+  function renderStk(){
+    var body = document.getElementById('vtsStkBody'), q = document.getElementById('vtsStkSearch').value.trim().toLowerCase();
+    var logo = getLogoSrc();
+    if (stkMode === 'mention') {
+      body.innerHTML = '<div class="vts-sec">Üye Bahset (@)</div><div class="vts-sublist">'
+        + memberNames().filter(function(n){ return !q || n.toLowerCase().includes(q); }).map(function(n){
+            return '<button type="button" data-men="'+esc(n)+'"><span>@'+esc(n)+'</span><small style="color:#f0a82e">Ekle</small></button>';
+          }).join('')
+        + '<button type="button" data-back="1" style="justify-content:center;color:#a9bab1">← Geri</button></div>';
+      body.querySelectorAll('[data-men]').forEach(function(b){ b.onclick = function(){
+        closeStk(); var d = document.createElement('div'); d.className = 'vts-pill mention'; d.textContent = '@' + b.dataset.men; addLayer(d,50,32);
+      };});
+      body.querySelector('[data-back]').onclick = function(){ stkMode='main'; renderStk(); };
+      return;
+    }
+    if (stkMode === 'loc') {
+      body.innerHTML = '<div class="vts-sec">Konum / Rota Seç</div><div class="vts-sublist">'
+        + '<button type="button" id="vtsGpsBtn" style="border-color:#f0a82e;background:rgba(240,168,46,.14)"><span>🎯 Şu Anki Konumumu Al (GPS)</span><small style="color:#f0a82e">Canlı</small></button>'
+        + '<div style="display:flex;gap:6px"><input id="vtsLocInp" class="vts-search" placeholder="Veya yer adı yaz..."><button type="button" id="vtsLocAdd" style="width:auto;padding:0 14px;background:#f0a82e;color:#111;border:0">Ekle</button></div>'
+        + LOCS.filter(function(l){ return !q || l.toLowerCase().includes(q); }).map(function(l){
+            return '<button type="button" data-loc="'+esc(l)+'"><span>📍 '+esc(l)+'</span><small style="color:#f0a82e">Ekle</small></button>';
+          }).join('')
+        + '<button type="button" data-back="1" style="justify-content:center;color:#a9bab1">← Geri</button></div>';
+      function placeLoc(lbl, qr){
+        closeStk(); activeLoc = { label: lbl, q: qr || lbl };
+        var d = document.createElement('div'); d.className = 'vts-pill loc'; d.textContent = '📍 ' + lbl;
+        var w = addLayer(d, 50, 68); w.dataset.kind = 'loc';
+      }
+      body.querySelector('#vtsGpsBtn').onclick = function(){
+        if (!navigator.geolocation) { toast('GPS desteklenmiyor.'); return; }
+        toast('GPS konumu alınıyor...');
+        navigator.geolocation.getCurrentPosition(function(pos){
+          var la = pos.coords.latitude.toFixed(5), ln = pos.coords.longitude.toFixed(5);
+          placeLoc('Konumum ('+la+', '+ln+')', la+','+ln);
+        }, function(){ toast('GPS izni verilmedi.'); }, { timeout: 7000 });
+      };
+      body.querySelector('#vtsLocAdd').onclick = function(){ var v = body.querySelector('#vtsLocInp').value.trim(); if (v) placeLoc(v, v); };
+      body.querySelectorAll('[data-loc]').forEach(function(b){ b.onclick = function(){ placeLoc(b.dataset.loc, b.dataset.loc + ', Muğla'); };});
+      body.querySelector('[data-back]').onclick = function(){ stkMode='main'; renderStk(); };
+      return;
+    }
+    if (stkMode === 'vt') {
+      var badges = ['Pazar Sürüşü','Sabah Pelotonu','Kahve Molası','Rampa Canavarı','Bugün Pedalladık'];
+      var wk = myWeeklyKm();
+      body.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center"><span class="vts-sec" style="margin:0">VELESBITEAM Çıkartmaları</span><button type="button" data-back="1" style="background:none;border:0;color:#a9bab1;font-weight:700;cursor:pointer">← Geri</button></div>'
+        + '<div class="vts-sec">Logo & Köşe Damgası</div>'
+        + '<div class="vts-lgrid">'
+          + '<button type="button" class="vts-lcard" data-vl="full"><img src="'+esc(logo)+'" alt="">Logo</button>'
+          + '<button type="button" class="vts-lcard stamp" data-vl="stamp"><img src="'+esc(logo)+'" alt="">Filigran</button>'
+          + '<button type="button" class="vts-lcard" data-vl="mono"><span style="width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#0e2518;border:2px solid #f0a82e;color:#f0a82e;font-weight:900">VT</span>Monogram</button>'
+          + '<button type="button" class="vts-lcard" data-vl="frame"><span style="width:40px;height:40px;border-radius:10px;display:grid;place-items:center;border:2px solid #f0a82e;color:#fff;font-size:18px">'+(frameOn?'✓':'▢')+'</span>Çerçeve</button>'
+        + '</div>'
+        + '<div class="vts-sec">Slogan & Hashtag</div>'
+        + '<div class="vts-chips">'
+          + '<button type="button" class="vts-chip vt" id="vtsSloganBtn">Birlikte pedallıyoruz</button>'
+          + '<button type="button" class="vts-chip" id="vtsHashBtn" style="background:linear-gradient(135deg,#f0a82e,#e07a16);color:#111">#VELESBITEAM</button>'
+        + '</div>'
+        + '<div class="vts-sec">Sürüş Rozetleri</div>'
+        + '<div class="vts-chips">' + badges.map(function(x){ return '<button type="button" class="vts-chip vt" data-bdg="'+esc(x)+'">'+esc(x)+'</button>'; }).join('') + '</div>'
+        + '<div class="vts-sec">Kulüp Verisi</div>'
+        + '<div class="vts-chips">'
+          + '<button type="button" class="vts-chip vt" id="vtsStatKm">📊 Son 7 Gün: ' + (wk || 0) + ' km</button>'
+        + '</div>';
+      body.querySelector('[data-back]').onclick = function(){ stkMode='main'; renderStk(); };
+      body.querySelectorAll('[data-vl]').forEach(function(b){ b.onclick = function(){
+        var k = b.dataset.vl;
+        if (k === 'frame') { frameOn = !frameOn; document.getElementById('vtsFrame').classList.toggle('on', frameOn); renderStk(); toast(frameOn?'Çerçeve eklendi':'Çerçeve kaldırıldı'); return; }
+        closeStk(); var d = document.createElement('div');
+        if (k === 'mono') { d.className='vts-mono'; d.innerHTML='<b>VT</b><small>VELESBITEAM</small>'; addLayer(d,50,44); }
+        else if (k === 'stamp') { d.className='vts-stamp'; d.innerHTML='<img src="'+esc(logo)+'" alt="">'; addLayer(d,74,72); }
+        else { d.className='vts-logo'; d.innerHTML='<img src="'+esc(logo)+'" alt="">'; addLayer(d,50,44); }
+      };});
+      body.querySelector('#vtsSloganBtn').onclick = function(){ closeStk(); var d=document.createElement('div'); d.className='vts-slogan'; d.textContent='Birlikte pedallıyoruz'; addLayer(d,50,56); };
+      body.querySelector('#vtsHashBtn').onclick = function(){ closeStk(); var d=document.createElement('div'); d.className='vts-hash'; d.textContent='#VELESBITEAM'; addLayer(d,50,64); };
+      body.querySelectorAll('[data-bdg]').forEach(function(b){ b.onclick = function(){ closeStk(); var d=document.createElement('div'); d.className='vts-pill dark'; d.innerHTML='<span style="color:#f0a82e">●</span> '+esc(b.dataset.bdg); addLayer(d,50,30); };});
+      body.querySelector('#vtsStatKm').onclick = function(){ closeStk(); var d=document.createElement('div'); d.className='vts-stat'; d.innerHTML='<small>SON 7 GÜN</small><b>'+(wk||0)+' km</b>'; addLayer(d,50,36); };
+      return;
+    }
+    body.innerHTML =
+      '<div class="vts-chips">'
+        + '<button type="button" class="vts-chip vt" id="vtsOpenVt"><img src="'+esc(logo)+'" alt="">VELESBITEAM</button>'
+        + '<button type="button" class="vts-chip" id="vtsOpenLoc">📍 Konum</button>'
+        + '<button type="button" class="vts-chip" id="vtsOpenMen">@ Bahset</button>'
+        + '<button type="button" class="vts-chip" id="vtsAddTime">🕒 Saat</button>'
+        + '<button type="button" class="vts-chip" id="vtsAddPoll">📊 Anket</button>'
+      + '</div>'
+      + '<div class="vts-sec">Bisiklet & Kulüp Emojileri</div>'
+      + '<div class="vts-emos">' + EMOS.map(function(e){ return '<button type="button" data-em="'+e+'">'+e+'</button>'; }).join('') + '</div>';
+    body.querySelector('#vtsOpenVt').onclick = function(){ stkMode='vt'; renderStk(); };
+    body.querySelector('#vtsOpenLoc').onclick = function(){ stkMode='loc'; renderStk(); };
+    body.querySelector('#vtsOpenMen').onclick = function(){ stkMode='mention'; renderStk(); };
+    body.querySelector('#vtsAddTime').onclick = function(){
+      closeStk(); var n=new Date(), hh=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);
+      var d=document.createElement('div'); d.className='vts-pill dark'; d.textContent='🕒 '+hh; addLayer(d,50,22);
+    };
+    body.querySelector('#vtsAddPoll').onclick = function(){
+      closeStk();
+      var q = prompt('Anket sorusu:', 'Bu hafta sonu tura geliyor musun?'); if (!q) return;
+      var a = prompt('1. seçenek:', 'Evet, geliyorum') || 'Evet';
+      var b = prompt('2. seçenek:', 'Bir dahakine') || 'Hayır';
+      activePoll = { q: q.slice(0,48), a: a.slice(0,20), b: b.slice(0,20) };
+      var d = document.createElement('div'); d.className='vts-count';
+      d.innerHTML = '<b>ANKET</b><div class="t" style="font-size:14px">'+esc(activePoll.q)+'</div><small>'+esc(activePoll.a)+' / '+esc(activePoll.b)+'</small>';
+      var w = addLayer(d,50,52); w.dataset.kind = 'poll';
+    };
+    body.querySelectorAll('[data-em]').forEach(function(b){ b.onclick = function(){
+      closeStk(); var d=document.createElement('div'); d.className='vts-emoji'; d.textContent=b.dataset.em; addLayer(d,50,48);
+    };});
+  }
+
+  function bindEditorEvents(){
+    document.getElementById('vtsCloseBtn').onclick = closeEditor;
+    document.getElementById('vtsMCr').onclick = function(){ setMode('create'); };
+    document.getElementById('vtsMPh').onclick = function(){ setMode('photo'); };
+    document.getElementById('vtsFileInp').onchange = function(e){
+      var f = e.target.files && e.target.files[0]; if (!f) return;
+      var r = new FileReader();
+      r.onload = function(){
+        document.getElementById('vtsBgImg').src = r.result;
+        setMode('photo');
+      };
+      r.readAsDataURL(f);
+      e.target.value = '';
+    };
+    document.getElementById('vtsRCam').onclick = function(){ closeEditor(); if (typeof openCam === 'function') openCam(); };
+    // Gradients
+    var gs = document.getElementById('vtsGradStrip'), logo = getLogoSrc();
+    GRADS.forEach(function(g, i){
+      var b = document.createElement('button');
+      b.type = 'button';
+      var isL = (i === LOGO_GRAD_IDX);
+      b.className = 'vts-grad-dot' + (isL ? ' is-logo' : '') + (i === 0 ? ' on' : '');
+      b.style.background = g;
+      if (isL && logo) b.innerHTML = '<img src="' + esc(logo) + '" alt="Logo">';
+      b.onclick = function(){
+        gradIdx = i; document.getElementById('vtsCanvas').style.background = g; updateWmLogo();
+        gs.querySelectorAll('.vts-grad-dot').forEach(function(d,j){ d.classList.toggle('on', j===i); });
+      };
+      gs.appendChild(b);
+    });
+    // Filters
+    var fs = document.getElementById('vtsFltStrip');
+    FILTERS.forEach(function(f, i){
+      var b = document.createElement('button'); b.type='button'; b.textContent=f.name; b.className=(i===0?'on':'');
+      b.onclick = function(){
+        curFlt = i;
+        document.getElementById('vtsBgImg').style.filter = f.css;
+        document.getElementById('vtsBgArt').style.filter = f.css;
+        fs.querySelectorAll('button').forEach(function(x,j){ x.classList.toggle('on', j===i); });
+      };
+      fs.appendChild(b);
+    });
+    document.getElementById('vtsRFlt').onclick = function(){
+      fs.classList.toggle('on'); document.getElementById('vtsDrawTb').classList.remove('on'); drawOn=false;
+      document.getElementById('vtsDraw').classList.remove('on'); document.getElementById('vtsRDraw').classList.remove('on');
+      document.getElementById('vtsRFlt').classList.toggle('on', fs.classList.contains('on'));
+    };
+    // Drawing
+    var dc = document.getElementById('vtsDraw'), dctx = dc.getContext('2d'), drawing = false;
+    document.getElementById('vtsRDraw').onclick = function(){
+      drawOn = !drawOn; sizeDrawCanvas();
+      dc.classList.toggle('on', drawOn);
+      document.getElementById('vtsDrawTb').classList.toggle('on', drawOn);
+      document.getElementById('vtsRDraw').classList.toggle('on', drawOn);
+      fs.classList.remove('on'); document.getElementById('vtsRFlt').classList.remove('on');
+    };
+    document.getElementById('vtsDrawDone').onclick = function(){
+      drawOn=false; dc.classList.remove('on'); document.getElementById('vtsDrawTb').classList.remove('on'); document.getElementById('vtsRDraw').classList.remove('on');
+    };
+    document.getElementById('vtsDrawClr').onclick = function(){ dctx.clearRect(0,0,dc.width,dc.height); };
+    document.querySelectorAll('#vtsDrawTb .dc').forEach(function(b){ b.onclick = function(){
+      drawCol = b.dataset.c; document.querySelectorAll('#vtsDrawTb .dc').forEach(function(x){ x.classList.toggle('on', x===b); });
+    };});
+    function pt(e){ var r=dc.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+    dc.addEventListener('pointerdown', function(e){ if(!drawOn)return; drawing=true; var p=pt(e); dctx.strokeStyle=drawCol; dctx.lineWidth=4; dctx.lineCap='round'; dctx.beginPath(); dctx.moveTo(p.x,p.y); });
+    dc.addEventListener('pointermove', function(e){ if(!drawing||!drawOn)return; var p=pt(e); dctx.lineTo(p.x,p.y); dctx.stroke(); });
+    dc.addEventListener('pointerup', function(){ drawing=false; });
+    dc.addEventListener('pointercancel', function(){ drawing=false; });
+
+    // Text sheet
+    var txOv = document.getElementById('vtsTxOv'), txInp = document.getElementById('vtsTxInp');
+    document.getElementById('vtsRTxt').onclick = function(){ txInp.value=''; txOv.classList.add('on'); setTimeout(function(){txInp.focus();},60); };
+    document.getElementById('vtsTxCancel').onclick = function(){ txOv.classList.remove('on'); };
+    document.getElementById('vtsTxSize').oninput = function(){ txtSize = +this.value; txInp.style.fontSize = txtSize + 'px'; };
+    document.querySelectorAll('#vtsTxFonts button').forEach(function(b){ b.onclick = function(){
+      txtFont=b.dataset.f; document.querySelectorAll('#vtsTxFonts button').forEach(function(x){x.classList.toggle('on',x===b);});
+    };});
+    document.querySelectorAll('#vtsTxStyles button[data-bg]').forEach(function(b){ b.onclick = function(){
+      txtBg=b.dataset.bg; document.querySelectorAll('#vtsTxStyles button[data-bg]').forEach(function(x){x.classList.toggle('on',x===b);});
+    };});
+    document.getElementById('vtsTxAlign').onclick = function(){
+      var a=['center','left','right'], lb={center:'Ortala',left:'Sol',right:'Sağ'};
+      txtAlign = a[(a.indexOf(txtAlign)+1)%3]; this.textContent = lb[txtAlign]; txInp.style.textAlign = txtAlign;
+    };
+    document.querySelectorAll('#vtsTxCols button').forEach(function(b){ b.onclick = function(){
+      txtCol=b.dataset.c; txInp.style.color=txtCol; document.querySelectorAll('#vtsTxCols button').forEach(function(x){x.classList.toggle('on',x===b);});
+    };});
+    document.getElementById('vtsTxDone').onclick = function(){
+      var v = txInp.value.trim(); txOv.classList.remove('on'); if (!v) return;
+      var el = document.createElement('div');
+      el.className = 'vts-txt ' + txtFont + ' ' + txtBg;
+      el.style.color = txtCol; el.style.textAlign = txtAlign; el.style.fontSize = txtSize + 'px';
+      el.textContent = v;
+      addLayer(el, 50, 46);
+    };
+
+    // Sticker drawer
+    document.getElementById('vtsRStk').onclick = function(){ openStk('main'); };
+    document.getElementById('vtsRMen').onclick = function(){ openStk('mention'); };
+    document.getElementById('vtsStkBg').onclick = function(e){ if (e.target === this) closeStk(); };
+    document.getElementById('vtsStkSearch').oninput = renderStk;
+
+    // Publish
+    document.getElementById('vtsShareBtn').onclick = publishV2;
+  }
+
+  function resetEditor(){
+    document.querySelectorAll('#vtsCanvas .vts-layer').forEach(function(l){ l.remove(); });
+    var dc = document.getElementById('vtsDraw'); if (dc) dc.getContext('2d').clearRect(0,0,dc.width,dc.height);
+    document.getElementById('vtsCap').value = '';
+    activeLoc = null; activePoll = null; frameOn = false; curFlt = 0; drawOn = false;
+    document.getElementById('vtsFrame').classList.remove('on');
+    document.getElementById('vtsBgImg').removeAttribute('src');
+    document.getElementById('vtsBgImg').style.filter = 'none';
+    document.getElementById('vtsBgArt').style.filter = 'none';
+    setMode('create');
+  }
+  function openEditor(){
+    ensureEditor();
+    resetEditor();
+    document.getElementById('vtStEd').classList.add('on');
+    try { history.pushState({ s: (window.histId || 'home') }, ''); } catch(_){}
+  }
+  function closeEditor(){
+    var ed = document.getElementById('vtStEd');
+    if (ed) ed.classList.remove('on');
+  }
+
+  function renderCompositeJpeg(){
+    return new Promise(function(resolve){
+      var cvEl = document.getElementById('vtsCanvas');
+      var r = cvEl.getBoundingClientRect();
+      var W = 720, H = Math.min(1280, Math.max(960, Math.round(W * (r.height / Math.max(1, r.width)))));
+      var sx = W / Math.max(1, r.width), sy = H / Math.max(1, r.height);
+      var c = document.createElement('canvas'); c.width = W; c.height = H;
+      var ctx = c.getContext('2d');
+
+      // Base background
+      var grd = ctx.createLinearGradient(0, 0, W*0.4, H);
+      if (gradIdx === 1) { grd.addColorStop(0,'#0f3d2e'); grd.addColorStop(1,'#1f7a4d'); }
+      else if (gradIdx === 2) { grd.addColorStop(0,'#3b1d0a'); grd.addColorStop(1,'#c76d0c'); }
+      else if (gradIdx === 3) { grd.addColorStop(0,'#102a43'); grd.addColorStop(1,'#1b6b93'); }
+      else if (gradIdx === 4) { grd.addColorStop(0,'#2d142c'); grd.addColorStop(1,'#801336'); }
+      else if (gradIdx === 5) { grd.addColorStop(0,'#111827'); grd.addColorStop(1,'#374151'); }
+      else if (gradIdx === 6) { grd = ctx.createRadialGradient(W/2,H*0.44,40,W/2,H*0.44,H*0.6); grd.addColorStop(0,'#15402a'); grd.addColorStop(0.58,'#0b2217'); grd.addColorStop(1,'#07120c'); }
+      else { grd.addColorStop(0,'#134e32'); grd.addColorStop(0.5,'#0b2217'); grd.addColorStop(1,'#3c2608'); }
+      ctx.fillStyle = grd; ctx.fillRect(0,0,W,H);
+
+      function loadImg(src){
+        return new Promise(function(res){
+          if (!src) return res(null);
+          var im = new Image(); im.crossOrigin='anonymous';
+          im.onload = function(){ res(im); }; im.onerror = function(){ res(null); };
+          im.src = src;
+        });
+      }
+
+      var bgImgSrc = document.getElementById('vtsBgImg').getAttribute('src') || '';
+      var logoSrc = getLogoSrc();
+      Promise.all([loadImg(bgImgSrc), loadImg(logoSrc)]).then(function(imgs){
+        var bgIm = imgs[0], lgIm = imgs[1];
+        if (bgIm) {
+          ctx.save();
+          if (FILTERS[curFlt] && FILTERS[curFlt].css !== 'none') ctx.filter = FILTERS[curFlt].css;
+          var ir = bgIm.width / bgIm.height, cr = W / H;
+          var dw = ir > cr ? H * ir : W, dh = ir > cr ? H : W / ir;
+          ctx.drawImage(bgIm, (W-dw)/2, (H-dh)/2, dw, dh);
+          ctx.restore();
+        }
+        // Watermark logo in Aa mode
+        if (mode === 'create' && gradIdx === LOGO_GRAD_IDX && lgIm) {
+          ctx.save(); ctx.globalAlpha = 0.14;
+          var lw = W * 0.72;
+          ctx.drawImage(lgIm, (W-lw)/2, H*0.47 - lw/2, lw, lw);
+          ctx.restore();
+        }
+        // Frame overlay
+        if (frameOn) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(240,168,46,0.78)'; ctx.lineWidth = 5;
+          ctx.strokeRect(18, 18, W-36, H-36);
+          if (lgIm) ctx.drawImage(lgIm, W-112, H-112, 76, 76);
+          ctx.restore();
+        }
+        // Freehand drawing canvas
+        var drawEl = document.getElementById('vtsDraw');
+        if (drawEl && drawEl.width > 0) ctx.drawImage(drawEl, 0, 0, W, H);
+
+        // Render DOM layers respecting scale & rotation
+        document.querySelectorAll('#vtsCanvas .vts-layer').forEach(function(layer){
+          var lx = (parseFloat(layer.style.left)/100) * W;
+          var ly = (parseFloat(layer.style.top)/100) * H;
+          var sc = parseFloat(layer.dataset.scale) || 1;
+          var rt = (parseFloat(layer.dataset.rot) || 0) * Math.PI / 180;
+          var child = layer.firstElementChild; if (!child) return;
+
+          ctx.save();
+          ctx.translate(lx, ly); ctx.rotate(rt); ctx.scale(sc, sc);
+
+          if (child.classList.contains('vts-logo') && lgIm) {
+            var sz = 118 * sx; ctx.drawImage(lgIm, -sz/2, -sz/2, sz, sz);
+          } else if (child.classList.contains('vts-stamp') && lgIm) {
+            ctx.globalAlpha = 0.38; var sz2 = 126 * sx; ctx.drawImage(lgIm, -sz2/2, -sz2/2, sz2, sz2);
+          } else if (child.classList.contains('vts-mono')) {
+            var rr = 48 * sx;
+            ctx.fillStyle = 'rgba(14,37,24,0.92)'; ctx.strokeStyle = '#f0a82e'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(0,0,rr,0,Math.PI*2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#f0a82e'; ctx.textAlign='center'; ctx.textBaseline='middle';
+            ctx.font = '900 '+(30*sx)+'px system-ui,sans-serif'; ctx.fillText('VT', 0, -4*sx);
+            ctx.fillStyle = '#fff'; ctx.font = '800 '+(8*sx)+'px system-ui,sans-serif'; ctx.fillText('VELESBITEAM', 0, 22*sx);
+          } else if (child.classList.contains('vts-emoji')) {
+            ctx.textAlign='center'; ctx.textBaseline='middle';
+            ctx.font = (54*sx)+'px system-ui,sans-serif'; ctx.fillText(child.textContent, 0, 0);
+          } else if (child.classList.contains('vts-txt')) {
+            var cs = getComputedStyle(child);
+            var fs = (parseFloat(child.style.fontSize)||26) * sx;
+            ctx.font = (child.classList.contains('f-bold')?'900 ':'700 ') + fs + 'px ' + (child.classList.contains('f-serif')?'Georgia,serif':child.classList.contains('f-mono')?'monospace':'system-ui,sans-serif');
+            var lines = child.textContent.split('\n');
+            var lh = fs * 1.24, maxW = 0;
+            lines.forEach(function(ln){ maxW = Math.max(maxW, ctx.measureText(ln).width); });
+            var bh = lines.length * lh + 18*sy, bw = maxW + 30*sx;
+            if (child.classList.contains('bg-soft')) { ctx.fillStyle='rgba(0,0,0,0.58)'; roundRect(ctx,-bw/2,-bh/2,bw,bh,16); ctx.fill(); }
+            else if (child.classList.contains('bg-solid')) { ctx.fillStyle='#f0a82e'; roundRect(ctx,-bw/2,-bh/2,bw,bh,16); ctx.fill(); }
+            ctx.fillStyle = child.classList.contains('bg-solid') ? '#111' : (child.style.color || '#fff');
+            ctx.textAlign='center'; ctx.textBaseline='middle';
+            lines.forEach(function(ln,idx){ ctx.fillText(ln, 0, -((lines.length-1)*lh)/2 + idx*lh); });
+          } else if (child.classList.contains('vts-stat')) {
+            var sm = child.querySelector('small').textContent, bv = child.querySelector('b').textContent;
+            var pw = 170*sx, ph = 64*sy;
+            ctx.fillStyle='rgba(10,18,13,0.9)'; ctx.strokeStyle='#f0a82e'; ctx.lineWidth=3;
+            roundRect(ctx,-pw/2,-ph/2,pw,ph,20); ctx.fill(); ctx.stroke();
+            ctx.textAlign='center'; ctx.textBaseline='middle';
+            ctx.fillStyle='#f0a82e'; ctx.font='800 '+(11*sx)+'px system-ui,sans-serif'; ctx.fillText(sm,0,-12*sy);
+            ctx.fillStyle='#fff'; ctx.font='900 '+(20*sx)+'px system-ui,sans-serif'; ctx.fillText(bv,0,12*sy);
+          } else if (child.classList.contains('vts-count')) {
+            var ct = child.querySelector('b').textContent, cm = child.querySelector('.t').textContent;
+            var cw = 260*sx, ch = 84*sy;
+            ctx.fillStyle='rgba(14,37,24,0.92)'; ctx.strokeStyle='#f0a82e'; ctx.lineWidth=3;
+            roundRect(ctx,-cw/2,-ch/2,cw,ch,20); ctx.fill(); ctx.stroke();
+            ctx.textAlign='center'; ctx.textBaseline='middle';
+            ctx.fillStyle='#f0a82e'; ctx.font='800 '+(11*sx)+'px system-ui,sans-serif'; ctx.fillText(ct,0,-18*sy);
+            ctx.fillStyle='#fff'; ctx.font='800 '+(14*sx)+'px system-ui,sans-serif'; ctx.fillText(cm.slice(0,32),0,10*sy);
+          } else {
+            // Pill / Slogan / Hash
+            var txt = child.textContent.trim();
+            var isGold = child.classList.contains('mention') || child.classList.contains('vts-hash');
+            var isWhite = child.classList.contains('loc');
+            ctx.font = '800 ' + (15*sx) + 'px system-ui,sans-serif';
+            var tw = ctx.measureText(txt).width + 36*sx, th = 38*sy;
+            ctx.fillStyle = isWhite ? '#ffffff' : (isGold ? '#f0a82e' : 'rgba(14,37,24,0.92)');
+            roundRect(ctx,-tw/2,-th/2,tw,th,th/2); ctx.fill();
+            if (!isWhite && !isGold) { ctx.strokeStyle='#f0a82e'; ctx.lineWidth=2.5; ctx.stroke(); }
+            ctx.fillStyle = (isWhite || isGold) ? '#111111' : '#ffffff';
+            ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt, 0, 1);
+          }
+          ctx.restore();
+        });
+        resolve(c.toDataURL('image/jpeg', 0.84));
+      });
+    });
+  }
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+  }
+
+  function publishV2(){
+    if (typeof stDb === 'undefined' || !stDb || typeof stAuth === 'undefined' || !stAuth || !stAuth.currentUser) {
+      toast('Paylaşmak için giriş yapmalısın.'); return;
+    }
+    toast('Hikaye yükleniyor...');
+    renderCompositeJpeg().then(function(dataUrl){
+      if (dataUrl.length > 900000) { toast('Görsel çok büyük, biraz sadeleştirip tekrar dene.'); return; }
+      var nowId = Date.now();
+      var docData = {
+        id: nowId,
+        uid: stAuth.currentUser.uid,
+        authorName: (typeof myName === 'function' ? myName() : 'Üye').slice(0,40),
+        img: dataUrl,
+        cap: document.getElementById('vtsCap').value.trim().slice(0,80),
+        t: nowId
+      };
+      if (activePoll && activePoll.q) docData.poll = activePoll;
+      if (activeLoc && activeLoc.label) docData.loc = activeLoc;
+      return stDb.collection('stories').doc(String(nowId)).set(docData).then(function(){
+        closeEditor();
+        toast('Hikaye tüm üyelerle paylaşıldı!');
+      });
+    }).catch(function(){
+      toast('Hikaye yüklenemedi. Bağlantını kontrol et.');
+    });
+  }
+
+  // Override addStory to keep exact 2/day limit + open Stories v2 Composer
+  var _prevAddStory = window.addStory;
+  window.addStory = function(){
+    if (typeof pruneHK === 'function') pruneHK();
+    var bypass = (typeof window.vtCanBypassLimit === 'function') && window.vtCanBypassLimit();
+    if (!bypass) {
+      var d = new Date(), dayStart = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+      var uid = '', seen = {}, cnt = 0;
+      try { uid = (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) ? firebase.auth().currentUser.uid : ''; } catch(e){}
+      if (typeof liveHK === 'function') liveHK().forEach(function(x){ if ((x.t||0) >= dayStart) { var k=String(x.fid||x.id||x.t); if(!seen[k]){seen[k]=1;cnt++;} } });
+      if (uid && typeof liveCloudStories === 'function') liveCloudStories().forEach(function(x){ if (x.uid===uid && (x.t||0)>=dayStart) { var k=String(x.fid||x.id||x.t); if(!seen[k]){seen[k]=1;cnt++;} } });
+      if (cnt >= 2) { toast('Bugünlük 2 hikâye hakkını doldurdun. Yarın tekrar paylaşabilirsin.'); return; }
+    }
+    openEditor();
+  };
+
+  /* Viewer v2 Upgrade (6-emoji DM reply + Own-story viewers sheet + Clickable Loc + View tracking) */
+  function ensureViewerUI(){
+    var hkv = document.getElementById('hkv');
+    if (!hkv || document.getElementById('vtStVwReply')) return;
+    hkv.classList.add('vts-v2-active');
+    hkv.insertAdjacentHTML('beforeend',
+      '<div id="vtStPause">❚❚ Duraklatıldı</div>'
+      + '<button type="button" id="vtStVwLocBtn"></button>'
+      + '<div id="vtStVwEmoOv"><div class="ttl">Hızlı Tepki (Mesaj olarak gider)</div><div class="grid">'
+        + QUICK_DM_EMOS.map(function(e){ return '<button type="button" data-qem="'+e+'">'+e+'</button>'; }).join('')
+      + '</div></div>'
+      + '<div id="vtStVwReply"><input id="vtStVwInp" type="text" placeholder="Mesaj gönder..."><button type="button" id="vtStVwSend">Gönder</button></div>'
+      + '<button type="button" id="vtStVwOwnBar"></button>'
+      + '<div id="vtStVwSheetBg"><div id="vtStVwSheet"><div class="vts-handle"></div><div id="vtStVwSheetBody"></div></div></div>'
+    );
+    var inp = document.getElementById('vtStVwInp');
+    var emoOv = document.getElementById('vtStVwEmoOv');
+    function sendReply(txt){
+      var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
+      if (!st || !st.uid || !txt) return;
+      emoOv.classList.remove('on'); inp.value = '';
+      if (typeof closeStories === 'function') closeStories();
+      if (typeof window.vtOpenDmWith === 'function') {
+        window.vtOpenDmWith(st.uid, txt);
+      } else {
+        toast('Mesaj gönderildi: ' + txt);
+      }
+    }
+    inp.addEventListener('focus', function(){ emoOv.classList.add('on'); });
+    inp.addEventListener('click', function(e){ e.stopPropagation(); emoOv.classList.add('on'); });
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter' && inp.value.trim()) { e.preventDefault(); sendReply(inp.value.trim()); } });
+    document.getElementById('vtStVwSend').onclick = function(e){ e.stopPropagation(); if (inp.value.trim()) sendReply(inp.value.trim()); };
+    emoOv.querySelectorAll('[data-qem]').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); sendReply(b.dataset.qem); }; });
+    document.getElementById('vtStVwOwnBar').onclick = function(e){ e.stopPropagation(); openViewersSheet(); };
+    document.getElementById('vtStVwSheetBg').onclick = function(e){ if (e.target === this) this.classList.remove('on'); };
+    document.getElementById('vtStVwLocBtn').onclick = function(e){
+      e.stopPropagation();
+      var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
+      if (!st || !st.loc) return;
+      var url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.loc.q || st.loc.label);
+      window.open(url, '_blank', 'noopener');
+    };
+    // Hold-to-pause indicator + swipe-up on own story
+    var sy = null;
+    hkv.addEventListener('pointerdown', function(e){
+      if (e.target.closest('button, input, #vtStVwSheetBg, #vtStVwEmoOv, #hkLivePoll')) return;
+      sy = e.clientY;
+    });
+    hkv.addEventListener('pointerup', function(e){
+      if (sy !== null && sy - e.clientY > 52) {
+        var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
+        var uid = (typeof _vtCurUid === 'function') ? _vtCurUid() : '';
+        if (st && st.uid && st.uid === uid) openViewersSheet();
+      }
+      sy = null;
+      emoOv.classList.remove('on');
+    });
+  }
+
+  function openViewersSheet(){
+    var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
+    if (!st) return;
+    var views = (st.views && typeof st.views === 'object') ? st.views : {};
+    var likes = (st.likes && typeof st.likes === 'object') ? st.likes : {};
+    var rxu = (st.rxu && typeof st.rxu === 'object') ? st.rxu : {};
+    var map = {};
+    Object.keys(views).forEach(function(u){ map[u] = { n: (views[u] && views[u].n) || 'Üye', t: (views[u] && views[u].t) || 0, lk: !!likes[u], em: rxu[u] || '' }; });
+    Object.keys(likes).forEach(function(u){ if (likes[u]) { if (!map[u]) map[u] = { n: likes[u]===true?'Üye':String(likes[u]), t:0, lk:true, em:rxu[u]||'' }; else map[u].lk = true; } });
+    var keys = Object.keys(map);
+    var lkCnt = keys.filter(function(u){ return map[u].lk; }).length;
+    var html = '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 2px 8px;border-bottom:1px solid rgba(255,255,255,.1)">'
+      + '<b style="font-size:14px">👁 ' + keys.length + ' kişi gördü · ❤️ ' + lkCnt + ' beğeni</b>'
+      + '<button type="button" onclick="document.getElementById(\'vtStVwSheetBg\').classList.remove(\'on\')" style="background:none;border:0;color:#a9bab1;font-size:18px;cursor:pointer">×</button></div>';
+    if (!keys.length) html += '<div style="padding:18px;text-align:center;color:#a9bab1;font-size:13px">Henüz kimse görmedi.</div>';
+    else keys.forEach(function(u){
+      var v = map[u];
+      html += '<div class="vts-vw-row"><div><b>'+esc(v.n)+'</b></div><div style="font-size:16px">'+(v.em||'')+(v.lk?' ❤️':'')+'</div></div>';
+    });
+    document.getElementById('vtStVwSheetBody').innerHTML = html;
+    document.getElementById('vtStVwSheetBg').classList.add('on');
+  }
+
+  function syncViewerV2(){
+    ensureViewerUI();
+    var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
+    var uid = (typeof _vtCurUid === 'function') ? _vtCurUid() : '';
+    var own = !!(st && uid && st.uid === uid);
+    document.getElementById('vtStVwReply').classList.toggle('on', !!(st && !own));
+    document.getElementById('vtStVwEmoOv').classList.remove('on');
+    var ownBar = document.getElementById('vtStVwOwnBar');
+    ownBar.classList.toggle('on', own);
+    if (own) {
+      var vc = Object.keys((st && st.views) || {}).length;
+      var lc = Object.keys((st && st.likes) || {}).filter(function(k){ return !!st.likes[k]; }).length;
+      ownBar.textContent = '👁 ' + Math.max(vc, lc) + ' gördü · ❤️ ' + lc + ' ↑';
+    }
+    var locBtn = document.getElementById('vtStVwLocBtn');
+    if (st && st.loc && st.loc.label) {
+      locBtn.textContent = '📍 ' + st.loc.label + ' ↗';
+      locBtn.classList.add('on');
+    } else {
+      locBtn.classList.remove('on');
+    }
+    // Track view once per story per session (silent if Rules not updated yet)
+    if (st && st.fid && uid && !own && !viewedSent[st.fid]) {
+      viewedSent[st.fid] = 1;
+      try {
+        var db = (typeof stDb !== 'undefined' && stDb) ? stDb : firebase.firestore();
+        var nmStr = (typeof myName === 'function' ? myName() : 'Üye').slice(0,30);
+        var upd = {}; upd['views.' + uid] = { n: nmStr, t: Date.now() };
+        db.collection('stories').doc(String(st.fid)).update(upd).catch(function(){});
+      } catch(_){}
+    }
+  }
+
+  // Hook syncStoryLike so viewer UI always stays in sync on every slide change
+  if (typeof window.syncStoryLike === 'function') {
+    var _origSyncLike = window.syncStoryLike;
+    window.syncStoryLike = function(){
+      var res = _origSyncLike.apply(this, arguments);
+      try { syncViewerV2(); } catch(_){}
+      return res;
+    };
+  }
+
+  // Hook Android popstate to close Stories v2 overlays cleanly
+  window.addEventListener('popstate', function(){
+    var sb = document.getElementById('vtStVwSheetBg');
+    if (sb && sb.classList.contains('on')) { sb.classList.remove('on'); return; }
+    var ed = document.getElementById('vtStEd');
+    if (ed && ed.classList.contains('on')) { closeEditor(); }
+  }, true);
 })();
 </script>
 </body></html>
