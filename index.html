@@ -23066,9 +23066,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
         });
       }
 
-      var bgImgSrc = document.getElementById('vtsBgImg').getAttribute('src') || '';
+      var bgEl = document.getElementById('vtsBgImg');
+      var bgImgSrc = (bgEl && bgEl.getAttribute('src')) || '';
+      var bgReady = (bgEl && bgImgSrc && bgEl.complete && bgEl.naturalWidth > 0) ? Promise.resolve(bgEl) : loadImg(bgImgSrc);
+      var lgEl = document.querySelector('#splash img');
       var logoSrc = getLogoSrc();
-      Promise.all([loadImg(bgImgSrc), loadImg(logoSrc)]).then(function(imgs){
+      var lgReady = (lgEl && lgEl.complete && lgEl.naturalWidth > 0) ? Promise.resolve(lgEl) : loadImg(logoSrc);
+      Promise.all([bgReady, lgReady]).then(function(imgs){
         var bgIm = imgs[0], lgIm = imgs[1];
         if (bgIm) {
           ctx.save();
@@ -23274,7 +23278,11 @@ html #vtPostFilters.vt-has-thumb > button.on{
               _tObj.unread[mn.uid] = firebase.firestore.FieldValue.increment(1);
               _tRef.set(_tObj, { merge: true }).then(function(){
                 return _tRef.collection('messages').add({ from: _meUid, text: _msg, ts: _ts, reactions: {} });
-              }).catch(function(){});
+              }).then(function(){
+                toast('@' + (mn.name || 'Üye') + ' kişisine bildirim gönderildi ✓');
+              }).catch(function(err){
+                toast('Bahsetme mesajı gönderilemedi: ' + ((err && err.code) || 'hata'));
+              });
             } catch(_){}
           });
         }
