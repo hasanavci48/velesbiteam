@@ -8242,7 +8242,7 @@ function showSlide(){clearTimeout(HV.t);var s=HV.l[HV.i],own=HV.k==='own',b='';
  document.getElementById('hkd').style.display=own?'block':'none';
  document.getElementById('hkc').innerHTML=s.img?'<img src="'+s.img+'" alt="">':'<div class="tsl"><img src="'+LG+'" alt=""><h3>'+esc(tr(s.t))+'</h3><p>'+esc(tr(s.s))+'</p></div>';
  var c=document.getElementById('hkcap');c.textContent=s.cap||'';c.style.display=s.cap?'block':'none';if(typeof syncStoryLike==='function')syncStoryLike();
- var st=(s.loc?'<span><svg class="ic"><use href="#i-pin"/></svg>'+esc(s.loc)+'</span>':'')+(s.km?'<span><svg class="ic"><use href="#i-bike"/></svg>'+esc(s.km)+' km</span>':'');var se=document.getElementById('hkst');se.innerHTML=st;se.style.display=st?'flex':'none';
+ var st=((typeof s.loc==='string'&&s.loc)?'<span><svg class="ic"><use href="#i-pin"/></svg>'+esc(s.loc)+'</span>':'')+(s.km?'<span><svg class="ic"><use href="#i-bike"/></svg>'+esc(s.km)+' km</span>':'');var se=document.getElementById('hkst');se.innerHTML=st;se.style.display=st?'flex':'none';
  HV.t=setTimeout(nextSlide,5000)}
 
 function nextSlide(){if(HV.i<HV.l.length-1){HV.i++;showSlide()}else closeStories()}
@@ -14671,7 +14671,7 @@ function openBioPinSetup(){
        t: d.t || Date.now(),
        likes: (d.likes && typeof d.likes === 'object') ? d.likes : {},
        rxu: (d.rxu && typeof d.rxu === 'object') ? d.rxu : {},
-       poll: (d.poll && d.poll.q) ? { q: String(d.poll.q), a: String(d.poll.a || 'Evet'), b: String(d.poll.b || 'Hayır') } : null,
+       poll: (d.poll && d.poll.q) ? { q: String(d.poll.q), a: String(d.poll.a || 'Evet'), b: String(d.poll.b || 'Hayır'), x: d.poll.x, y: d.poll.y, scale: d.poll.scale, rot: d.poll.rot } : null,
        pv: (d.pv && typeof d.pv === 'object') ? d.pv : {},
        loc: (d.loc && d.loc.label) ? { label: String(d.loc.label), q: String(d.loc.q || d.loc.label), x: d.loc.x, y: d.loc.y, scale: d.loc.scale, rot: d.loc.rot } : null,
        views: (d.views && typeof d.views === 'object') ? d.views : {}
@@ -23208,7 +23208,16 @@ html #vtPostFilters.vt-has-thumb > button.on{
       } else if (activeLoc && activeLoc.label) {
         docData.loc = activeLoc;
       }
-      if (activePoll && activePoll.q) docData.poll = activePoll;
+      var _pollEl = document.querySelector('#vtsCanvas .vts-layer[data-kind="poll"]');
+      if (_pollEl && activePoll && activePoll.q) {
+        activePoll.x = parseFloat(_pollEl.style.left) || 50;
+        activePoll.y = parseFloat(_pollEl.style.top) || 52;
+        activePoll.scale = parseFloat(_pollEl.dataset.scale) || 1;
+        activePoll.rot = parseFloat(_pollEl.dataset.rot) || 0;
+        docData.poll = activePoll;
+      } else if (activePoll && activePoll.q) {
+        docData.poll = activePoll;
+      }
       return dbObj.collection('stories').doc(String(nowId)).set(docData).then(function(){
         closeEditor();
         toast('Hikaye tüm üyelerle paylaşıldı!');
@@ -23355,6 +23364,28 @@ html #vtPostFilters.vt-has-thumb > button.on{
       locBtn.classList.add('on');
     } else {
       locBtn.classList.remove('on');
+    }
+    // Position live poll right where user dragged/resized/rotated it in editor (Instagram style)
+    var pollBox = document.getElementById('hkLivePoll');
+    if (pollBox && st && st.poll && typeof st.poll.x === 'number' && typeof st.poll.y === 'number') {
+      var psc = (typeof st.poll.scale === 'number') ? st.poll.scale : 1;
+      var prt = (typeof st.poll.rot === 'number') ? st.poll.rot : 0;
+      pollBox.style.left = st.poll.x + '%';
+      pollBox.style.top = st.poll.y + '%';
+      pollBox.style.right = 'auto';
+      pollBox.style.bottom = 'auto';
+      pollBox.style.width = '248px';
+      pollBox.style.maxWidth = '84%';
+      pollBox.style.transform = 'translate(-50%,-50%) scale(' + psc + ') rotate(' + prt + 'deg)';
+      pollBox.style.transformOrigin = 'center center';
+    } else if (pollBox) {
+      pollBox.style.left = '';
+      pollBox.style.top = '';
+      pollBox.style.right = '';
+      pollBox.style.bottom = '';
+      pollBox.style.width = '';
+      pollBox.style.maxWidth = '';
+      pollBox.style.transform = '';
     }
     // Track view once per story per session (silent if Rules not updated yet)
     if (st && st.fid && uid && !own && !viewedSent[st.fid]) {
