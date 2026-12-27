@@ -8132,7 +8132,8 @@ function toggleStoryLike(onlyOn){
  syncStoryLike();
  if(typeof VIBON==='undefined'||VIBON)try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
 }
-function vtOpenStoryLikers(){
+function vtOpenStoryLikers(){return;}
+function _vtOldOpenStoryLikers(){
  var st=_vtCurStory(),bg=document.getElementById('hkLikersBg'),lst=document.getElementById('hkLikersList');
  if(!bg||!lst||!st)return;
  var lm=(st.likes&&typeof st.likes==='object')?st.likes:{};
@@ -8157,7 +8158,7 @@ function vtSyncStoryExtras(st,uid){
  var pv=(st.pv&&typeof st.pv==='object')?st.pv:{},ca=0,cb=0,myV=(uid&&pv[uid])||'';
  Object.keys(pv).forEach(function(u){if(pv[u]==='a')ca++;else if(pv[u]==='b')cb++;});
  var tot=ca+cb,pa=tot?Math.round(ca/tot*100):0,pb=tot?Math.round(cb/tot*100):0;
- box.innerHTML='<div class="hkp-q">'+esc(st.poll.q)+'</div><div class="hkp-opts">'+
+ box.innerHTML='<b class="vts-poll-badge">ANKET</b><div class="hkp-q">'+esc(st.poll.q)+'</div><div class="hkp-opts">'+
   '<button type="button" class="hkp-btn'+(myV==='a'?' mine':'')+'" onclick="vtVoteStoryPoll(event,\'a\')"><i class="hkp-bar" style="width:'+(myV?pa:0)+'%"></i><span>'+esc(st.poll.a)+'</span><b>'+(myV?pa+'%':'')+'</b></button>'+
   '<button type="button" class="hkp-btn'+(myV==='b'?' mine':'')+'" onclick="vtVoteStoryPoll(event,\'b\')"><i class="hkp-bar" style="width:'+(myV?pb:0)+'%"></i><span>'+esc(st.poll.b)+'</span><b>'+(myV?pb+'%':'')+'</b></button>'+
   '</div><div class="hkp-tot">'+(tot>0?tot+' oy':'İlk oyu sen ver!')+'</div>';
@@ -8243,7 +8244,7 @@ function showSlide(){clearTimeout(HV.t);var s=HV.l[HV.i],own=HV.k==='own',b='';
  document.getElementById('hkc').innerHTML=s.img?'<img src="'+s.img+'" alt="">':'<div class="tsl"><img src="'+LG+'" alt=""><h3>'+esc(tr(s.t))+'</h3><p>'+esc(tr(s.s))+'</p></div>';
  var c=document.getElementById('hkcap');c.textContent=s.cap||'';c.style.display=s.cap?'block':'none';if(typeof syncStoryLike==='function')syncStoryLike();
  var st=((typeof s.loc==='string'&&s.loc)?'<span><svg class="ic"><use href="#i-pin"/></svg>'+esc(s.loc)+'</span>':'')+(s.km?'<span><svg class="ic"><use href="#i-bike"/></svg>'+esc(s.km)+' km</span>':'');var se=document.getElementById('hkst');se.innerHTML=st;se.style.display=st?'flex':'none';
- HV.t=setTimeout(nextSlide,5000)}
+ HV.t=setTimeout(nextSlide,10000)}
 
 function nextSlide(){if(HV.i<HV.l.length-1){HV.i++;showSlide()}else closeStories()}
 function prevSlide(){if(HV.i>0)HV.i--;showSlide()}
@@ -14674,14 +14675,15 @@ function openBioPinSetup(){
        poll: (d.poll && d.poll.q) ? { q: String(d.poll.q), a: String(d.poll.a || 'Evet'), b: String(d.poll.b || 'Hayır'), x: d.poll.x, y: d.poll.y, scale: d.poll.scale, rot: d.poll.rot } : null,
        pv: (d.pv && typeof d.pv === 'object') ? d.pv : {},
        loc: (d.loc && d.loc.label) ? { label: String(d.loc.label), q: String(d.loc.q || d.loc.label), x: d.loc.x, y: d.loc.y, scale: d.loc.scale, rot: d.loc.rot } : null,
-       views: (d.views && typeof d.views === 'object') ? d.views : {}
+       views: (d.views && typeof d.views === 'object') ? d.views : {},
+       mentions: Array.isArray(d.mentions) ? d.mentions : []
       });
      }
     });
     FB_STORIES = arr;
     // Sync own stories into HK so own circle works identically
     HK = arr.filter(function(s) { return s.uid === myUid; }).map(function(s) {
-     return { id: s.id, fid: s.fid, uid: s.uid, img: s.img, cap: s.cap, t: s.t, likes: s.likes || {}, rxu: s.rxu || {}, poll: s.poll || null, pv: s.pv || {}, loc: s.loc || null, views: s.views || {} };
+     return { id: s.id, fid: s.fid, uid: s.uid, img: s.img, cap: s.cap, t: s.t, likes: s.likes || {}, rxu: s.rxu || {}, poll: s.poll || null, pv: s.pv || {}, loc: s.loc || null, views: s.views || {}, mentions: s.mentions || [] };
     });
     if (typeof renderStories === 'function') renderStories();
     admRenderStories();
@@ -22486,11 +22488,11 @@ html #vtPostFilters.vt-has-thumb > button.on{
 .vts-emos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:28px}
 .vts-emos button{background:rgba(255,255,255,.06);border:0;border-radius:12px;padding:10px;cursor:pointer}
 /* Viewer Enhancements inside #hkv */
-#vtStVwReply{position:absolute;left:12px;right:68px;bottom:max(14px,env(safe-area-inset-bottom,14px));z-index:22;display:none;align-items:center;gap:6px}
+#vtStVwReply{position:absolute;left:12px;right:66px;bottom:max(14px,env(safe-area-inset-bottom,14px));z-index:22;display:none;align-items:center;gap:6px}
 #vtStVwReply.on{display:flex}
 #vtStVwReply input{flex:1;height:40px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.46);color:#fff;padding:0 14px;font-size:13px;outline:none}
 #vtStVwReply button{height:40px;padding:0 14px;border-radius:999px;border:0;background:#f0a82e;color:#111;font-weight:900;font-size:12px;cursor:pointer}
-#vtStVwEmoOv{position:absolute;left:14px;right:14px;bottom:max(72px,calc(env(safe-area-inset-bottom,14px) + 58px));z-index:26;display:none;flex-direction:column;align-items:center;gap:8px;padding:14px 12px;border-radius:20px;background:rgba(8,18,12,.86);border:1px solid rgba(255,255,255,.14)}
+#vtStVwEmoOv{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(286px,84%);z-index:28;display:none;flex-direction:column;align-items:center;gap:10px;padding:16px 14px;border-radius:22px;background:rgba(8,18,12,.9);border:1.5px solid rgba(240,168,46,.38);box-shadow:0 16px 40px rgba(0,0,0,.6)}
 #vtStVwEmoOv.on{display:flex}
 #vtStVwEmoOv .ttl{font-size:11px;font-weight:800;color:#cbd5d1}
 #vtStVwEmoOv .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 22px}
@@ -22507,6 +22509,17 @@ html #vtPostFilters.vt-has-thumb > button.on{
 #vtStPause{position:absolute;top:max(58px,calc(env(safe-area-inset-top,10px) + 48px));left:50%;transform:translateX(-50%);z-index:24;background:rgba(0,0,0,.62);color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;display:none}
 #vtStPause.on{display:block}
 #hkv.vts-v2-active .hk-qbar{display:none!important}
+#hkv,#hkc,#hkc img{-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-user-drag:none}
+#hkv.vts-v2-active #hklkC{display:none!important}
+#hkv.vts-v2-active #hklk{width:44px!important;height:44px!important;padding:0!important;justify-content:center!important;right:12px!important;bottom:max(14px,env(safe-area-inset-bottom,14px))!important}
+#hkv.vts-v2-active.vts-own #hklk{display:none!important}
+#hkv.vts-v2-active #hkLivePoll{background:rgba(14,37,24,.94)!important;border:1.5px solid rgba(240,168,46,.9)!important;border-radius:20px!important;padding:13px 14px 11px!important;box-shadow:0 10px 26px rgba(0,0,0,.48)!important;text-align:center}
+#hkv.vts-v2-active #hkLivePoll .vts-poll-badge{display:inline-block;font-size:10px;letter-spacing:.7px;color:#111;background:#f0a82e;padding:2px 9px;border-radius:999px;line-height:1.3;margin-bottom:7px;font-weight:900}
+#hkv.vts-v2-active #hkLivePoll .hkp-q{font-size:15px!important;font-weight:900!important;line-height:1.28!important;margin-bottom:10px!important;color:#fff!important}
+#hkv.vts-v2-active #hkLivePoll .hkp-btn{border-radius:999px!important;padding:8px 13px!important;background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.22)!important}
+#hkv.vts-v2-active #hkLivePoll .hkp-btn.mine{border-color:#f0a82e!important}
+#hkv.vts-v2-active #hkLivePoll .hkp-tot{margin-top:7px!important;font-size:11px!important;color:#cbd5d1!important}
+.vts-vw-men{position:absolute;z-index:22;border:0;cursor:pointer;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#f0a82e,#e07a16);color:#111;font-weight:800;font-size:14px;line-height:1.25;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 </style>
 <script id="vtStoryV2Js">
 (function(){
@@ -22557,13 +22570,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
       return Math.round(sum * 10) / 10;
     } catch(e){ return 0; }
   }
-  function memberNames(){
+  function memberList(){
     try {
       if (typeof PP_USERS !== 'undefined' && Array.isArray(PP_USERS) && PP_USERS.length) {
-        return PP_USERS.slice(0, 20).map(function(u){ return u.name || u.n || 'Üye'; }).filter(Boolean);
+        return PP_USERS.slice(0, 25).map(function(u){ return { name: u.name || u.n || 'Üye', uid: u.uid || '' }; }).filter(function(x){ return !!x.name; });
       }
     } catch(e){}
-    return ['Hasan Avcı','Mustafa Yolpak','Fahrettin Şahna','VELESBITEAM'];
+    return [{ name:'Hasan Avcı', uid:'' },{ name:'Mustafa Yolpak', uid:'' },{ name:'Fahrettin Şahna', uid:'' }];
   }
 
   function ensureEditor(){
@@ -22759,12 +22772,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
     var logo = getLogoSrc();
     if (stkMode === 'mention') {
       body.innerHTML = '<div class="vts-sec">Üye Bahset (@)</div><div class="vts-sublist">'
-        + memberNames().filter(function(n){ return !q || n.toLowerCase().includes(q); }).map(function(n){
-            return '<button type="button" data-men="'+esc(n)+'"><span>@'+esc(n)+'</span><small style="color:#f0a82e">Ekle</small></button>';
+        + memberList().filter(function(m){ return !q || m.name.toLowerCase().includes(q); }).map(function(m){
+            return '<button type="button" data-men="'+esc(m.name)+'" data-uid="'+esc(m.uid)+'"><span>@'+esc(m.name)+'</span><small style="color:#f0a82e">Ekle</small></button>';
           }).join('')
         + '<button type="button" data-back="1" style="justify-content:center;color:#a9bab1">← Geri</button></div>';
       body.querySelectorAll('[data-men]').forEach(function(b){ b.onclick = function(){
-        closeStk(); var d = document.createElement('div'); d.className = 'vts-pill mention'; d.textContent = '@' + b.dataset.men; addLayer(d,50,32);
+        closeStk(); var d = document.createElement('div'); d.className = 'vts-pill mention'; d.textContent = '@' + b.dataset.men;
+        var w = addLayer(d,50,32); w.dataset.kind='mention'; w.dataset.mname=b.dataset.men; w.dataset.muid=b.dataset.uid||'';
       };});
       body.querySelector('[data-back]').onclick = function(){ stkMode='main'; renderStk(); };
       return;
@@ -23083,7 +23097,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
           var ly = (parseFloat(layer.style.top)/100) * H;
           var sc = parseFloat(layer.dataset.scale) || 1;
           var rt = (parseFloat(layer.dataset.rot) || 0) * Math.PI / 180;
-          if (layer.dataset.kind === 'poll' || layer.dataset.kind === 'loc') return;
+          if (layer.dataset.kind === 'poll' || layer.dataset.kind === 'loc' || layer.dataset.kind === 'mention') return;
           var child = layer.firstElementChild; if (!child) return;
 
           ctx.save();
@@ -23218,6 +23232,12 @@ html #vtPostFilters.vt-has-thumb > button.on{
       } else if (activePoll && activePoll.q) {
         docData.poll = activePoll;
       }
+      var _mEls = document.querySelectorAll('#vtsCanvas .vts-layer[data-kind="mention"]');
+      if (_mEls && _mEls.length) {
+        docData.mentions = Array.prototype.map.call(_mEls, function(el){
+          return { name: el.dataset.mname || '', uid: el.dataset.muid || '', x: parseFloat(el.style.left)||50, y: parseFloat(el.style.top)||32, scale: parseFloat(el.dataset.scale)||1, rot: parseFloat(el.dataset.rot)||0 };
+        });
+      }
       return dbObj.collection('stories').doc(String(nowId)).set(docData).then(function(){
         closeEditor();
         toast('Hikaye tüm üyelerle paylaşıldı!');
@@ -23272,16 +23292,40 @@ html #vtPostFilters.vt-has-thumb > button.on{
     );
     var inp = document.getElementById('vtStVwInp');
     var emoOv = document.getElementById('vtStVwEmoOv');
+    function sendStoryDmDirect(peerUid, txt){
+      try {
+        if (typeof firebase === 'undefined' || !firebase.firestore || !firebase.auth || !firebase.auth().currentUser) {
+          toast('Mesaj için giriş yapmalısın.'); return;
+        }
+        var me = firebase.auth().currentUser.uid;
+        if (!peerUid || peerUid === me) { toast('Kendine mesaj gönderemezsin.'); return; }
+        var db = (typeof stDb !== 'undefined' && stDb) ? stDb : firebase.firestore();
+        var tid = [me, peerUid].sort().join('_');
+        var myNm = (typeof myName === 'function' ? myName() : 'Üye').slice(0,40);
+        var ts = Date.now();
+        var tRef = db.collection('dm_threads').doc(tid);
+        var tObj = { members: [me, peerUid], lastMsg: String(txt).slice(0,120), lastTs: ts, lastFrom: me, memberNames: {}, unread: {} };
+        tObj.memberNames[me] = myNm;
+        tObj.unread[peerUid] = firebase.firestore.FieldValue.increment(1);
+        tRef.set(tObj, { merge: true }).then(function(){
+          return tRef.collection('messages').add({ from: me, to: peerUid, text: String(txt).slice(0,400), ts: ts });
+        }).then(function(){
+          toast('Mesaj gönderildi ✓');
+        }).catch(function(){
+          // Fallback: open DM thread with text pre-filled
+          if (typeof closeStories === 'function') closeStories();
+          if (typeof window.vtOpenDmWith === 'function') window.vtOpenDmWith(peerUid, txt);
+          else toast('Mesaj gönderilemedi.');
+        });
+      } catch(e){
+        toast('Mesaj gönderilemedi.');
+      }
+    }
     function sendReply(txt){
       var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
       if (!st || !st.uid || !txt) return;
-      emoOv.classList.remove('on'); inp.value = '';
-      if (typeof closeStories === 'function') closeStories();
-      if (typeof window.vtOpenDmWith === 'function') {
-        window.vtOpenDmWith(st.uid, txt);
-      } else {
-        toast('Mesaj gönderildi: ' + txt);
-      }
+      emoOv.classList.remove('on'); inp.value = ''; inp.blur();
+      sendStoryDmDirect(st.uid, txt);
     }
     inp.addEventListener('focus', function(){ emoOv.classList.add('on'); });
     inp.addEventListener('click', function(e){ e.stopPropagation(); emoOv.classList.add('on'); });
@@ -23297,21 +23341,39 @@ html #vtPostFilters.vt-has-thumb > button.on{
       var url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(st.loc.q || st.loc.label);
       window.open(url, '_blank', 'noopener');
     };
-    // Hold-to-pause indicator + swipe-up on own story
-    var sy = null;
+    // Block native Android long-press image download popup
+    hkv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+    // Real hold-to-pause + swipe-up on own story
+    var sy = null, holdTimer = null, isPaused = false;
+    function setPaused(p){
+      isPaused = p;
+      var pb = document.getElementById('vtStPause');
+      if (pb) pb.classList.toggle('on', p);
+      if (p) { if (typeof HV !== 'undefined' && HV.t) { clearTimeout(HV.t); HV.t = null; } }
+      else { if (typeof HV !== 'undefined' && !HV.t && typeof nextSlide === 'function') { HV.t = setTimeout(nextSlide, 6500); } }
+    }
     hkv.addEventListener('pointerdown', function(e){
-      if (e.target.closest('button, input, #vtStVwSheetBg, #vtStVwEmoOv, #hkLivePoll')) return;
+      if (e.target.closest('button, input, #vtStVwSheetBg, #vtStVwEmoOv, #hkLivePoll, .vts-vw-men')) return;
       sy = e.clientY;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function(){ setPaused(true); }, 220);
     });
-    hkv.addEventListener('pointerup', function(e){
-      if (sy !== null && sy - e.clientY > 52) {
+    function endHold(e){
+      clearTimeout(holdTimer);
+      if (isPaused) setPaused(false);
+      if (sy !== null && e && typeof e.clientY === 'number' && sy - e.clientY > 52) {
         var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
         var uid = (typeof _vtCurUid === 'function') ? _vtCurUid() : '';
         if (st && st.uid && st.uid === uid) openViewersSheet();
       }
       sy = null;
-      emoOv.classList.remove('on');
+    }
+    hkv.addEventListener('pointerup', function(e){
+      if (!e.target.closest('#vtStVwEmoOv, #vtStVwReply')) emoOv.classList.remove('on');
+      endHold(e);
     });
+    hkv.addEventListener('pointercancel', endHold);
+    inp.addEventListener('focus', function(){ if (typeof HV !== 'undefined' && HV.t) { clearTimeout(HV.t); HV.t = null; } });
   }
 
   function openViewersSheet(){
@@ -23342,6 +23404,8 @@ html #vtPostFilters.vt-has-thumb > button.on{
     var st = (typeof _vtCurStory === 'function') ? _vtCurStory() : null;
     var uid = (typeof _vtCurUid === 'function') ? _vtCurUid() : '';
     var own = !!(st && uid && st.uid === uid);
+    var hkvEl = document.getElementById('hkv');
+    if (hkvEl) hkvEl.classList.toggle('vts-own', own);
     document.getElementById('vtStVwReply').classList.toggle('on', !!(st && !own));
     document.getElementById('vtStVwEmoOv').classList.remove('on');
     var ownBar = document.getElementById('vtStVwOwnBar');
@@ -23386,6 +23450,34 @@ html #vtPostFilters.vt-has-thumb > button.on{
       pollBox.style.width = '';
       pollBox.style.maxWidth = '';
       pollBox.style.transform = '';
+    }
+    // Render clickable @mention pills right where placed in editor
+    document.querySelectorAll('#hkv .vts-vw-men').forEach(function(el){ el.remove(); });
+    if (st && Array.isArray(st.mentions) && st.mentions.length) {
+      var _hkv = document.getElementById('hkv');
+      st.mentions.forEach(function(m){
+        if (!m || !m.name) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'vts-vw-men';
+        b.textContent = '@' + m.name;
+        b.style.left = (typeof m.x === 'number' ? m.x : 50) + '%';
+        b.style.top = (typeof m.y === 'number' ? m.y : 32) + '%';
+        b.style.transform = 'translate(-50%,-50%) scale(' + (m.scale||1) + ') rotate(' + (m.rot||0) + 'deg)';
+        b.onclick = function(ev){
+          ev.stopPropagation();
+          if (m.uid && typeof window.vtOpenDmWith === 'function') {
+            if (typeof closeStories === 'function') closeStories();
+            window.vtOpenDmWith(m.uid);
+          } else if (m.uid && typeof window.openPublicProfile === 'function') {
+            if (typeof closeStories === 'function') closeStories();
+            window.openPublicProfile(m.uid);
+          } else {
+            toast('@' + m.name);
+          }
+        };
+        _hkv.appendChild(b);
+      });
     }
     // Track view once per story per session (silent if Rules not updated yet)
     if (st && st.fid && uid && !own && !viewedSent[st.fid]) {
