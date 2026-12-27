@@ -2908,13 +2908,25 @@ OneSignalDeferred.push(async function(OneSignal) {
 </style>
 <style id="vtPerfCss">
 /* Mobil kaydırma akıcılığı ve GPU/pil optimizasyonu */
-.cmb, .dm-bub, .dm-row, .vt-post, .on-row, .top-row, .ev-card, .rt-card {
+.cmb, .dm-bub, .dm-row, .vt-post, .vt-pc, .vt-pc-badge, .vt-pc-wk-ov, .on-row, .top-row, .ev-card, .rt-card {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
+}
+.vt-pc-badge, .vt-pc-wk-ov {
+  background: rgba(12, 16, 13, 0.84) !important;
 }
 .dm-row, .cmb, .vt-post {
   content-visibility: auto;
   contain-intrinsic-size: auto 72px;
+}
+.vt-pc {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+  contain: layout style;
+}
+#p_akis {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 @media (hover: none) and (pointer: coarse) {
   #app.cm-full .cm-full-hd,
