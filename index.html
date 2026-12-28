@@ -22495,7 +22495,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
 #vtStEd{position:fixed;inset:0;z-index:9992;display:none;flex-direction:column;background:#08120c;color:#f5f7f5;overflow:hidden;font-family:inherit;touch-action:none;font-size:14px;line-height:1.35}
 #vtStEd.on{display:flex}
 .vts-canvas{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(155deg,#134e32 0%,#0b2217 48%,#3c2608 100%);touch-action:none}
-.vts-bg-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none}.vts-bg-img.on{display:block}
+.vts-bg-img{position:absolute;left:50%;top:50%;width:100%;height:100%;object-fit:contain;transform-origin:center center;transform:translate(-50%,-50%) translate(0px,0px) scale(1) rotate(0deg);pointer-events:none;user-select:none;-webkit-user-drag:none;display:none;will-change:transform}.vts-bg-img.on{display:block}
 .vts-bg-art{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 20% 22%,rgba(240,168,46,.26),transparent 46%),radial-gradient(circle at 82% 76%,rgba(31,122,77,.38),transparent 52%)}
 .vts-wm-logo{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:74%;max-width:300px;height:auto;pointer-events:none;opacity:.14;filter:saturate(.72) brightness(.95);user-select:none;z-index:2;display:none}
 .vts-wm-logo.on{display:block}
@@ -23004,7 +23004,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
       var f = e.target.files && e.target.files[0]; if (!f) return;
       var r = new FileReader();
       r.onload = function(){
-        var _bi = document.getElementById('vtsBgImg'); _bi.src = r.result; _bi.classList.add('on');
+        var _bi = document.getElementById('vtsBgImg'); _bi.src = r.result; _bi.classList.add('on'); if (window._vtResetBgTf) window._vtResetBgTf();
         setMode('photo');
       };
       r.readAsDataURL(f);
@@ -23115,7 +23115,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
     document.getElementById('vtsCap').value = '';
     activeLoc = null; activePoll = null; frameOn = false; curFlt = 0; drawOn = false;
     document.getElementById('vtsFrame').classList.remove('on');
-    var _bi2 = document.getElementById('vtsBgImg'); _bi2.classList.remove('on'); _bi2.removeAttribute('src'); _bi2.style.filter = 'none';
+    var _bi2 = document.getElementById('vtsBgImg'); _bi2.classList.remove('on'); _bi2.removeAttribute('src'); _bi2.style.filter = 'none'; if (window._vtResetBgTf) window._vtResetBgTf();
     document.getElementById('vtsBgArt').style.filter = 'none';
     setMode('create');
   }
@@ -23130,6 +23130,17 @@ html #vtPostFilters.vt-has-thumb > button.on{
     if (ed) ed.classList.remove('on');
   }
 
+  window._vtBgTf = { x: 0, y: 0, scale: 1, rot: 0, filled: false };
+  window._vtApplyBgTf = function(){
+    var bi = document.getElementById('vtsBgImg');
+    var tf = window._vtBgTf;
+    if (!bi) return;
+    bi.style.transform = 'translate(-50%,-50%) translate(' + tf.x.toFixed(1) + 'px,' + tf.y.toFixed(1) + 'px) scale(' + tf.scale.toFixed(3) + ') rotate(' + tf.rot.toFixed(1) + 'deg)';
+  };
+  window._vtResetBgTf = function(){
+    window._vtBgTf = { x: 0, y: 0, scale: 1, rot: 0, filled: false };
+    window._vtApplyBgTf();
+  };
   function renderCompositeJpeg(){
     return new Promise(function(resolve){
       var cvEl = document.getElementById('vtsCanvas');
@@ -23177,8 +23188,12 @@ html #vtPostFilters.vt-has-thumb > button.on{
           if (FILTERS[curFlt] && FILTERS[curFlt].css !== 'none') ctx.filter = FILTERS[curFlt].css;
           var _bw = bgIm.naturalWidth || bgIm.width || 1, _bh = bgIm.naturalHeight || bgIm.height || 1;
           var ir = _bw / _bh, cr = W / H;
-          var dw = ir > cr ? H * ir : W, dh = ir > cr ? H : W / ir;
-          ctx.drawImage(bgIm, (W-dw)/2, (H-dh)/2, dw, dh);
+          var dw = ir > cr ? W : H * ir, dh = ir > cr ? W / ir : H;
+          var _tf = window._vtBgTf || { x:0, y:0, scale:1, rot:0 };
+          ctx.translate(W/2 + (_tf.x || 0) * sx, H/2 + (_tf.y || 0) * sy);
+          ctx.rotate((_tf.rot || 0) * Math.PI / 180);
+          ctx.scale(_tf.scale || 1, _tf.scale || 1);
+          ctx.drawImage(bgIm, -dw/2, -dh/2, dw, dh);
           ctx.restore();
         }
         // Watermark logo in Aa mode
@@ -23391,7 +23406,7 @@ html #vtPostFilters.vt-has-thumb > button.on{
 
   window.openEditor = function(photoUrl){
     ensureEditor(); resetEditor();
-    if (photoUrl) { var _bi = document.getElementById('vtsBgImg'); _bi.src = photoUrl; _bi.classList.add('on'); setMode('photo'); }
+    if (photoUrl) { var _bi = document.getElementById('vtsBgImg'); _bi.src = photoUrl; _bi.classList.add('on'); if (window._vtResetBgTf) window._vtResetBgTf(); setMode('photo'); }
     var oldHka = document.getElementById('hka'); if (oldHka) oldHka.classList.remove('on');
     document.getElementById('vtStEd').classList.add('on');
     try { history.pushState({ s: (window.histId || 'home') }, ''); } catch(_){}
@@ -23851,6 +23866,169 @@ html #vtPostFilters.vt-has-thumb > button.on{
     window.addEventListener('resize', placeAboveKeyboard);
   }
   setInterval(function(){ bindSheetSwipe(); bindEmoViewport(); }, 500);
+})();
+</script>
+
+<style id="vtBgGestCss">
+#vtsCanvas{touch-action:none}
+#vtsBgHint{position:absolute;left:50%;top:58px;transform:translateX(-50%);z-index:19;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.58);color:#f5f7f5;font-size:11px;font-weight:700;letter-spacing:.1px;pointer-events:none;opacity:0;transition:opacity .28s ease;white-space:nowrap}
+#vtsBgHint.on{opacity:1}
+</style>
+<script id="vtBgGestJs">
+(function(){
+  var _hintT = null;
+  function showHint(txt){
+    var cv = document.getElementById('vtsCanvas');
+    if (!cv) return;
+    var h = document.getElementById('vtsBgHint');
+    if (!h) {
+      h = document.createElement('div');
+      h.id = 'vtsBgHint';
+      cv.appendChild(h);
+    }
+    h.textContent = txt;
+    h.classList.add('on');
+    clearTimeout(_hintT);
+    _hintT = setTimeout(function(){ h.classList.remove('on'); }, 2200);
+  }
+  function isBgTarget(t){
+    if (!t) return false;
+    var ed = document.getElementById('vtStEd');
+    if (!ed || !ed.classList.contains('on')) return false;
+    var bi = document.getElementById('vtsBgImg');
+    if (!bi || !bi.classList.contains('on')) return false;
+    var dr = document.getElementById('vtsDraw');
+    if (dr && dr.classList.contains('on')) return false;
+    if (t.closest && t.closest('.vts-layer, .vts-top, .vts-rail, .vts-bottom, .vts-pal, .vts-tx-ov, .vts-sheet-bg, .vts-flts, button, input, label, textarea, select')) return false;
+    return true;
+  }
+  function dist(t0, t1){ return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY); }
+  function ang(t0, t1){ return Math.atan2(t1.clientY - t0.clientY, t1.clientX - t0.clientX) * 180 / Math.PI; }
+
+  function bindBgGestures(){
+    var cv = document.getElementById('vtsCanvas');
+    if (!cv || cv._vtBgBound) return;
+    cv._vtBgBound = true;
+
+    var mode = '', sx = 0, sy = 0, ox = 0, oy = 0;
+    var pd0 = 0, pa0 = 0, os0 = 1, or0 = 0;
+    var lastTap = 0;
+
+    function toggleFitFill(){
+      var bi = document.getElementById('vtsBgImg');
+      var tf = window._vtBgTf;
+      if (!bi || !tf) return;
+      var r = cv.getBoundingClientRect();
+      var nw = bi.naturalWidth || 1, nh = bi.naturalHeight || 1;
+      var ir = nw / nh, cr = r.width / Math.max(1, r.height);
+      var coverScale = ir > cr ? (ir / cr) : (cr / ir);
+      if (tf.filled || Math.abs(tf.scale - coverScale) < 0.12) {
+        tf.x = 0; tf.y = 0; tf.scale = 1; tf.rot = 0; tf.filled = false;
+        showHint('Tam sığdırıldı');
+      } else {
+        tf.x = 0; tf.y = 0; tf.scale = coverScale; tf.rot = 0; tf.filled = true;
+        showHint('Tam ekran');
+      }
+      if (window._vtApplyBgTf) window._vtApplyBgTf();
+    }
+
+    cv.addEventListener('touchstart', function(e){
+      if (!isBgTarget(e.target)) { mode = ''; return; }
+      var tf = window._vtBgTf;
+      if (e.touches.length === 2) {
+        mode = 'pinch';
+        pd0 = Math.max(10, dist(e.touches[0], e.touches[1]));
+        pa0 = ang(e.touches[0], e.touches[1]);
+        os0 = tf.scale;
+        or0 = tf.rot;
+      } else if (e.touches.length === 1) {
+        var now = Date.now();
+        if (now - lastTap < 290) {
+          lastTap = 0;
+          toggleFitFill();
+          mode = '';
+          return;
+        }
+        lastTap = now;
+        mode = 'pan';
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        ox = tf.x;
+        oy = tf.y;
+      }
+    }, { passive: true });
+
+    cv.addEventListener('touchmove', function(e){
+      if (!mode) return;
+      var tf = window._vtBgTf;
+      if (e.touches.length === 2) {
+        if (mode !== 'pinch') {
+          mode = 'pinch';
+          pd0 = Math.max(10, dist(e.touches[0], e.touches[1]));
+          pa0 = ang(e.touches[0], e.touches[1]);
+          os0 = tf.scale;
+          or0 = tf.rot;
+        }
+        var d = dist(e.touches[0], e.touches[1]);
+        var a = ang(e.touches[0], e.touches[1]);
+        tf.scale = Math.max(0.35, Math.min(3.5, os0 * (d / pd0)));
+        tf.rot = or0 + (a - pa0);
+        tf.filled = false;
+        if (window._vtApplyBgTf) window._vtApplyBgTf();
+      } else if (e.touches.length === 1 && mode === 'pan') {
+        var dx = e.touches[0].clientX - sx;
+        var dy = e.touches[0].clientY - sy;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) lastTap = 0;
+        tf.x = ox + dx;
+        tf.y = oy + dy;
+        if (window._vtApplyBgTf) window._vtApplyBgTf();
+      }
+    }, { passive: true });
+
+    cv.addEventListener('touchend', function(e){
+      if (e.touches.length === 0) mode = '';
+    }, { passive: true });
+
+    /* Desktop preview: mouse drag + scroll wheel zoom + double click */
+    var mDrag = false;
+    cv.addEventListener('mousedown', function(e){
+      if (!isBgTarget(e.target) || e.button !== 0) return;
+      var tf = window._vtBgTf;
+      mDrag = true; sx = e.clientX; sy = e.clientY; ox = tf.x; oy = tf.y;
+    });
+    window.addEventListener('mousemove', function(e){
+      if (!mDrag) return;
+      var tf = window._vtBgTf;
+      tf.x = ox + (e.clientX - sx);
+      tf.y = oy + (e.clientY - sy);
+      if (window._vtApplyBgTf) window._vtApplyBgTf();
+    });
+    window.addEventListener('mouseup', function(){ mDrag = false; });
+    cv.addEventListener('wheel', function(e){
+      if (!isBgTarget(e.target)) return;
+      e.preventDefault();
+      var tf = window._vtBgTf;
+      tf.scale = Math.max(0.35, Math.min(3.5, tf.scale * (e.deltaY < 0 ? 1.08 : 0.92)));
+      tf.filled = false;
+      if (window._vtApplyBgTf) window._vtApplyBgTf();
+    }, { passive: false });
+    cv.addEventListener('dblclick', function(e){
+      if (isBgTarget(e.target)) toggleFitFill();
+    });
+  }
+
+  /* Show brief hint once when a photo is loaded */
+  var _hintShownOnce = false;
+  setInterval(function(){
+    bindBgGestures();
+    var bi = document.getElementById('vtsBgImg');
+    var ed = document.getElementById('vtStEd');
+    if (ed && ed.classList.contains('on') && bi && bi.classList.contains('on') && !_hintShownOnce) {
+      _hintShownOnce = true;
+      showHint('2 parmakla küçült/büyüt · Çift dokun: tam ekran');
+    }
+    if (ed && !ed.classList.contains('on')) _hintShownOnce = false;
+  }, 500);
 })();
 </script>
 </body></html>
