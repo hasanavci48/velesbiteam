@@ -23175,7 +23175,8 @@ html #vtPostFilters.vt-has-thumb > button.on{
         if (bgIm) {
           ctx.save();
           if (FILTERS[curFlt] && FILTERS[curFlt].css !== 'none') ctx.filter = FILTERS[curFlt].css;
-          var ir = bgIm.width / bgIm.height, cr = W / H;
+          var _bw = bgIm.naturalWidth || bgIm.width || 1, _bh = bgIm.naturalHeight || bgIm.height || 1;
+          var ir = _bw / _bh, cr = W / H;
           var dw = ir > cr ? H * ir : W, dh = ir > cr ? H : W / ir;
           ctx.drawImage(bgIm, (W-dw)/2, (H-dh)/2, dw, dh);
           ctx.restore();
