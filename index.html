@@ -1206,6 +1206,13 @@ html:root[data-fan="1"] #bell .nd{border-color:rgba(26,18,21,.9)}
 .sb-pad span{font-size:23px}
 #vgame{position:fixed;inset:0;z-index:96;background:radial-gradient(circle at 50% 0%,var(--gc) 0%,var(--hd) 68%);color:#fff;display:none;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
 #vgame.on{display:flex}
+#vgKaskWrap{position:fixed;inset:0;z-index:120;background:#071910;display:none;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#vgKaskWrap.on{display:flex}
+#vgKaskBar{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:rgba(7,25,16,.96);border-bottom:1px solid rgba(255,214,10,.28);color:#fff;font:800 13px/1.2 inherit}
+#vgKaskBar span{display:flex;align-items:center;gap:6px;letter-spacing:.2px;color:#ffd60a}
+#vgKaskBack{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:6px 12px;font:800 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;-webkit-tap-highlight-color:transparent}
+#vgKaskBack:active{transform:scale(.94);background:rgba(255,255,255,.16)}
+#vgKaskFrame{flex:1 1 auto;width:100%;height:100%;border:0;background:#071910;display:block}
 .vg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:linear-gradient(180deg,color-mix(in srgb,var(--hd) 96%,#000),color-mix(in srgb,var(--gc) 92%,#000));border-bottom:1.5px solid color-mix(in srgb,var(--o) 34%,transparent);z-index:2}
 .vg-brand{display:flex;align-items:center;gap:8px;min-width:0}
 .vg-logo{height:32px;width:auto;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
@@ -3514,10 +3521,15 @@ OneSignalDeferred.push(async function(OneSignal) {
      <button type="button" id="vgTabR" onclick="vgPickOrStart('ramp')"><svg class="ic"><use href="#i-vg-ramp"/></svg><b>Rampa</b></button>
      <button type="button" id="vgTabN" onclick="vgPickOrStart('night')"><svg class="ic"><use href="#i-vg-night"/></svg><b>Gece</b></button>
      <button type="button" id="vgTabT" onclick="vgPickOrStart('traffic')"><svg class="ic"><use href="#i-vg-traffic"/></svg><b>Maganda</b></button>
+     <button type="button" id="vgTabK" onclick="event.stopPropagation();vgOpenKask()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" stroke-width="2"><path d="M4 14a8 8 0 0 1 16 0v1.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 15.5V14z"/><path d="M12 6v11M7.5 8.5l2 8.5M16.5 8.5l-2 8.5"/><path d="M4 14h16"/></svg><b>Kask</b></button>
     </div>
    </div>
    <button type="button" class="vg-sig" onclick="vgOpenSecretSnake()" aria-label="hasanavci48"><img class="sig-badge" data-sig alt="hasanavci48"><span class="sig-name">hasanavci48</span></button>
   </div>
+ </div>
+ <div id="vgKaskWrap" role="dialog" aria-label="VELESBITEAM Kask Oyunu">
+  <div id="vgKaskBar"><span>VELESBITEAM Kask</span><button type="button" id="vgKaskBack" onclick="vgCloseKask()" aria-label="Oyun Merkezine Dön">← Oyunlar</button></div>
+  <iframe id="vgKaskFrame" title="VELESBITEAM Kask" allow="clipboard-write; vibrate; autoplay; web-share; fullscreen" allowfullscreen loading="lazy"></iframe>
  </div>
 </div>
 <section class="scr" id="album">
@@ -10462,8 +10474,21 @@ function closeWheelieGame(){
  var g=document.getElementById('vgame');
  VG.on=false;VG.run=false;VG.hold=false;vgSyncSnPad();
  if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null}
+ if(typeof vgCloseKask==='function')vgCloseKask();
  if(g)g.classList.remove('on');
  if(typeof vgSyncFloatHub==='function')vgSyncFloatHub();
+}
+function vgOpenKask(){
+ var w=document.getElementById('vgKaskWrap'),fr=document.getElementById('vgKaskFrame');
+ if(!w||!fr)return;
+ VG.run=false;VG.hold=false;if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null}
+ if(!fr.getAttribute('src')||fr.getAttribute('src')==='about:blank'){fr.setAttribute('src','./kask.html');}
+ w.classList.add('on');
+}
+function vgCloseKask(){
+ var w=document.getElementById('vgKaskWrap'),fr=document.getElementById('vgKaskFrame');
+ if(w)w.classList.remove('on');
+ if(fr&&fr.getAttribute('src')&&fr.getAttribute('src')!=='about:blank'){fr.setAttribute('src','about:blank');}
 }
 function vgStart(){
  var ov=document.getElementById('vgOv');if(ov)ov.classList.remove('on');
