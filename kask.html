@@ -9,13 +9,13 @@
     --bg-deep: #07120c;
     --bg-mid: #0e2418;
     --green-accent: #4ade80;
-    --green-club: #1e4d33;
-    --gold: #f0a82e;
-    --gold-deep: #c97f10;
+    --green-club: #1f4d36;
+    --gold: #f59a1b;
+    --gold-deep: #d97f0a;
     --danger: #ef4444;
     --text: #f3f7f4;
     --muted: rgba(226, 238, 230, 0.72);
-    --panel-border: rgba(240, 168, 46, 0.38);
+    --panel-border: rgba(245, 154, 27, 0.42);
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -29,7 +29,7 @@
     overflow: hidden;
     background: var(--bg-deep);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-family: "Trebuchet MS", Verdana, sans-serif;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
@@ -68,12 +68,10 @@
   }
 
   .brand-logo {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 1.5px solid var(--gold);
-    box-shadow: 0 0 10px rgba(240, 168, 46, 0.28);
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
     flex-shrink: 0;
   }
 
@@ -498,15 +496,13 @@
   }
 
   .card-logo {
-    width: 86px;
-    height: 86px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2.5px solid var(--gold);
-    box-shadow: 0 0 24px rgba(240, 168, 46, 0.35);
-    margin: 0 auto 12px;
+    width: 112px;
+    height: 112px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.55));
+    margin: 0 auto 8px;
     display: block;
-    background: #0d2217;
+    background: transparent;
   }
 
   .card h1, .card h2 {
@@ -677,11 +673,70 @@
     .icon-btn { height: 28px; min-width: 28px; font-size: 12px; }
     #bottomBar { display: none; }
     .card { padding: 14px 18px; max-width: 350px; }
-    .card-logo { width: 52px; height: 52px; margin-bottom: 6px; }
+    .card-logo { width: 72px; height: 72px; margin-bottom: 4px; }
     .card h1, .card h2 { font-size: 19px; }
     .card p { font-size: 12px; margin-bottom: 10px; }
     .legend-row { margin-bottom: 10px; }
     .cta-btn { padding: 9px 14px; font-size: 14px; }
+  }
+
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .legend-chip svg {
+    width: 13px;
+    height: 13px;
+    stroke: var(--gold);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .cta-daily, .cta-endless {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px !important;
+    text-align: left;
+  }
+  .cta-mode-l {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .cta-mode-l svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+  .cta-mode-r {
+    font-size: 11.5px;
+    font-weight: 700;
+    opacity: 0.92;
+    white-space: nowrap;
+    background: rgba(0, 0, 0, 0.26);
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .cta-mode-sub {
+    font-weight: 600;
+    opacity: 0.85;
+    font-size: 11.5px;
+  }
+  #bottomBar {
+    background: #07120c;
   }
 </style>
 </head>
@@ -766,19 +821,19 @@
         <img class="card-watermark" id="wmStart" alt="" />
         <img class="card-logo" id="startLogo" alt="VELESBITEAM" />
         <h1>VELESBITEAM KASK</h1>
-        <p>Dev maskotu döndür, bisiklet <strong>kasklarını</strong> fırlat, aynı renk <strong>3+ kaskı</strong> zil sesiyle eşleştir ve parkur bitmeden zinciri temizle!</p>
+        <p>Maskotu döndür, bisiklet <strong>kasklarını</strong> fırlat, aynı renk <strong>3+ kaskı</strong> zil sesiyle eşleştir ve parkur bitmeden zinciri temizle!</p>
         <div class="legend-row">
-          <span class="legend-chip">🔔 Bisiklet Zili</span>
-          <span class="legend-chip">💣 İç Lastik</span>
-          <span class="legend-chip">⏪ Geri Pedal</span>
-          <span class="legend-chip">❄️ Fren</span>
-          <span class="legend-chip">🌈 Kulüp Joker</span>
-          <span class="legend-chip">🌬️ Akyaka Rüzgârı</span>
+          <span class="legend-chip"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>Bisiklet Zili</span>
+          <span class="legend-chip"><svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><path d="M17 7l3-3"/></svg>İç Lastik</span>
+          <span class="legend-chip"><svg viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg>Geri Pedal</span>
+          <span class="legend-chip"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>Disk Fren</span>
+          <span class="legend-chip"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14l-5-4.87 7.1-1.01z"/></svg>Kulüp Joker</span>
+          <span class="legend-chip"><svg viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>Akyaka Rüzgârı</span>
         </div>
         <div class="track-grid" id="trackGrid"></div>
         <button class="cta-btn" id="playBtn">Pedalla &amp; Oyna</button>
-        <button class="cta-daily" id="dailyBtn">📅 Günün Etabı</button>
-        <button class="cta-endless" id="endlessBtn">♾️ Sonsuz Sürüş</button>
+        <button class="cta-daily" id="dailyBtn"><span class="cta-mode-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Günün Etabı</span><span class="cta-mode-r">Rekor: 0</span></button>
+        <button class="cta-endless" id="endlessBtn"><span class="cta-mode-l"><svg viewBox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>Sonsuz Sürüş</span><span class="cta-mode-r">Rekor: 0</span></button>
       </div>
     </div>
 
@@ -1449,6 +1504,9 @@
       });
     }
   }
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString("tr-TR");
+  }
   function renderTrackSelector() {
     const grid = document.getElementById("trackGrid");
     if (!grid) return;
@@ -1457,7 +1515,7 @@
       const act = (!dailyMode && selectedTrackIdx === idx) ? "active" : "";
       return `<button type="button" class="track-btn ${act}" data-tidx="${idx}">
         <strong>${td.name}</strong>
-        <span>Rekor: ${tb}</span>
+        <span>Rekor: ${fmtNum(tb)}</span>
       </button>`;
     }).join("");
     grid.querySelectorAll(".track-btn").forEach(btn => {
@@ -1472,9 +1530,9 @@
     const tk = todayKey();
     const db = parseInt(safeGet("vt_kask_daily_" + tk.key, "0"), 10) || 0;
     const dBtn = document.getElementById("dailyBtn");
-    if (dBtn) dBtn.textContent = `📅 Günün Etabı (${tk.label}) · Rekor: ${db}`;
+    if (dBtn) dBtn.innerHTML = `<span class="cta-mode-l"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Günün Etabı <span class="cta-mode-sub">${tk.label}</span></span></span><span class="cta-mode-r">Rekor: ${fmtNum(db)}</span>`;
     const eBtn = document.getElementById("endlessBtn");
-    if (eBtn) eBtn.textContent = `♾️ Sonsuz Sürüş · Rekor: ${endlessBest}`;
+    if (eBtn) eBtn.innerHTML = `<span class="cta-mode-l"><svg viewBox="0 0 24 24"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg><span>Sonsuz Sürüş</span></span><span class="cta-mode-r">Rekor: ${fmtNum(endlessBest)}</span>`;
   }
   let track = buildTrack(TRACK_DEFS[0].pts());
   let trackDef = TRACK_DEFS[0];
