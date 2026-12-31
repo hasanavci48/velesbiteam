@@ -738,12 +738,34 @@
   #bottomBar {
     background: #07120c;
   }
+
+  .back-app-btn {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(245, 154, 27, 0.5);
+    background: rgba(245, 154, 27, 0.14);
+    color: #f59a1b;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .back-app-btn:active {
+    transform: scale(0.93);
+    background: rgba(245, 154, 27, 0.28);
+  }
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
     <div class="hud-left">
+      <a href="./index.html" class="back-app-btn" id="backAppBtn" title="Uygulamaya dön" aria-label="Uygulamaya dön">←</a>
       <img class="brand-logo" id="hudLogo" alt="VELESBITEAM" />
       <span class="brand-title">VELESBITEAM</span>
       <div class="hud-stats">
