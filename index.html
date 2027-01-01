@@ -2691,6 +2691,14 @@ OneSignalDeferred.push(async function(OneSignal) {
 .cm-bot-btn{overflow:hidden;background:var(--card)}
 #cmBotSheet{position:fixed;inset:0;z-index:9600;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.52);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #cmBotSheet.on{display:flex}
+.cm-bot-card-extra{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.cm-bot-mini{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:inherit;border-radius:999px;padding:5px 11px;font:700 12px/1 inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.cm-bot-mini.hi{border-color:rgba(245,154,27,.68);background:rgba(245,154,27,.22);color:#ffd580}
+.cm-bot-mini:active{transform:scale(.95)}
+.cm-ldr-list{margin-top:7px;display:flex;flex-direction:column;gap:5px}
+.cm-ldr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.06);font-size:12.5px}
+.cm-ldr-row b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-ldr-row span{opacity:.85;font-weight:700;white-space:nowrap}
 .cbs-card{width:100%;max-width:480px;background:var(--card);color:var(--t,#fff);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 32px rgba(0,0,0,.38);animation:cbsUp .18s ease-out}
 @keyframes cbsUp{from{transform:translateY(28px);opacity:.6}to{transform:translateY(0);opacity:1}}
 .cbs-grab{width:40px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 12px}
@@ -8761,6 +8769,57 @@ function vtActiveCount(){try{var cut=Date.now()-86400000,seen={};for(var i=0;i<C
 function vtBotRadioHtml(){var on=(typeof RAD_PLAYING!=='undefined'&&RAD_PLAYING)||(typeof RAD_LOADING!=='undefined'&&RAD_LOADING);var icPlay=on?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';var eq='<span class="cm-rad-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';return '<div class="cm-rad-card'+(on?' playing':'')+'" onclick="vtBotPlayRadio(event)"><div class="cm-rad-l"><div class="cm-rad-top"><span class="cm-rad-live"><i class="cm-rad-dot"></i>CANLI</span>'+eq+'</div><b>VELESBITEAM Radyo</b><span class="cm-rad-sub">'+(on?'Şu an çalıyor · Durdurmak için dokun':'Sohbet ederken dinlemek için dokun')+'</span></div><button type="button" class="cm-rad-cta" onclick="vtBotPlayRadio(event)">'+icPlay+'<span>'+(on?'Durdur':'Dinle')+'</span></button></div>'}
 function vtBotPlayRadio(e){if(e)e.stopPropagation();if(typeof radToggle==='function'){radToggle();setTimeout(function(){if(typeof renderChat==='function')renderChat();},260);}}
 function cmBotRadioPush(){setTimeout(function(){_vtPushBotMsg({id:Date.now()+2,t:Date.now(),n:'VELESBITEAM Bot',bot:1,kind:'radio',m:'VELESBITEAM Radyo yayında!'});},420)}
+function vtBotGameHtml(focus){
+ var icPlay='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+ var hiK=(focus==='kask')?' hi':'',hiP=(focus==='pedal')?' hi':'';
+ var sub=(focus==='kask')?'VELESBITEAM Kask hazır · hemen başla!':((focus==='pedal')?'Pedal Turu hazır · 6 etap seni bekliyor!':'Kask, Pedal Turu, Tek Teker ve 6 oyun daha');
+ return '<div class="cm-rad-card" onclick="vtBotOpenGame(event,\'all\')"><div class="cm-rad-l"><div class="cm-rad-top"><span class="cm-rad-live" style="background:rgba(245,154,27,.18);color:#ffb347">9 OYUN</span></div><b>VELESBITEAM Oyun Merkezi</b><span class="cm-rad-sub">'+sub+'</span></div><button type="button" class="cm-rad-cta" onclick="vtBotOpenGame(event,\'all\')">'+icPlay+'<span>Oyna</span></button></div>'
+  +'<div class="cm-bot-card-extra">'
+  +'<button type="button" class="cm-bot-mini'+hiK+'" onclick="vtBotOpenGame(event,\'kask\')">Kask</button>'
+  +'<button type="button" class="cm-bot-mini'+hiP+'" onclick="vtBotOpenGame(event,\'pedal\')">Pedal Turu</button>'
+  +'</div>';
+}
+function vtBotOpenGame(e,target){
+ if(e)e.stopPropagation();
+ if(target==='kask'){window.location.href='./kask.html';return;}
+ if(target==='pedal'){window.location.href='./pedal.html';return;}
+ if(typeof cmFullClose==='function')try{cmFullClose();}catch(_){}
+ if(typeof go==='function')try{go('home');}catch(_){}
+ if(typeof vgOpen==='function'){setTimeout(function(){vgOpen();},120);}
+ else if(typeof window.vgOpenKask==='function'){window.vgOpenKask();}
+ else{window.location.href='./kask.html';}
+}
+function cmBotGamePush(focus){setTimeout(function(){_vtPushBotMsg({id:Date.now()+3,t:Date.now(),n:'VELESBITEAM Bot',bot:1,kind:'game',focus:focus||'',m:'VELESBITEAM Oyun Merkezi'});},380)}
+function vtBotLeaderHtml(){
+ var arr=[];
+ try{
+  if(typeof ALL_USERS!=='undefined'&&Array.isArray(ALL_USERS)&&ALL_USERS.length){
+   arr=ALL_USERS.slice().sort(function(a,b){return (Number(b.wkKm)||0)-(Number(a.wkKm)||0);}).slice(0,3);
+  }
+ }catch(e){}
+ var med=['1.','2.','3.'];
+ var rows=arr.length?arr.map(function(u,i){return '<div class="cm-ldr-row"><b>'+med[i]+' '+esc(u.name||'Üye')+'</b><span>'+(Math.round((Number(u.wkKm)||0)*10)/10)+' km</span></div>';}).join(''):'<div class="cm-ldr-row"><b>Sıralama yükleniyor…</b><span>—</span></div>';
+ return '<div class="cm-rad-card" onclick="vtBotGoTab(event,\'comm\')"><div class="cm-rad-l"><div class="cm-rad-top"><span class="cm-rad-live" style="background:rgba(56,189,248,.18);color:#7dd3fc">SIRALAMA</span></div><b>Haftanın Liderleri</b><span class="cm-rad-sub">Haftalık km sıralamasındaki ilk 3</span></div><button type="button" class="cm-rad-cta" onclick="vtBotGoTab(event,\'comm\')"><span>Aç</span></button></div><div class="cm-ldr-list">'+rows+'</div>';
+}
+function vtBotEventCardHtml(){
+ var title='Yaklaşan Etkinlikler',sub='Etkinlik takvimine göz at',badge='ETKİNLİK';
+ try{
+  if(typeof EVS!=='undefined'&&EVS.length){
+   var now=new Date(),ev=EVS[0],ed=new Date(ev[0]+'T09:00:00'),df=Math.ceil((ed-now)/86400000);
+   title=esc(ev[1]||'Etkinlik');
+   sub=esc(ev[2]||ev[0]||'');
+   badge=df>0?(df+' GÜN KALDI'):(df===0?'BUGÜN':'YAKLAŞAN');
+  }
+ }catch(e){}
+ return '<div class="cm-rad-card" onclick="vtBotGoTab(event,\'events\')"><div class="cm-rad-l"><div class="cm-rad-top"><span class="cm-rad-live" style="background:rgba(34,197,94,.18);color:#86efac">'+badge+'</span></div><b>'+title+'</b><span class="cm-rad-sub">'+sub+'</span></div><button type="button" class="cm-rad-cta" onclick="vtBotGoTab(event,\'events\')"><span>Gör</span></button></div>';
+}
+function vtBotGoTab(e,tab){
+ if(e)e.stopPropagation();
+ if(typeof cmFullClose==='function')try{cmFullClose();}catch(_){}
+ if(typeof go==='function')try{go(tab||'home');}catch(_){}
+}
+function cmBotLeaderPush(){setTimeout(function(){_vtPushBotMsg({id:Date.now()+4,t:Date.now(),n:'VELESBITEAM Bot',bot:1,kind:'leader',m:'Haftanın Liderleri'});},380)}
+function cmBotEventPush(){setTimeout(function(){_vtPushBotMsg({id:Date.now()+5,t:Date.now(),n:'VELESBITEAM Bot',bot:1,kind:'event',m:'Sıradaki Etkinlik'});},380)}
 function vtBotSocialHtml(){var icLink='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>';return '<div class="cm-bot-title">VELESBITEAM Sosyal Medya</div>'+'<div class="cm-bot-links">'+'<a class="cm-bot-link" href="'+VT_WA_URL+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+icLink+'<span>WhatsApp Grubu</span></a>'+'<a class="cm-bot-link" href="'+VT_IG_URL+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+icLink+'<span>Instagram · @velesbiteam</span></a>'+'<a class="cm-bot-link" href="'+VT_X_URL+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+icLink+'<span>X · @velesbiteam</span></a>'+'</div>'+'<div class="cm-bot-foot">Sürüş duyuruları ve gelişmeler için bizi takip edin!</div>'}
 window._vtBotMsgs=window._vtBotMsgs||[];
 function _vtPushBotMsg(obj){window._vtBotMsgs.push(obj);if(window._vtBotMsgs.length>15)window._vtBotMsgs=window._vtBotMsgs.slice(-15);CM.push(obj);CM.sort(function(a,b){return (a.t||0)-(b.t||0)});if(CM.length>200)CM=CM.slice(-200);sv('vcm',CM);renderChat();cmScroll();}
@@ -8769,14 +8828,16 @@ function vtBotOpenSheet(){var sh=document.getElementById('cmBotSheet');if(!sh)re
 function vtBotCloseSheet(){var sh=document.getElementById('cmBotSheet');if(!sh)return;sh.classList.remove('on');sh.setAttribute('aria-hidden','true');}
 function vtBotEventMsg(){var msg='Yaklaşan etkinlikler için Etkinlikler sekmesine göz atabilirsin!';try{if(typeof EVS!=='undefined'&&EVS.length){var now=new Date(),ev=EVS[0],ed=new Date(ev[0]+'T09:00:00'),df=Math.ceil((ed-now)/86400000);if(df>=0)msg='Sıradaki etkinlik: '+ev[1]+' ('+ev[2]+') — '+df+' gün kaldı!';}}catch(e){}return msg;}
 function vtBotRulesMsg(){return 'Sohbet kuralları: Saygılı olalım, reklam ve kişisel bilgi paylaşmayalım. Hazır sorular için mesaj kutusunun yanındaki bisiklet ikonuna dokunabilirsin.';}
-function vtBotPick(kind){vtBotCloseSheet();if(kind==='radio'){cmBotRadioPush();}else if(kind==='social'){cmBotSocialPush();}else if(kind==='event'){cmBotPush(vtBotEventMsg());}else if(kind==='stats'){cmBotPush(cmBotText('/durum'));}else if(kind==='gas'){cmBotPush(cmBotText('/gaz'));}else if(kind==='excuse'){cmBotPush(cmBotText('/bahane'));}else if(kind==='rules'){cmBotPush(vtBotRulesMsg());}}
+function vtBotPick(kind){vtBotCloseSheet();if(kind==='radio'){cmBotRadioPush();}else if(kind==='game'){cmBotGamePush('');}else if(kind==='leader'){cmBotLeaderPush();}else if(kind==='social'){cmBotSocialPush();}else if(kind==='event'){cmBotEventPush();}else if(kind==='stats'){cmBotPush(cmBotText('/durum'));}else if(kind==='gas'){cmBotPush(cmBotText('/gaz'));}else if(kind==='excuse'){cmBotPush(cmBotText('/bahane'));}else if(kind==='rules'){cmBotPush(vtBotRulesMsg());}}
 function cmBotReply(v){
  var c=String(v||'').toLocaleLowerCase('tr-TR').trim();
  if(/^\/(durum|bahane|gaz|selam)/i.test(c)){cmBotPush(cmBotText(c));return true}
  if(/(selam|merhaba)\s+bot\b|^bot\b/.test(c)){cmBotPush(cmBotText('/selam'));return true}
  if(/\/(radyo|muzik|müzik)|\bradyo|\bmüzik\b|\bmuzik\b|\bşarkı\b|\bsarki\b|\byayın\b|\byayin\b|\bradio\b/.test(c)){cmBotRadioPush();return true}
  if(/\/(sosyal|link)|whatsapp|\bwp\b|watsap|instagram|\binsta|twitter|\bx\b|sosyal\s*medya|\bsosyal\b|grup\s*link|gruba\s*kat|\btakip\b|\blink\b|hesab(ınız|iniz|lar)/.test(c)){cmBotSocialPush();return true}
- if(/\/(etkinlik|tur)|etkinlik|festival|yenice|buluşma|bulusma|tur\s*(ne\s*zaman|nerede|var\s*mı|var\s*mi)|sıradaki\s*tur|sonraki\s*tur/.test(c)){cmBotPush(vtBotEventMsg());return true}
+ if(/\/(oyun|game|kask|pedal)|\boyun\b|\boyna\b|\boyunlar|\bkask\b|\bpedal\b|\bzuma\b|\bmario\b|\brekor\b|\barcade\b/.test(c)){var _gf=/\bkask\b|\bzuma\b/.test(c)?'kask':(/\bpedal\b|\bmario\b/.test(c)?'pedal':'');cmBotGamePush(_gf);return true}
+ if(/\/(lider|siralama|sıralama|top)|\blider(ler)?\b|\bsıralama\b|\bsiralama\b|\bbirinci\b|en\s*çok\s*km|en\s*cok\s*km/.test(c)){cmBotLeaderPush();return true}
+ if(/\/(etkinlik|tur)|etkinlik|festival|yenice|buluşma|bulusma|tur\s*(ne\s*zaman|nerede|var\s*mı|var\s*mi)|sıradaki\s*tur|sonraki\s*tur/.test(c)){cmBotEventPush();return true}
  if(/kaç\s*km|kac\s*km|ne\s*kadar\s*sür|durumum|haftalık\s*özet|istatistik/.test(c)){cmBotPush(cmBotText('/durum'));return true}
  if(/gaz\s*ver|motivasyon|motive\s*et|üşeniyorum|usendim/.test(c)){cmBotPush(cmBotText('/gaz'));return true}
  if(/\bbahane\b/.test(c)){cmBotPush(cmBotText('/bahane'));return true}
@@ -8987,14 +9048,14 @@ function renderChat(){var col=CM_PIN_COL?' col':'',pinH='<div class="cmpin'+col+
   var scls=!isBot&&m.st&&/^(gold|fire|neon|ice|fan|rain)$/.test(m.st)?' st-'+m.st:'';
   var csty=!isBot&&!scls&&m.c&&/^#[0-9a-fA-F]{3,6}$/.test(m.c)?' style="color:'+m.c+'"':'';
   var spcls=m.sp?' spoil':'',spop=(m.sp&&CM_SP_OPEN[m.id])?' sp-open':'';
-  var av=isBot?'<span class="cav" style="padding:0;overflow:hidden;border:1px solid color-mix(in srgb,var(--o,#ff8c00) 55%,transparent);display:inline-flex;align-items:center;justify-content:center"><img src="'+(typeof LG!=='undefined'?LG:'')+'" alt="VELESBITEAM" style="width:100%;height:100%;object-fit:cover;display:block"></span>':cavHtml(sender,_isMe,(_uObj&&_uObj.avatar)||m.av||'');
+  var av=isBot?'<span class="cav" style="width:30px;height:30px;padding:0;overflow:visible;border:0;border-radius:0;background:transparent;box-shadow:none;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto"><img src="'+(typeof LG!=='undefined'?LG:'')+'" alt="VELESBITEAM" style="width:100%;height:100%;object-fit:contain;display:block;border-radius:0"></span>':cavHtml(sender,_isMe,(_uObj&&_uObj.avatar)||m.av||'');
   var badge=isBot?' <span class="cm-bot-badge">BOT</span>':vtUserBadgeHtml(_uObj,isAdmMsg,_isMe);
   var rxH='';if(m.rx){var ks=Object.keys(m.rx);if(ks.length){rxH='<div class="cm-rxs">';ks.forEach(function(k){if(m.rx[k]>0)rxH+='<span>'+k+' '+m.rx[k]+'</span>'});rxH+='</div>';}}
   var op=String(CM_RX_OPEN)===String(m.id)?' rx-open':'';
   var _rx=m.rx||{},_rxu=(m.rxu&&typeof m.rxu==='object')?m.rxu:{},_myEm=(_myUid&&_rxu[_myUid])||'',_rb=function(em){var cnt=_rx[em]||0,mine=(_myEm===em);return '<button type="button" class="cm-em-btn'+(cnt>0?' has':'')+(mine?' mine':'')+'" onclick="cmReact(event,\''+esc(String(m.id))+'\',\''+em+'\')">'+em+(cnt>0?'<em>'+cnt+'</em>':'')+'</button>';};
   var bar=isBot?'':'<div class="cm-rxbar">'+_rb('🔥')+_rb('🚴')+_rb('👏')+_rb('😂')+'<button type="button" class="cm-rp-btn" onclick="event.stopPropagation();vtSetReply(\''+esc(String(m.id))+'\')"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg><span>Yanıtla</span></button><button type="button" class="del" onclick="event.stopPropagation();cmDel(\''+esc(String(m.id))+'\')"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;display:block" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>';
   var _midJs=esc(String(m.id));var clk=m.sp&&!CM_SP_OPEN[m.id]?'CM_SP_OPEN[\''+_midJs+'\']=1;renderChat()':'cmRxTog(\''+_midJs+'\')';
-  var radM=typeof m.m==='string'&&m.m.match(/^(?:🎧\s*)?Şu an (.+?) dinliyorum!$/i);var rpH=(m.rp&&m.rp.m)?'<div class="cm-rp" onclick="vtJumpToMsg(event,\''+esc(String(m.rp.id||''))+'\')"><b>'+esc(m.rp.n||'Üye')+'</b><span>'+esc(m.rp.m)+'</span></div>':'';var msgHtml=radM?'<span class="cm-rad-msg"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg><span><b>Şu an dinliyor</b><em>'+esc(radM[1])+'</em></span></span>':(isBot&&m.kind==='social'?vtBotSocialHtml():(isBot&&m.kind==='radio'?vtBotRadioHtml():esc(m.m)));h+='<div class="cmb '+(isBot?'bot':(_isMe?'own':'other'))+(isAdmMsg?' vt-adm-card':'')+bcls+op+spop+'" data-cmid="'+esc(String(m.id||''))+'" onclick="'+clk+'"><div class="cm-user">'+av+'<b>'+esc(sender)+badge+'</b><small>'+fmtT(m.t)+'</small></div>'+rpH+'<div class="cmt'+scls+spcls+'"'+csty+'>'+msgHtml+'</div>'+rxH+bar+'</div>';
+  var radM=typeof m.m==='string'&&m.m.match(/^(?:🎧\s*)?Şu an (.+?) dinliyorum!$/i);var rpH=(m.rp&&m.rp.m)?'<div class="cm-rp" onclick="vtJumpToMsg(event,\''+esc(String(m.rp.id||''))+'\')"><b>'+esc(m.rp.n||'Üye')+'</b><span>'+esc(m.rp.m)+'</span></div>':'';var msgHtml=radM?'<span class="cm-rad-msg"><svg class="ic" aria-hidden="true"><use href="#i-rad-share"/></svg><span><b>Şu an dinliyor</b><em>'+esc(radM[1])+'</em></span></span>':(isBot&&m.kind==='social'?vtBotSocialHtml():(isBot&&m.kind==='radio'?vtBotRadioHtml():(isBot&&m.kind==='game'?vtBotGameHtml(m.focus||''):(isBot&&m.kind==='leader'?vtBotLeaderHtml():(isBot&&m.kind==='event'?vtBotEventCardHtml():esc(m.m))))));h+='<div class="cmb '+(isBot?'bot':(_isMe?'own':'other'))+(isAdmMsg?' vt-adm-card':'')+bcls+op+spop+'" data-cmid="'+esc(String(m.id||''))+'" onclick="'+clk+'"><div class="cm-user">'+av+'<b>'+esc(sender)+badge+'</b><small>'+fmtT(m.t)+'</small></div>'+rpH+'<div class="cmt'+scls+spcls+'"'+csty+'>'+msgHtml+'</div>'+rxH+bar+'</div>';
  });
  document.getElementById('cmlist').innerHTML=h;}
 function cmSend(){var i=document.getElementById('cmi'),v=i.value.trim();if(!v)return;if(Date.now()-CMLAST<800){toast('Biraz yavaş yaz.');return}CMLAST=Date.now();
@@ -18090,6 +18151,14 @@ html.vt-is-installed #installAppRow{display:none!important}
    <button type="button" class="cbs-item" onclick="vtBotPick('social')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
     <b>Sosyal Medya</b><span>WhatsApp, Instagram, X</span>
+   </button>
+   <button type="button" class="cbs-item" onclick="vtBotPick('game')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="4"/><path d="M6 12h4M8 10v4M15.5 11h.01M18 13h.01"/></svg>
+    <b>Oyun Merkezi</b><span>Kask, Pedal ve 7 oyun daha</span>
+   </button>
+   <button type="button" class="cbs-item" onclick="vtBotPick('leader')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4a2 2 0 0 0-2 2v9h6v-9a2 2 0 0 0-2-2zM14 4h-4a2 2 0 0 0-2 2v14h8V6a2 2 0 0 0-2-2zM20 12h-2a2 2 0 0 0-2 2v6h6v-6a2 2 0 0 0-2-2z"/></svg>
+    <b>Haftanın Liderleri</b><span>İlk 3 km sıralaması</span>
    </button>
    <button type="button" class="cbs-item" onclick="vtBotPick('event')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
