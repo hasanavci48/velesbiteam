@@ -2607,7 +2607,7 @@ html:root[data-fs="2"] .hc-pt-ft small,html:root[data-fs="2"] .hc-pt-ft button{f
 
 
 /* === OYUNLAR BAŞLAT BUTONU & KAYDIRMALI SEKMELER === */
-.vg-pick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;max-width:360px;width:100%;padding:6px 4px 4px;overflow:visible}
+.vg-pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;max-width:356px;width:100%;padding:6px 4px 4px;overflow:visible}
 .vg-pick-grid button{min-width:0;padding:5px 2px 9px}
 .vg-pick-grid button b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vg-ov-logo{height:52px}
@@ -3536,6 +3536,7 @@ OneSignalDeferred.push(async function(OneSignal) {
      <button type="button" id="vgTabN" onclick="vgPickOrStart('night')"><svg class="ic"><use href="#i-vg-night"/></svg><b>Gece</b></button>
      <button type="button" id="vgTabT" onclick="vgPickOrStart('traffic')"><svg class="ic"><use href="#i-vg-traffic"/></svg><b>Maganda</b></button>
      <button type="button" id="vgTabK" onclick="event.stopPropagation();vgOpenKask()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" stroke-width="2"><path d="M4 14a8 8 0 0 1 16 0v1.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 15.5V14z"/><path d="M12 6v11M7.5 8.5l2 8.5M16.5 8.5l-2 8.5"/><path d="M4 14h16"/></svg><b>Kask</b></button>
+     <button type="button" id="vgTabP" onclick="event.stopPropagation();vgOpenPedal()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" stroke-width="2"><circle cx="6.5" cy="16.5" r="3.5"/><circle cx="17.5" cy="16.5" r="3.5"/><path d="M6.5 16.5l4.2-7h4.8l2 7M10.7 9.5L13 16.5M9.5 6.5h3M14.5 7.5h2.5"/></svg><b>Pedal</b></button>
     </div>
    </div>
    <button type="button" class="vg-sig" onclick="vgOpenSecretSnake()" aria-label="hasanavci48"><img class="sig-badge" data-sig alt="hasanavci48"><span class="sig-name">hasanavci48</span></button>
@@ -10496,6 +10497,10 @@ function closeWheelieGame(){
 function vgOpenKask(){
  VG.run=false;VG.hold=false;if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null}
  window.location.href='./kask.html';
+}
+function vgOpenPedal(){
+ VG.run=false;VG.hold=false;if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null}
+ window.location.href='./pedal.html';
 }
 function vgStart(){
  if(Date.now()-(window._vgOverTs||0)<600)return;
