@@ -3004,6 +3004,8 @@ OneSignalDeferred.push(async function(OneSignal) {
 <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
 <symbol id="i-garage" viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12M7 21v-8h10v8"/></symbol>
 <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></symbol>
+<symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><line x1="8.5" y1="10.5" x2="15.5" y2="10.5" stroke-width="1.9" stroke-linecap="round"/><line x1="8.5" y1="14" x2="13" y2="14" stroke-width="1.9" stroke-linecap="round"/></symbol>
+<symbol id="i-share-vk" viewBox="0 0 24 24"><path d="M13 5l7 6.5-7 6.5v-4c-4.5 0-7.6 1.5-9.5 4.8.7-5 3.6-9.8 9.5-9.8V5z" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
 <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
 <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
@@ -18416,14 +18418,27 @@ html.vt-is-installed #installAppRow{display:none!important}
 .vt-pc-rm small{font:700 10px/1 inherit;text-transform:uppercase;letter-spacing:.35px;opacity:.6;color:var(--t,#fff)}
 .vt-pc-rm b{font:800 13.5px/1.15 inherit;color:var(--t,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vt-pc-cap{padding:10px 12px 4px;font:500 13.5px/1.44 inherit;color:var(--t,#fff);word-break:break-word}
-.vt-pc-acts{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 10px}
-.vt-pc-al{display:flex;align-items:center;gap:2px}
-.vt-pc-btn{border:0;background:transparent;color:var(--t,#fff);display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border-radius:10px;font:700 12.5px/1 inherit;cursor:pointer;opacity:.86}
-.vt-pc-btn:active{transform:scale(.93);background:var(--soft,rgba(255,255,255,.08))}
-.vt-pc-btn.liked{color:#ef4444;opacity:1}
-.vt-pc-btn.liked svg{fill:#ef4444;stroke:#ef4444}
-.vt-pc-btn.saved{color:var(--o,#f7920a);opacity:1}
+.vt-pc-acts{display:flex;align-items:center;justify-content:space-between;padding:9px 11px 12px;gap:8px;position:relative;overflow:visible}
+.vt-pc-al{display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.vt-pc-rx-wrap{position:relative;display:inline-flex;align-items:center}
+.vt-pc-btn{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.065);color:var(--t,#fff);display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 13px;border-radius:999px;font:800 13px/1 inherit;cursor:pointer;opacity:.92;transition:transform .16s cubic-bezier(.22,1,.36,1),background .16s,border-color .16s,color .16s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.vt-pc-btn.icon-only{padding:0 11px}
+.vt-pc-btn:active{transform:scale(.92);background:rgba(255,255,255,.13)}
+.vt-pc-btn.liked{color:#ff5b6e;border-color:rgba(255,91,110,.36);background:rgba(255,91,110,.14);opacity:1}
+.vt-pc-btn.liked svg{fill:#ff4d63;stroke:#ff4d63}
+.vt-pc-btn.has-rx{color:var(--t,#fff);border-color:rgba(245,154,27,.4);background:rgba(245,154,27,.14);opacity:1}
+.vt-pc-btn.rx-pop{animation:vtRxPop .32s cubic-bezier(.22,1,.36,1)}
+@keyframes vtRxPop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+.vt-pc-rx-stack{display:inline-flex;align-items:center;font-size:15px;line-height:1;letter-spacing:-3px;padding-right:3px}
+.vt-pc-rx-stack i{font-style:normal;display:inline-block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.vt-pc-rx-pop{position:absolute;left:0;bottom:calc(100% + 9px);z-index:45;display:flex;align-items:center;gap:4px;padding:6px 8px;border-radius:999px;background:rgba(16,24,20,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.15);box-shadow:0 12px 30px rgba(0,0,0,.48);transform-origin:left bottom;animation:vtRxBarIn .18s cubic-bezier(.22,1,.36,1)}
+@keyframes vtRxBarIn{from{opacity:0;transform:translateY(8px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}
+.vt-pc-rx-em{border:0;background:transparent;width:40px;height:40px;border-radius:50%;font-size:24px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .14s cubic-bezier(.22,1,.36,1),background .14s;padding:0;-webkit-tap-highlight-color:transparent}
+.vt-pc-rx-em:hover,.vt-pc-rx-em:active{transform:scale(1.28) translateY(-4px);background:rgba(255,255,255,.1)}
+.vt-pc-rx-em.on{background:rgba(245,154,27,.22);box-shadow:inset 0 0 0 1.5px rgba(245,154,27,.6)}
+.vt-pc-btn.saved{color:var(--o,#f7920a);border-color:rgba(247,146,10,.38);background:rgba(247,146,10,.14);opacity:1}
 .vt-pc-btn.saved svg{fill:var(--o,#f7920a);stroke:var(--o,#f7920a)}
+.vt-pcard{overflow:visible}
 .vt-pk-empty{text-align:center;padding:30px 26px;border:1.5px dashed var(--line,rgba(255,255,255,.16));border-radius:18px;color:var(--t,#fff);opacity:.82}
 .vt-pk-empty b{display:block;font:800 15px/1.3 inherit;margin-bottom:5px}
 .vt-pk-empty p{font:500 13px/1.45 inherit;opacity:.7;margin:0 0 12px}
@@ -18493,7 +18508,7 @@ html.vt-is-installed #installAppRow{display:none!important}
 .vt-pc-rm-loc{display:inline-flex;align-items:center;gap:4px;min-width:0}
 .vt-pc-rm-loc svg{width:12.5px;height:12.5px;color:var(--o,#f7920a);stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .vt-pc-btn svg.vt-ic{width:19.5px;height:19.5px}
-.vt-pc-btn.liked svg.vt-ic{fill:#ef4444;stroke:#ef4444}
+.vt-pc-btn.liked svg.vt-ic{fill:#ff4d63;stroke:#ff4d63}
 .vt-pc-btn.saved svg.vt-ic{fill:var(--o,#f7920a);stroke:var(--o,#f7920a)}
 .vt-pc-hburst{position:absolute;left:50%;top:50%;width:82px;height:82px;margin:-41px 0 0 -41px;pointer-events:none;z-index:5;color:#ff4b5c;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45));animation:vtHeartPop .68s cubic-bezier(.18,.89,.32,1.28) forwards}
 .vt-pc-hburst svg{width:100%;height:100%;fill:currentColor;stroke:#fff;stroke-width:1.4}
@@ -20123,14 +20138,116 @@ html #vtPostFilters.vt-has-thumb > button.on{
   }
  };
 
- window.vtPostLike=function(fid){
+ var VT_RX_LIST=['❤️','🔥','😂','😮','👏','🚴'];
+ var _vtRxOpenFid='';
+ var _vtRxHoldTimer=null;
+ var _vtRxHoldFired=false;
+
+ function _vtPostRxMap(p){
+  var out={};
+  var lk=(p&&p.likes&&typeof p.likes==='object')?p.likes:{};
+  var rx=(p&&p.reactions&&typeof p.reactions==='object')?p.reactions:{};
+  Object.keys(lk).forEach(function(k){ if(lk[k]) out[k]='❤️'; });
+  Object.keys(rx).forEach(function(k){
+   var v=rx[k];
+   if(v&&VT_RX_LIST.indexOf(v)>=0) out[k]=v;
+  });
+  return out;
+ }
+
+ function _vtRxSummary(p,uid){
+  var map=_vtPostRxMap(p);
+  var counts={};
+  var total=0;
+  Object.keys(map).forEach(function(k){
+   var em=map[k];
+   counts[em]=(counts[em]||0)+1;
+   total++;
+  });
+  var top=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).slice(0,3);
+  return { total:total, my:uid?(map[uid]||''):'', top:top };
+ }
+
+ window.vtCloseRxPop=function(){
+  if(!_vtRxOpenFid)return;
+  _vtRxOpenFid='';
+  document.querySelectorAll('.vt-pc-rx-pop').forEach(function(el){if(el.parentNode)el.parentNode.removeChild(el);});
+ };
+
+ window.vtOpenRxPop=function(fid,wrapEl){
+  window.vtCloseRxPop();
+  if(!wrapEl)wrapEl=document.querySelector('.vt-pc-rx-wrap[data-rx-fid="'+fid+'"]');
+  if(!wrapEl)return;
+  var p=POSTS.find(function(x){return x.fid===fid;});
+  if(!p)return;
+  var uid=_uid();
+  var my=_vtRxSummary(p,uid).my;
+  _vtRxOpenFid=fid;
+  var pop=document.createElement('div');
+  pop.className='vt-pc-rx-pop';
+  pop.setAttribute('role','menu');
+  pop.innerHTML=VT_RX_LIST.map(function(em){
+   return '<button type="button" class="vt-pc-rx-em'+(my===em?' on':'')+'" onclick="event.stopPropagation();window.vtPostReact(\''+_esc(fid)+'\',\''+em+'\')" aria-label="'+em+'">'+em+'</button>';
+  }).join('');
+  wrapEl.appendChild(pop);
+ };
+
+ window.vtRxPressStart=function(fid,wrapEl){
+  _vtRxHoldFired=false;
+  if(_vtRxHoldTimer)clearTimeout(_vtRxHoldTimer);
+  _vtRxHoldTimer=setTimeout(function(){
+   _vtRxHoldFired=true;
+   try{if(navigator.vibrate)navigator.vibrate(14);}catch(e){}
+   window.vtOpenRxPop(fid,wrapEl);
+  },320);
+ };
+
+ window.vtRxPressEnd=function(){
+  if(_vtRxHoldTimer){clearTimeout(_vtRxHoldTimer);_vtRxHoldTimer=null;}
+ };
+
+ window.vtPostReact=function(fid,emoji){
+  var uid=_uid();
+  if(!uid){_toast('Tepki vermek için giriş yap.');window.vtCloseRxPop();return;}
+  var p=POSTS.find(function(x){return x.fid===fid;});
+  if(!p){window.vtCloseRxPop();return;}
+  var likes=Object.assign({},p.likes||{});
+  var reactions=Object.assign({},p.reactions||{});
+  var curMy=_vtRxSummary(p,uid).my;
+  if(curMy===emoji){
+   delete likes[uid];
+   delete reactions[uid];
+  }else{
+   likes[uid]=_myName();
+   reactions[uid]=emoji;
+  }
+  p.likes=likes;
+  p.reactions=reactions;
+  window.vtCloseRxPop();
+  renderAll();
+  var btn=document.querySelector('.vt-pc-rx-wrap[data-rx-fid="'+fid+'"] .vt-pc-btn');
+  if(btn){btn.classList.remove('rx-pop');void btn.offsetWidth;btn.classList.add('rx-pop');}
+  firebase.firestore().collection('posts').doc(fid).update({likes:likes,reactions:reactions}).catch(function(){_toast('Tepki kaydedilemedi.');});
+ };
+
+ window.vtPostLike=function(fid,ev){
+  if(_vtRxHoldFired){_vtRxHoldFired=false;if(ev&&ev.preventDefault)ev.preventDefault();return;}
+  if(_vtRxOpenFid===fid){window.vtCloseRxPop();return;}
   var uid=_uid();if(!uid){_toast('Beğenmek için giriş yap.');return;}
   var p=POSTS.find(function(x){return x.fid===fid;});if(!p)return;
-  var likes=Object.assign({},p.likes||{});
-  if(likes[uid])delete likes[uid];else likes[uid]=_myName();
-  p.likes=likes;renderAll();
-  firebase.firestore().collection('posts').doc(fid).update({likes:likes}).catch(function(){_toast('Beğeni kaydedilemedi.');});
+  var my=_vtRxSummary(p,uid).my;
+  window.vtPostReact(fid,my?my:'❤️');
  };
+
+ if(!window._vtRxGlobalBound){
+  window._vtRxGlobalBound=true;
+  document.addEventListener('pointerdown',function(e){
+   if(_vtRxOpenFid&&!e.target.closest('.vt-pc-rx-wrap'))window.vtCloseRxPop();
+  },true);
+  document.addEventListener('scroll',function(){
+   if(_vtRxOpenFid)window.vtCloseRxPop();
+  },true);
+ }
 
  window.vtPostMediaTap=function(el,fid){
   var now=Date.now();
@@ -20324,7 +20441,12 @@ html #vtPostFilters.vt-has-thumb > button.on{
    }catch(e){}
    var av=(u&&u.avatar)?'<img src="'+_esc(u.avatar)+'" alt="">':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
    var isWk=(wkId&&p.fid===wkId);
-   var lkN=_likeCnt(p),lkOn=!!(uid&&p.likes&&p.likes[uid]);
+   var _rx=_vtRxSummary(p,uid);
+   var lkN=_rx.total,lkOn=!!_rx.my;
+   var lkCls=(_rx.my&&_rx.my!=='❤️')?' has-rx':(lkOn?' liked':'');
+   var lkVisual=_rx.top.length
+    ?('<span class="vt-pc-rx-stack">'+_rx.top.map(function(em){return '<i>'+em+'</i>';}).join('')+'</span>')
+    :_ic('i-heart',19);
    var svOn=!!(uid&&p.saves&&p.saves[uid]);
    var cmN=Array.isArray(p.comments)?p.comments.length:0;
    var canDel=(adm||isMe);
@@ -20342,11 +20464,13 @@ html #vtPostFilters.vt-has-thumb > button.on{
     +rideHtml
     +(p.cap?'<div class="vt-pc-cap">'+_esc(p.cap)+'</div>':'')
     +'<div class="vt-pc-acts"><div class="vt-pc-al">'
-    +'<button type="button" class="vt-pc-btn'+(lkOn?' liked':'')+'" onclick="window.vtPostLike(\''+_esc(p.fid)+'\')" aria-label="Beğen">'+_ic('i-heart',20)+'<span>'+(lkN||'')+'</span></button>'
-    +'<button type="button" class="vt-pc-btn" onclick="window.vtOpenComments(\''+_esc(p.fid)+'\')" aria-label="Yorumlar">'+_ic('i-chat',20)+'<span>'+(cmN||'')+'</span></button>'
-    +'<button type="button" class="vt-pc-btn" onclick="window.vtPostShare(\''+_esc(p.fid)+'\')" aria-label="Paylaş">'+_ic('i-share',19)+'</button>'
+    +'<span class="vt-pc-rx-wrap" data-rx-fid="'+_esc(p.fid)+'">'
+    +'<button type="button" class="vt-pc-btn'+lkCls+'" onclick="window.vtPostLike(\''+_esc(p.fid)+'\',event)" onpointerdown="window.vtRxPressStart(\''+_esc(p.fid)+'\',this.parentNode)" onpointerup="window.vtRxPressEnd()" onpointercancel="window.vtRxPressEnd()" onpointerleave="window.vtRxPressEnd()" oncontextmenu="event.preventDefault();window.vtOpenRxPop(\''+_esc(p.fid)+'\',this.parentNode)" aria-label="Beğen ve tepki ver">'+lkVisual+(lkN?'<span>'+lkN+'</span>':'')+'</button>'
+    +'</span>'
+    +'<button type="button" class="vt-pc-btn'+(cmN?'':' icon-only')+'" onclick="window.vtOpenComments(\''+_esc(p.fid)+'\')" aria-label="Yorumlar">'+_ic('i-comment',19)+(cmN?'<span>'+cmN+'</span>':'')+'</button>'
+    +'<button type="button" class="vt-pc-btn icon-only" onclick="window.vtPostShare(\''+_esc(p.fid)+'\')" aria-label="Paylaş">'+_ic('i-share-vk',19)+'</button>'
     +'</div>'
-    +'<button type="button" class="vt-pc-btn'+(svOn?' saved':'')+'" onclick="window.vtPostSave(\''+_esc(p.fid)+'\')" aria-label="Kaydet">'+_ic('i-bookmark',19)+'</button>'
+    +'<button type="button" class="vt-pc-btn icon-only'+(svOn?' saved':'')+'" onclick="window.vtPostSave(\''+_esc(p.fid)+'\')" aria-label="Kaydet">'+_ic('i-bookmark',18)+'</button>'
     +'</div></article>';
   }).join('');
   if(window._vtDeepLinkFid&&typeof window.vtTryOpenDeepLinkPost==='function')setTimeout(window.vtTryOpenDeepLinkPost,60);
