@@ -20215,10 +20215,18 @@ html #vtPostFilters.vt-has-thumb > button.on{
   var out={};
   var lk=(p&&p.likes&&typeof p.likes==='object')?p.likes:{};
   var rx=(p&&p.reactions&&typeof p.reactions==='object')?p.reactions:{};
-  Object.keys(lk).forEach(function(k){ if(lk[k]) out[k]='❤️'; });
   Object.keys(rx).forEach(function(k){
    var v=rx[k];
    if(v&&VT_RX_LIST.indexOf(v)>=0) out[k]=v;
+  });
+  Object.keys(lk).forEach(function(k){
+   var lv=lk[k];
+   if(!lv)return;
+   if(typeof lv==='string'&&lv.indexOf('|')>0){
+    var em=lv.split('|')[0];
+    if(VT_RX_LIST.indexOf(em)>=0){ out[k]=em; return; }
+   }
+   if(!out[k]) out[k]='❤️';
   });
   return out;
  }
@@ -20280,22 +20288,18 @@ html #vtPostFilters.vt-has-thumb > button.on{
   var p=POSTS.find(function(x){return x.fid===fid;});
   if(!p){window.vtCloseRxPop();return;}
   var likes=Object.assign({},p.likes||{});
-  var reactions=Object.assign({},p.reactions||{});
   var curMy=_vtRxSummary(p,uid).my;
   if(curMy===emoji){
    delete likes[uid];
-   delete reactions[uid];
   }else{
-   likes[uid]=_myName();
-   reactions[uid]=emoji;
+   likes[uid]=(emoji&&emoji!=='❤️')?(emoji+'|'+_myName()):_myName();
   }
   p.likes=likes;
-  p.reactions=reactions;
   window.vtCloseRxPop();
   renderAll();
   var btn=document.querySelector('.vt-pc-rx-wrap[data-rx-fid="'+fid+'"] .vt-pc-btn');
   if(btn){btn.classList.remove('rx-pop');void btn.offsetWidth;btn.classList.add('rx-pop');}
-  firebase.firestore().collection('posts').doc(fid).update({likes:likes,reactions:reactions}).catch(function(){_toast('Tepki kaydedilemedi.');});
+  firebase.firestore().collection('posts').doc(fid).update({likes:likes}).catch(function(){_toast('Tepki kaydedilemedi.');});
  };
 
  window.vtPostLike=function(fid,ev){
