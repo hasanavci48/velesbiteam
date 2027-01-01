@@ -159,9 +159,15 @@
   /* Overlays */
   .overlay {
     position: absolute; inset: 0; z-index: 30;
-    display: flex; align-items: center; justify-content: center; padding: 14px;
-    background: rgba(5, 14, 9, 0.72);
+    display: flex; align-items: flex-start; justify-content: center;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
+    padding: 12px 12px max(18px, env(safe-area-inset-bottom));
+    background: rgba(5, 14, 9, 0.76);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  }
+  .overlay .card {
+    margin: auto;
+    touch-action: pan-y;
   }
   .overlay.hidden { display: none; }
   .card {
@@ -267,6 +273,26 @@
     white-space: nowrap;
   }
   .toast.show { opacity: 1; }
+
+  .kit-btn span:last-child {
+    white-space: nowrap;
+    font-size: 9px;
+    letter-spacing: -0.1px;
+  }
+  @media (max-height: 700px) {
+    .overlay { padding: 8px 10px max(16px, env(safe-area-inset-bottom)); }
+    .card { padding: 12px 12px 12px; }
+    .card-logo { width: 78px; height: 78px; margin-bottom: 4px; }
+    .card h1 { font-size: 20px; margin-bottom: 4px; }
+    .card p { font-size: 12px; margin-bottom: 8px; }
+    .chip-row { gap: 4px; margin-bottom: 8px; }
+    .chip { font-size: 10px; padding: 3px 7px; }
+    .kit-ring { width: 42px !important; height: 42px !important; }
+    .kit-row { margin-bottom: 8px; gap: 4px; }
+    .stage-grid { gap: 5px; margin-bottom: 8px; }
+    .stage-btn { padding: 6px 4px; }
+    .cta { padding: 11px 14px; font-size: 14.5px; margin-bottom: 0; }
+  }
 </style>
 </head>
 <body>
