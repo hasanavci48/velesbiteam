@@ -1206,6 +1206,26 @@ html:root[data-fan="1"] #bell .nd{border-color:rgba(26,18,21,.9)}
 .sb-pad span{font-size:23px}
 #vgame{position:fixed;inset:0;z-index:96;background:radial-gradient(circle at 50% 0%,var(--gc) 0%,var(--hd) 68%);color:#fff;display:none;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
 #vgame.on{display:flex}
+#vgame:has(#vgOv.on) .vg-brand .vg-logo{opacity:0;width:0;min-width:0;margin:0;padding:0;pointer-events:none;overflow:hidden}
+#vgame .vg-bike-wrap{max-width:352px;margin:4px 0 8px}
+#vgame .vg-bike-pick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%;max-width:348px;margin:0 auto}
+#vgame .vg-bike-opt{flex-direction:column;gap:4px;padding:2px 0;border:0;background:transparent;box-shadow:none;color:rgba(255,255,255,.72);font:800 9.5px/1.1 inherit}
+#vgame .vg-bike-opt .vg-bk-ring{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:3px;border:2px solid rgba(255,255,255,.22);background:rgba(10,24,18,.68);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+#vgame .vg-bike-opt img{width:100%;height:100%;object-fit:contain;border-radius:50%;filter:drop-shadow(0 2px 5px rgba(0,0,0,.45))}
+#vgame .vg-bike-opt b{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;letter-spacing:-.1px}
+#vgame .vg-bike-opt.on{background:transparent;border:0;box-shadow:none;color:#fff}
+#vgame .vg-bike-opt.on .vg-bk-ring{transform:scale(1.1);border-width:2.5px}
+#vgame #vgBkN.on .vg-bk-ring{border-color:#f59a1b;box-shadow:0 0 14px rgba(245,154,27,.55)}
+#vgame #vgBkF.on .vg-bk-ring{border-color:#fdb912;box-shadow:0 0 14px rgba(239,68,68,.55)}
+#vgame #vgBkTR.on .vg-bk-ring{border-color:#ef4444;box-shadow:0 0 14px rgba(239,68,68,.6)}
+#vgame #vgBkBJK.on .vg-bk-ring{border-color:#f8fafc;box-shadow:0 0 14px rgba(248,250,252,.45)}
+#vgame #vgBkFB.on .vg-bk-ring{border-color:#facc15;box-shadow:0 0 14px rgba(59,130,246,.6)}
+.vg-best-pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 8px;padding:4px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:rgba(255,255,255,.92);font:800 11.5px/1.2 inherit;letter-spacing:.2px}
+.vg-best-pill.rec{border-color:#f59a1b;background:rgba(245,154,27,.22);color:#ffd580;box-shadow:0 0 14px rgba(245,154,27,.35)}
+#vgame .vg-pick-grid button{border-radius:12px;transition:color .16s,transform .14s,background .16s}
+#vgame .vg-pick-grid button.on{background:color-mix(in srgb,var(--vg-ac) 16%,transparent)}
+#vgame .vg-tap-hint{margin-bottom:10px}
+
 .vg-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:linear-gradient(180deg,color-mix(in srgb,var(--hd) 96%,#000),color-mix(in srgb,var(--gc) 92%,#000));border-bottom:1.5px solid color-mix(in srgb,var(--o) 34%,transparent);z-index:2}
 .vg-brand{display:flex;align-items:center;gap:8px;min-width:0}
 .vg-logo{height:32px;width:auto;flex:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
@@ -3488,24 +3508,25 @@ OneSignalDeferred.push(async function(OneSignal) {
   <canvas id="vgCvs"></canvas>
   <div class="vg-snpad" id="vgSnPad" aria-label="Yön Tuşları"><button type="button" class="sn-u" onpointerdown="event.preventDefault();vgSnSteer(0,-1)" aria-label="Yukarı">▲</button><button type="button" class="sn-l" onpointerdown="event.preventDefault();vgSnSteer(-1,0)" aria-label="Sol">◀</button><button type="button" class="sn-d" onpointerdown="event.preventDefault();vgSnSteer(0,1)" aria-label="Aşağı">▼</button><button type="button" class="sn-r" onpointerdown="event.preventDefault();vgSnSteer(1,0)" aria-label="Sağ">▶</button></div>
   <img id="vgRearImg" hidden alt="" data-vbt-media="vg_rear">
-  <div class="vg-ov on" id="vgOv" onclick="if(!event.target.closest('#vgPickGrid,.vg-sig,#vgBikePick')&&Date.now()-(window._vgOpenTs||0)>350)vgStart()">
+  <div class="vg-ov on" id="vgOv">
    <img class="vg-ov-logo" data-lg alt="VELESBITEAM">
    <div class="vg-ov-mid">
     <span class="vg-rec" id="vgTag">TEKERLEK OYUNU</span>
     <h3 id="vgOvTitle">Tek Teker</h3>
     <p id="vgOvDesc">Ekrana basılı tutarak ön tekeri kaldır, bırakarak indir. Yeşil ve altın bölgede kalıp en uzun mesafeyi yap!</p>
-    <button type="button" class="vg-tap-hint" id="vgPlayBtn" onclick="vgStart()"><span class="vg-play-dot"><svg class="ic" aria-hidden="true"><use href="#i-rad-play"/></svg></span><span>Başlat</span></button>
     <div class="vg-bike-wrap" id="vgBikeWrap">
      <div class="vg-bike-lbl">Bisiklet &amp; Maskot Seç</div>
      <div class="vg-bike-pick" id="vgBikePick">
-      <button type="button" class="vg-bike-opt on" id="vgBkN" onclick="event.stopPropagation();vgSetBike('n')"><img alt=""><span>Klasik</span></button>
-      <button type="button" class="vg-bike-opt" id="vgBkF" onclick="event.stopPropagation();vgSetBike('f')"><img alt=""><span>Sarı-Kırmızı</span></button>
-      <button type="button" class="vg-bike-opt" id="vgBkTR" onclick="event.stopPropagation();vgSetBike('tr')"><img alt=""><span>Kırmızı-Beyaz</span></button>
-      <button type="button" class="vg-bike-opt" id="vgBkBJK" onclick="event.stopPropagation();vgSetBike('bjk')"><img alt=""><span>Siyah-Beyaz</span></button>
-      <button type="button" class="vg-bike-opt" id="vgBkFB" onclick="event.stopPropagation();vgSetBike('fb')"><img alt=""><span>Sarı-Lacivert</span></button>
+      <button type="button" class="vg-bike-opt on" id="vgBkN" onclick="event.stopPropagation();vgSetBike('n')"><span class="vg-bk-ring"><img alt="Klasik"></span><b>Klasik</b></button>
+      <button type="button" class="vg-bike-opt" id="vgBkF" onclick="event.stopPropagation();vgSetBike('f')"><span class="vg-bk-ring"><img alt="Sarı-Kırmızı"></span><b>Sarı-Kır</b></button>
+      <button type="button" class="vg-bike-opt" id="vgBkTR" onclick="event.stopPropagation();vgSetBike('tr')"><span class="vg-bk-ring"><img alt="Kırmızı-Beyaz"></span><b>Kır-Beyaz</b></button>
+      <button type="button" class="vg-bike-opt" id="vgBkBJK" onclick="event.stopPropagation();vgSetBike('bjk')"><span class="vg-bk-ring"><img alt="Siyah-Beyaz"></span><b>Siy-Beyaz</b></button>
+      <button type="button" class="vg-bike-opt" id="vgBkFB" onclick="event.stopPropagation();vgSetBike('fb')"><span class="vg-bk-ring"><img alt="Sarı-Lacivert"></span><b>Sarı-Lac</b></button>
      </div>
     </div>
-    <div class="vg-pick-lbl">Oyun Seç · Çift Dokun Başlat</div>
+    <div class="vg-best-pill" id="vgBestPill">Rekor: 0.0 m</div>
+    <button type="button" class="vg-tap-hint" id="vgPlayBtn" onclick="event.stopPropagation();vgStart()"><span class="vg-play-dot"><svg class="ic" aria-hidden="true"><use href="#i-rad-play"/></svg></span><span>Başlat</span></button>
+    <div class="vg-pick-lbl">Oyun Seç</div>
     <div class="vg-pick-grid" id="vgPickGrid">
      <button type="button" id="vgTabW" class="on" onclick="vgPickOrStart('wheelie')"><svg class="ic"><use href="#i-vg-wheelie-f"/></svg><b>Tek Teker</b></button>
      <button type="button" id="vgTabS" onclick="vgPickOrStart('sprint')"><svg class="ic"><use href="#i-vg-sprint"/></svg><b>Engel</b></button>
@@ -10336,6 +10357,12 @@ function vgSyncModeUi(){
  document.getElementById('vgPlayBtn').innerHTML='<span class="vg-play-dot"><svg class="ic" aria-hidden="true"><use href="#i-rad-play"/></svg></span><span>Başlat</span>';
  vgSyncSnPad();
 }
+function vgSyncBestPill(){
+ var bp=document.getElementById('vgBestPill'),bsEl=document.getElementById('vgBest');
+ if(bp){bp.classList.remove('rec');bp.textContent=bsEl?bsEl.textContent:'';}
+ var pb=document.getElementById('vgPlayBtn');
+ if(pb)pb.innerHTML='<span class="vg-play-dot"><svg class="ic" aria-hidden="true"><use href="#i-rad-play"/></svg></span><span>Başlat</span>';
+}
 function vgResetState(){
  VG.ang=0;VG.vel=0;VG.lifted=false;VG.dist=0;VG.py=(VG.mode==='ramp'?28:0);VG.pvy=0;VG.jumps=0;VG.flip=0;VG.score=0;
  VG.lane=1;VG.laneX=1;VG.laneLean=0;VG.laneZ=0;VG.dhX=0;VG.dhVx=0;VG.dhLean=0;VG.dhDir=0;VG.dhZ=0;VG.dhBoost=0;VG.ramps=[{x:-0.05,w:0.65,y:28,sw0:0.45,sw1:0.75},{x:0.74,w:0.38,y:44,sw0:0.25,sw1:0.55}];VG.rmCombo=1;VG.rmMsg='';VG.rmMsgT=0;VG.snBody=[{x:7,y:9},{x:6,y:9},{x:5,y:9}];VG.snDir={x:1,y:0};VG.snQueue=[];VG.snFood={x:11,y:9};VG.snBonus=null;VG.snTick=0;VG.snGrow=0;VG.ngBat=100;VG.ngSuper=0;VG.ngMsg='';VG.ngMsgT=0;VG.trMsg='';VG.trMsgT=0;VG.trBoost=0;VG.trWave=0;VG.obs=[];VG.pickups=[];VG.sparks=[];VG.bgX1=0;VG.bgX2=0;VG.dust=[];VG.hazards=[];VG.signs=[];VG.nextHaz=48;VG.nextSign=50;VG.goldTime=0;VG.combo=1;VG.nearLow=false;VG.magnetT=0;VG.gyroT=0;VG.windDir=0;VG.windT=0;VG.nextWind=220;VG.slope=0;VG.whMsg='';VG.whMsgT=0;VG.warnCooldown=0;VG.recPassed=false;
@@ -10434,13 +10461,13 @@ function vgToggleFloat(){
  window.addEventListener('resize',function(){if(hb.classList.contains('on'))vgPlaceFloatHub()});
 })();
 
-function vgPickOrStart(m){if(VG.mode===m){vgStart();return;}vgSetMode(m);}
+function vgPickOrStart(m){if(VG.mode===m)return;vgSetMode(m);}
 function vgSetMode(m){
  VG.mode=(m==='sprint'||m==='lane'||m==='downhill'||m==='ramp'||m==='night'||m==='traffic'||m==='snake')?m:'wheelie';
  VG.run=false;VG.hold=false;
  if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null}
  vgResetState();
- vgSyncModeUi();
+ vgSyncModeUi();if(typeof vgSyncBestPill==='function')vgSyncBestPill();
  var ov=document.getElementById('vgOv');if(ov)ov.classList.add('on');
  vgDraw();
 }
@@ -10454,7 +10481,7 @@ function openWheelieGame(mode){
  g.classList.add('on');
  if(typeof window.vfxClear==='function')window.vfxClear();
  vgResize();
- vgSyncModeUi();
+ vgSyncModeUi();if(typeof vgSyncBestPill==='function')vgSyncBestPill();
  if(ov)ov.classList.add('on');
  vgDraw();
  if(typeof vgSyncFloatHub==='function')vgSyncFloatHub();
@@ -10471,6 +10498,7 @@ function vgOpenKask(){
  window.location.href='./kask.html';
 }
 function vgStart(){
+ if(Date.now()-(window._vgOverTs||0)<600)return;
  var ov=document.getElementById('vgOv');if(ov)ov.classList.remove('on');
  vgResetState();
  VG.run=true;VG.hold=false;vgSyncSnPad();VG.ang=VG.mode==='wheelie'?2:0;
@@ -10537,6 +10565,9 @@ function vgEnd(reason){
  if(typeof VIBON==='undefined'||VIBON)try{navigator.vibrate&&navigator.vibrate(isRec?[20,40,30]:35)}catch(x){}
  document.getElementById('vgTag').textContent=isRec?'🏆 YENİ REKOR!':'TUR BİTTİ';
  document.getElementById('vgOvDesc').textContent=reason;
+ window._vgOverTs=Date.now();
+ var bp=document.getElementById('vgBestPill'),bsEl=document.getElementById('vgBest');
+ if(bp){bp.classList.toggle('rec',!!isRec);bp.textContent=isRec?'★ YENİ REKOR! · '+(bsEl?bsEl.textContent.replace('Rekor: ',''):''):(bsEl?bsEl.textContent:'');}
  document.getElementById('vgPlayBtn').innerHTML='<span class="vg-play-dot"><svg class="ic" aria-hidden="true"><use href="#i-rad-play"/></svg></span><span>Tekrar Oyna</span>';
  document.getElementById('vgOv').classList.add('on');
  vgDraw();
