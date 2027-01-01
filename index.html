@@ -6576,7 +6576,7 @@ document.addEventListener('click',function(e){
  var bdd=document.getElementById('pbloodDd');
  if(bdd&&bdd.classList.contains('on')&&!e.target.closest('.city-wrap'))bdd.classList.remove('on');
 });
-function loadProfileForm(){if(profile.name&&!profile.first&&!profile.last){var nameParts=profile.name.split(' ');profile.first=nameParts.shift()||'';profile.last=nameParts.join(' ')}var ids={pmail:'email',pn:'first',ps:'last',pphone:'phone',pcity:'city',pclub:'club',pinstagram:'instagram',pblood:'blood',psize:'size',pice:'ice',pbio:'bio'};var _pr=document.getElementById('prace');if(_pr)_pr.value=getRaceNo();Object.keys(ids).forEach(function(id){var el=document.getElementById(id);if(el)el.value=profile[ids[id]]|| (id==='pclub'?'velesbiteam':'')});if(profile.avatar){var im=document.getElementById('avi');im.src=profile.avatar;im.style.display='block';document.getElementById('avp').style.display='none'}}
+function loadProfileForm(){var _fl=((profile.first||'')+' '+(profile.last||'')).trim();if(profile.name&&(!_fl||_fl!==String(profile.name).trim())){var nameParts=String(profile.name).trim().split(/\s+/);profile.first=nameParts.shift()||'';profile.last=nameParts.join(' ')}var ids={pmail:'email',pn:'first',ps:'last',pphone:'phone',pcity:'city',pclub:'club',pinstagram:'instagram',pblood:'blood',psize:'size',pice:'ice',pbio:'bio'};var _pr=document.getElementById('prace');if(_pr)_pr.value=getRaceNo();Object.keys(ids).forEach(function(id){var el=document.getElementById(id);if(el)el.value=profile[ids[id]]|| (id==='pclub'?'velesbiteam':'')});var _im=document.getElementById('avi'),_ap=document.getElementById('avp');if(profile.avatar){if(_im){_im.src=profile.avatar;_im.style.display='block'}if(_ap)_ap.style.display='none'}else{if(_im){_im.removeAttribute('src');_im.style.display='none'}if(_ap)_ap.style.display=''}}
 function vtClearValErr(scopeId){
  var sc=document.getElementById(scopeId);if(!sc)return;
  sc.querySelectorAll('.vt-err-field').forEach(function(el){el.classList.remove('vt-err-field')});
@@ -13361,24 +13361,251 @@ function openBioPinSetup(){
   }
  }
 
+ window._vtCloudLoadedUid = window._vtCloudLoadedUid || '';
+ window._vtCloudKnownKm = window._vtCloudKnownKm || {};
+
+ window.vtSaveUidVault = function(uid) {
+  if (!uid) return;
+  try {
+   if (profile && typeof profile === 'object') localStorage.setItem('vp_' + uid, JSON.stringify(profile));
+   if (typeof RD !== 'undefined' && Array.isArray(RD)) localStorage.setItem('vr_' + uid, JSON.stringify(RD));
+   if (typeof GR !== 'undefined' && Array.isArray(GR)) localStorage.setItem('vg_' + uid, JSON.stringify(GR));
+  } catch (e) {}
+ };
+
+ window.vtCompactRidesForCloud = function(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.slice(-300).map(function(r) {
+   if (!r || typeof r !== 'object') return null;
+   var o = { d: String(r.d || ''), km: Math.round((Number(r.km) || 0) * 10) / 10 };
+   if (Number(r.min) > 0) o.min = Math.round(Number(r.min) * 10) / 10;
+   if (r.n) o.n = String(r.n).slice(0, 120);
+   if (r.p) o.p = String(r.p).slice(0, 220);
+   if (r.gps) o.gps = 1;
+   return o;
+  }).filter(Boolean);
+ };
+
+ window.vtCompactGarageForCloud = function(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.slice(0, 30).map(function(g) {
+   if (!g || typeof g !== 'object') return null;
+   var o = {
+    n: String(g.n || '').slice(0, 60),
+    t: Number(g.t) || 0,
+    d: String(g.d || ''),
+    m: Number(g.m) || 0,
+    kl: Number(g.kl) || 300,
+    kmSince: Math.round((Number(g.kmSince) || 0) * 10) / 10
+   };
+   if (Array.isArray(g.history)) o.history = g.history.slice(-20).map(String);
+   if (typeof g.photo === 'string' && g.photo.indexOf('data:image') === 0 && g.photo.length <= 60000) {
+    o.photo = g.photo;
+   }
+   return o;
+  }).filter(Boolean);
+ };
+
+ var _vtRgTimer = null;
+ window.vtScheduleRidesGarageSync = function(forceEmpty) {
+  if (!fbReady || !fbAuth || !fbAuth.currentUser || !fbDb) return;
+  var uid = fbAuth.currentUser.uid;
+  if (window._vtCloudLoadedUid !== uid) return;
+  window.vtSaveUidVault(uid);
+  if (_vtRgTimer) clearTimeout(_vtRgTimer);
+  _vtRgTimer = setTimeout(function() {
+   if (!fbAuth || !fbAuth.currentUser || fbAuth.currentUser.uid !== uid) return;
+   if (window._vtCloudLoadedUid !== uid) return;
+   var ridesSafe = window.vtCompactRidesForCloud(typeof RD !== 'undefined' ? RD : []);
+   var garageSafe = window.vtCompactGarageForCloud(typeof GR !== 'undefined' ? GR : []);
+   var curWk = (typeof wkKm === 'function') ? (Math.round(wkKm() * 10) / 10) : 0;
+   var curTot = (typeof ctot === 'function') ? (Math.round(ctot() * 10) / 10) : 0;
+   var payload = {
+    uid: uid,
+    ridesData: ridesSafe,
+    garageData: garageSafe,
+    ridesCount: ridesSafe.length,
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+   };
+   var known = window._vtCloudKnownKm && window._vtCloudKnownKm[uid];
+   if (forceEmpty || ridesSafe.length > 0 || !known || (known.tot === 0 && known.wk === 0)) {
+    payload.wkKm = curWk;
+    payload.totalKm = curTot;
+    if (known) { known.wk = curWk; known.tot = curTot; }
+   }
+   fbDb.collection('users').doc(uid).set(payload, { merge: true }).catch(function(){});
+  }, 550);
+ };
+
+ window.vtLoadUidVault = function(uid) {
+  if (!uid) return false;
+  var found = false;
+  try {
+   var vpRaw = localStorage.getItem('vp_' + uid);
+   var vrRaw = localStorage.getItem('vr_' + uid);
+   var vgRaw = localStorage.getItem('vg_' + uid);
+   if (vpRaw) {
+    var vpObj = JSON.parse(vpRaw);
+    if (vpObj && typeof vpObj === 'object') { profile = vpObj; found = true; localStorage.setItem('vp', vpRaw); }
+   }
+   if (vrRaw) {
+    var vrArr = JSON.parse(vrRaw);
+    if (Array.isArray(vrArr)) { if (typeof RD !== 'undefined') RD = vrArr; found = true; localStorage.setItem('vr', vrRaw); }
+   }
+   if (vgRaw) {
+    var vgArr = JSON.parse(vgRaw);
+    if (Array.isArray(vgArr)) { if (typeof GR !== 'undefined') GR = vgArr; found = true; localStorage.setItem('vg', vgRaw); }
+   }
+  } catch (e) {}
+  return found;
+ };
+
+ window.vtResetLocalSessionState = function(keepEmail) {
+  var saveUid = window._vtCloudLoadedUid || (profile && profile.uid) || '';
+  if (!saveUid) {
+   try { saveUid = localStorage.getItem('v_last_uid') || ''; } catch (e) {}
+  }
+  if (saveUid) window.vtSaveUidVault(saveUid);
+  try {
+   localStorage.removeItem('vp');
+   localStorage.removeItem('vr');
+   localStorage.removeItem('vg');
+   localStorage.removeItem('v_last_uid');
+  } catch (e) {}
+  if (_vtRgTimer) { clearTimeout(_vtRgTimer); _vtRgTimer = null; }
+  window._vtCloudLoadedUid = '';
+  profile = {
+   id: memberId, uid: '', raceNo: '', name: '', first: '', last: '',
+   email: keepEmail || '', phone: '', city: '', bio: '', club: 'velesbiteam',
+   instagram: '', blood: '', size: '', ice: '', avatar: '', links: {}
+  };
+  nm = '';
+  if (typeof RD !== 'undefined') RD = [];
+  if (typeof GR !== 'undefined') GR = [];
+  var _im = document.getElementById('avi'), _ap = document.getElementById('avp');
+  if (_im) { _im.removeAttribute('src'); _im.style.display = 'none'; }
+  if (_ap) _ap.style.display = '';
+  try { if (typeof loadProfileForm === 'function') loadProfileForm(); } catch (e) {}
+  try { if (typeof renderRides === 'function') renderRides(); } catch (e) {}
+  try { if (typeof renderGarage === 'function') renderGarage(); } catch (e) {}
+  try { if (typeof renderProfHub === 'function') renderProfHub(); } catch (e) {}
+ };
+
+ window.vtApplyCloudUserDoc = function(uid, user, d, emailFallback) {
+  d = (d && typeof d === 'object') ? d : {};
+  var prevUid = '';
+  try { prevUid = localStorage.getItem('v_last_uid') || ''; } catch (e) {}
+  var switched = (prevUid && prevUid !== uid) || (profile && profile.uid && profile.uid !== uid);
+  var restored = false;
+  if (switched) {
+   window.vtResetLocalSessionState((user && user.email) || emailFallback || '');
+   restored = window.vtLoadUidVault(uid);
+  } else if (!prevUid) {
+   restored = window.vtLoadUidVault(uid);
+  }
+  try { localStorage.setItem('v_last_uid', uid); } catch (e) {}
+  window._vtCloudKnownKm[uid] = {
+   wk: Math.round((Number(d.wkKm) || 0) * 10) / 10,
+   tot: Math.round((Number(d.totalKm) || 0) * 10) / 10
+  };
+  var resolvedEmail = (user && user.email) || d.email || emailFallback || (profile && profile.email) || '';
+  var cloudName = d.name ? String(d.name).trim() : '';
+  var authName = (user && user.displayName) ? String(user.displayName).trim() : '';
+  var pickedName = (cloudName && cloudName !== 'Üye') ? cloudName : (authName || (cloudName || ''));
+  if (!pickedName && profile && profile.name && (!switched || restored) && profile.name !== 'Üye') {
+   pickedName = String(profile.name).trim();
+  }
+  if (!pickedName && resolvedEmail) {
+   pickedName = resolvedEmail.split('@')[0];
+  }
+  profile.uid = uid;
+  profile.email = resolvedEmail;
+  if (pickedName) {
+   var oldFull = (profile.name || '').trim();
+   profile.name = pickedName;
+   if (oldFull !== pickedName) {
+    var parts = pickedName.split(/\s+/);
+    profile.first = parts.shift() || '';
+    profile.last = parts.join(' ');
+   }
+  }
+  if (d.raceNo) profile.raceNo = String(d.raceNo);
+  if (typeof d.phone === 'string' && d.phone) profile.phone = d.phone;
+  if (typeof d.city === 'string') profile.city = d.city;
+  if (typeof d.bio === 'string') profile.bio = d.bio;
+  if (typeof d.avatar === 'string') {
+   profile.avatar = d.avatar;
+  } else if (switched && !restored) {
+   profile.avatar = '';
+  }
+  var needInitialCloudPush = false;
+  if (typeof RD !== 'undefined') {
+   if (Array.isArray(d.ridesData) && d.ridesData.length > 0) {
+    RD = d.ridesData.map(function(r) { return Object.assign({}, r); });
+    try { localStorage.setItem('vr', JSON.stringify(RD)); } catch (e) {}
+   } else if (Array.isArray(d.ridesData) && d.ridesData.length === 0 && (switched || !RD.length)) {
+    RD = [];
+    try { localStorage.setItem('vr', '[]'); } catch (e) {}
+   } else if (!Array.isArray(d.ridesData) && RD.length > 0 && !switched) {
+    needInitialCloudPush = true;
+   }
+  }
+  if (typeof GR !== 'undefined') {
+   if (Array.isArray(d.garageData) && d.garageData.length > 0) {
+    GR = d.garageData.map(function(g) { return Object.assign({}, g); });
+    try { localStorage.setItem('vg', JSON.stringify(GR)); } catch (e) {}
+   } else if (Array.isArray(d.garageData) && d.garageData.length === 0 && (switched || !GR.length)) {
+    GR = [];
+    try { localStorage.setItem('vg', '[]'); } catch (e) {}
+   } else if (!Array.isArray(d.garageData) && GR.length > 0 && !switched) {
+    needInitialCloudPush = true;
+   }
+  }
+  nm = profile.name || nm || '';
+  window._vtCloudLoadedUid = uid;
+  window.vtSaveUidVault(uid);
+  if (needInitialCloudPush && typeof window.vtScheduleRidesGarageSync === 'function') {
+   window.vtScheduleRidesGarageSync(false);
+  }
+  try { if (typeof _origSaveLocalProfile === 'function') _origSaveLocalProfile(); else localStorage.setItem('vp', JSON.stringify(profile)); } catch (e) {}
+  var ln = document.getElementById('loginName');
+  if (ln && profile.name) ln.value = profile.name;
+  try { if (typeof loadProfileForm === 'function') loadProfileForm(); } catch (e) {}
+  try { if (typeof setName === 'function') setName(); } catch (e) {}
+  try { if (typeof renderRides === 'function') renderRides(); } catch (e) {}
+  try { if (typeof renderGarage === 'function') renderGarage(); } catch (e) {}
+  try { if (typeof renderProfHub === 'function') renderProfHub(); } catch (e) {}
+  try { if (typeof renderTop === 'function') renderTop(); } catch (e) {}
+ };
+
  function fbSyncUserDoc() {
   if (!fbReady || !fbAuth.currentUser || !fbDb) return;
   var u = fbAuth.currentUser;
-  var curName = (profile && profile.name) ? String(profile.name).trim() : (nm || 'Üye');
-  var curRace = (typeof getRaceNo === 'function') ? getRaceNo() : '048';
+  if (window._vtCloudLoadedUid !== u.uid) return;
+  window.vtSaveUidVault(u.uid);
+  var curName = (profile && profile.name) ? String(profile.name).trim() : ((u.displayName || '').trim() || (nm || '').trim());
+  var curRace = (typeof getRaceNo === 'function') ? getRaceNo() : (profile && profile.raceNo ? profile.raceNo : '048');
   var curWk = (typeof wkKm === 'function') ? (Math.round(wkKm() * 10) / 10) : 0;
   var curTot = (typeof ctot === 'function') ? (Math.round(ctot() * 10) / 10) : 0;
-  fbDb.collection('users').doc(u.uid).set({
+  var known = window._vtCloudKnownKm && window._vtCloudKnownKm[u.uid];
+  var hasLocalRides = (typeof RD !== 'undefined' && Array.isArray(RD) && RD.length > 0);
+  var payload = {
    uid: u.uid,
-   name: curName.slice(0, 60),
    raceNo: curRace,
-   wkKm: curWk,
-   totalKm: curTot,
    email: u.email || (profile && profile.email) || '',
    phone: (profile && profile.phone) || '',
    emailVerified: !!u.emailVerified,
    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-  }, { merge: true }).catch(function(){});
+  };
+  if (hasLocalRides || !known || (known.tot === 0 && known.wk === 0)) {
+   payload.wkKm = curWk;
+   payload.totalKm = curTot;
+   if (known) { known.wk = curWk; known.tot = curTot; }
+  }
+  if (curName && curName !== 'Üye' && curName !== 'Uye') {
+   payload.name = curName.slice(0, 60);
+  }
+  fbDb.collection('users').doc(u.uid).set(payload, { merge: true }).catch(function(){});
  }
 
  function fbStartSync() {
@@ -13466,10 +13693,24 @@ function openBioPinSetup(){
  }
 
  // Hook saveLocalProfile so name/stats edits sync to cloud
+ var _origSv = window.sv;
+ if (typeof _origSv === 'function') {
+  window.sv = function(k, v) {
+   var ok = _origSv.apply(this, arguments);
+   if (ok && (k === 'vr' || k === 'vg') && fbReady && fbAuth && fbAuth.currentUser && window._vtCloudLoadedUid === fbAuth.currentUser.uid) {
+    if (typeof window.vtScheduleRidesGarageSync === 'function') window.vtScheduleRidesGarageSync(k === 'vr');
+   }
+   return ok;
+  };
+ }
+
  var _origSaveLocalProfile = window.saveLocalProfile;
  window.saveLocalProfile = function() {
   var ok = _origSaveLocalProfile ? _origSaveLocalProfile.apply(this, arguments) : true;
-  if (ok && fbReady && fbAuth && fbAuth.currentUser) fbSyncUserDoc();
+  if (ok && fbReady && fbAuth && fbAuth.currentUser && window._vtCloudLoadedUid === fbAuth.currentUser.uid) {
+   window.vtSaveUidVault(fbAuth.currentUser.uid);
+   fbSyncUserDoc();
+  }
   return ok;
  };
 
@@ -13497,25 +13738,18 @@ function openBioPinSetup(){
    fbBusy = false;
    if (pwEl) pwEl.value = '';
    var u = cred.user;
-   profile.uid = u.uid;
-   profile.email = u.email || email;
    var userDocData = {};
    return fbDb.collection('users').doc(u.uid).get().then(function(doc) {
-    if (doc.exists) {
-     userDocData = doc.data() || {};
-     if (userDocData.name) profile.name = userDocData.name;
-     if (userDocData.raceNo) profile.raceNo = userDocData.raceNo;
-     if (userDocData.phone && !profile.phone) profile.phone = userDocData.phone;
-    } else if (!profile.name) {
-     profile.name = (u.email || email).split('@')[0];
-    }
+    if (doc.exists) userDocData = doc.data() || {};
    }).catch(function(){}).then(function() {
     if (userDocData.blocked === true) {
      try { fbAuth.signOut(); } catch (e) {}
+     window.vtResetLocalSessionState('');
      if (typeof playAuthFx === 'function') playAuthFx('error');
      toast('Hesabınız yönetim tarafından askıya alınmıştır.');
      return;
     }
+    window.vtApplyCloudUserDoc(u.uid, u, userDocData, email);
     var verifiedOk = !!u.emailVerified || userDocData.manualVerified === true;
     if (userDocData.needsVerify === true && !verifiedOk) {
      window.vtOpenVerifyGate(u.email || email);
@@ -13523,9 +13757,6 @@ function openBioPinSetup(){
     }
     if (typeof playAuthFx === 'function') playAuthFx('login');
     memberId = profile.id || memberId;
-    saveLocalProfile();
-    var ln = document.getElementById('loginName');
-    if (ln) ln.value = profile.name || '';
     inApp = true;
     nm = profile.name || '';
     setName();
@@ -13586,13 +13817,13 @@ function openBioPinSetup(){
      return;
     }
     if (fresh.emailVerified || d.manualVerified === true) {
+     window.vtApplyCloudUserDoc(fresh.uid, fresh, d, fresh.email || '');
      fbDb.collection('users').doc(fresh.uid).set({ emailVerified: !!fresh.emailVerified }, { merge: true }).catch(function(){});
      window.vtCloseVerifyGate();
      if (typeof playAuthFx === 'function') playAuthFx('login');
      memberId = profile.id || memberId;
-     saveLocalProfile();
      inApp = true;
-     nm = profile.name || d.name || 'Üye';
+     nm = profile.name || d.name || fresh.displayName || 'Üye';
      setName();
      fbStartSync();
      fbSyncUserDoc();
@@ -13638,19 +13869,30 @@ function openBioPinSetup(){
    fbBusy = false;
    var u = cred.user;
    var rn = genAutoRaceNo();
-   profile = { id: memberId, uid: u.uid, raceNo: rn, name: name, email: email, phone: phone };
-   saveLocalProfile();
+   window.vtResetLocalSessionState(email);
+   var _nParts = name.split(/\s+/);
+   var _nFirst = _nParts.shift() || '', _nLast = _nParts.join(' ');
+   profile = {
+    id: memberId, uid: u.uid, raceNo: rn, name: name,
+    first: _nFirst, last: _nLast, email: email, phone: phone,
+    city: '', bio: '', club: 'velesbiteam', instagram: '', blood: '', size: '', ice: '', avatar: '', links: {}
+   };
+   try { localStorage.setItem('v_last_uid', u.uid); } catch (e) {}
+   try { if (typeof _origSaveLocalProfile === 'function') _origSaveLocalProfile(); else localStorage.setItem('vp', JSON.stringify(profile)); } catch (e) {}
+   nm = name;
    var emEl = document.getElementById('loginEmail'), ln = document.getElementById('loginName');
    if (emEl) emEl.value = email;
    if (ln) ln.value = name;
    if (document.getElementById('regPw')) document.getElementById('regPw').value = '';
-   fbDb.collection('users').doc(u.uid).set({
+   var pAuthUpd = (u && typeof u.updateProfile === 'function') ? u.updateProfile({ displayName: name.slice(0, 60) }).catch(function(){}) : Promise.resolve();
+   var pDocSet = fbDb.collection('users').doc(u.uid).set({
     uid: u.uid, name: name.slice(0, 60), email: email, phone: phone,
-    raceNo: rn, wkKm: 0, totalKm: 0,
+    raceNo: rn, wkKm: 0, totalKm: 0, ridesData: [], garageData: [], ridesCount: 0, avatar: '',
     emailVerified: false, manualVerified: false, needsVerify: true, blocked: false,
     createdAt: Date.now(),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-   }, { merge: true }).then(function(){ vtRegInFlight = false; }).catch(function(){ vtRegInFlight = false; });
+   }, { merge: true }).then(function(){ window._vtCloudLoadedUid = u.uid; }).catch(function(){});
+   Promise.all([pAuthUpd, pDocSet]).then(function(){ vtRegInFlight = false; }).catch(function(){ vtRegInFlight = false; });
    try { u.sendEmailVerification().catch(function(){}); } catch (e) {}
    inApp = false;
    fbStopSync();
@@ -13692,6 +13934,7 @@ function openBioPinSetup(){
  if (logoutBtn) {
   logoutBtn.addEventListener('click', function() {
    fbStopSync();
+   if (typeof window.vtResetLocalSessionState === 'function') window.vtResetLocalSessionState('');
    if (fbReady && fbAuth) fbAuth.signOut().catch(function(){});
   });
  }
@@ -13868,15 +14111,8 @@ function openBioPinSetup(){
  if (fbReady && fbAuth) {
   fbAuth.onAuthStateChanged(function(user) {
    if (user) {
-    profile.uid = user.uid;
-    profile.email = user.email || profile.email || '';
-    if (profile.name) {
-     nm = profile.name;
-     var ln = document.getElementById('loginName');
-     if (ln) ln.value = profile.name;
-    }
     var emEl = document.getElementById('loginEmail');
-    if (emEl && profile.email) emEl.value = profile.email;
+    if (emEl && user.email) emEl.value = user.email;
 
     function vtEnterVerifiedSession() {
      inApp = true;
@@ -13897,20 +14133,15 @@ function openBioPinSetup(){
 
     fbDb.collection('users').doc(user.uid).get().then(function(doc) {
      var d = doc.exists ? (doc.data() || {}) : {};
-     if (doc.exists) {
-      if (d.name) profile.name = d.name;
-      if (d.raceNo) profile.raceNo = d.raceNo;
-      nm = profile.name || nm;
-      saveLocalProfile();
-      setName();
-     }
      if (d.blocked === true) {
       inApp = false;
       fbStopSync();
+      if (typeof window.vtResetLocalSessionState === 'function') window.vtResetLocalSessionState('');
       try { fbAuth.signOut(); } catch (e) {}
       toast('Hesabınız yönetim tarafından askıya alınmıştır.');
       return;
      }
+     window.vtApplyCloudUserDoc(user.uid, user, d, user.email || '');
      var verifiedOk = !!user.emailVerified || d.manualVerified === true;
      if ((d.needsVerify === true && !verifiedOk) || (vtRegInFlight && !verifiedOk)) {
       inApp = false;
@@ -13926,9 +14157,14 @@ function openBioPinSetup(){
       if (typeof window.vtOpenVerifyGate === 'function') window.vtOpenVerifyGate(user.email || profile.email);
       return;
      }
+     if (user.displayName && (!profile.name || profile.name === 'Üye')) {
+      profile.name = user.displayName;
+      nm = user.displayName;
+     }
      vtEnterVerifiedSession();
     });
    } else {
+    window._vtCloudLoadedUid = '';
     fbStopSync();
     FB_TOP = [];
    }
@@ -14810,28 +15046,36 @@ function openBioPinSetup(){
  function syncRichPublicProfile() {
   if (!ppDb || !ppAuth || !ppAuth.currentUser) return;
   var u = ppAuth.currentUser;
-  var curName = (profile && profile.name) ? String(profile.name).trim() : (nm || 'Üye');
+  if (window._vtCloudLoadedUid !== u.uid) return;
+  var curName = (profile && profile.name) ? String(profile.name).trim() : ((u.displayName || '').trim() || (nm || '').trim());
+  if (typeof window.vtSaveUidVault === 'function') window.vtSaveUidVault(u.uid);
   var curWk = (typeof wkKm === 'function') ? (Math.round(wkKm() * 10) / 10) : 0;
   var curTot = (typeof ctot === 'function') ? (Math.round(ctot() * 10) / 10) : 0;
   var curCnt = (typeof RD !== 'undefined' && Array.isArray(RD)) ? RD.length : 0;
+  var known = window._vtCloudKnownKm && window._vtCloudKnownKm[u.uid];
   var curCity = (profile && profile.city) ? String(profile.city).trim().slice(0, 40) : '';
   var curBio = (profile && profile.bio) ? String(profile.bio).trim().slice(0, 140) : '';
   var curBike = getPrimaryBikeName();
   var curLinks = getSafePublicLinks();
-  compressAvatarSmall(profile && profile.avatar ? profile.avatar : '').then(function(av) {
+  var rawAv = (profile && typeof profile.avatar === 'string') ? profile.avatar : '';
+  compressAvatarSmall(rawAv).then(function(av) {
    var payload = {
     uid: u.uid,
-    name: curName.slice(0, 60),
-    wkKm: curWk,
-    totalKm: curTot,
-    ridesCount: curCnt,
     city: curCity,
     bio: curBio,
     bike: curBike,
     links: curLinks,
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
    };
-   if (av) payload.avatar = av;
+   if (curCnt > 0 || !known || (known.tot === 0 && known.wk === 0)) {
+    payload.wkKm = curWk;
+    payload.totalKm = curTot;
+    payload.ridesCount = curCnt;
+   }
+   if (curName && curName !== 'Üye' && curName !== 'Uye') {
+    payload.name = curName.slice(0, 60);
+   }
+   payload.avatar = av ? av : '';
    ppDb.collection('users').doc(u.uid).set(payload, { merge: true }).catch(function(){});
   });
  }
@@ -15695,12 +15939,17 @@ function togglePwVis(inputId, btn) {
     if (typeof saveLocalProfile === 'function') saveLocalProfile();
     if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser && firebase.firestore) {
      var u = firebase.auth().currentUser;
-     firebase.firestore().collection('users').doc(u.uid).set({
-      name: (profile && profile.name ? String(profile.name).trim() : (nm || 'Üye')).slice(0, 60),
-      city: (profile && profile.city ? String(profile.city).trim() : '').slice(0, 40),
-      bio: (profile && profile.bio ? String(profile.bio).trim() : '').slice(0, 140),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-     }, { merge: true }).catch(function(){});
+     if (window._vtCloudLoadedUid === u.uid) {
+      var _spName = (profile && profile.name ? String(profile.name).trim() : ((u.displayName || '').trim() || (nm || '').trim()));
+      var _spUpd = {
+       city: (profile && profile.city ? String(profile.city).trim() : '').slice(0, 40),
+       bio: (profile && profile.bio ? String(profile.bio).trim() : '').slice(0, 140),
+       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (_spName && _spName !== 'Üye' && _spName !== 'Uye') _spUpd.name = _spName.slice(0, 60);
+      if (_spUpd.name && typeof u.updateProfile === 'function') u.updateProfile({ displayName: _spUpd.name }).catch(function(){});
+      firebase.firestore().collection('users').doc(u.uid).set(_spUpd, { merge: true }).catch(function(){});
+     }
     }
    } catch (e) {}
    return res;
