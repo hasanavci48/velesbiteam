@@ -342,7 +342,8 @@
           <div class="stat-box"><span>Rekor</span><b id="clrBest">0</b></div>
         </div>
         <button class="cta" id="nextStageBtn">Sonraki Etap</button>
-        <button class="cta-sec" id="clearWaBtn" style="margin-bottom:8px;border-color:rgba(37,211,102,0.55);color:#7ef7a8;">💬 WhatsApp’ta Paylaş</button>
+        <button class="cta-sec" id="clearWaBtn" style="margin-bottom:8px;border-color:rgba(37,211,102,0.55);color:#7ef7a8;">💬 WhatsApp’ta Meydan Oku</button>
+        <button class="cta-sec" id="clearCardBtn" style="margin-bottom:8px;border-color:rgba(245,154,27,0.55);color:#ffd580;">🖼️ PNG Skor Kartı</button>
         <button class="cta-sec" id="clearMenuBtn">Etap Seçimi</button>
       </div>
     </div>
@@ -359,7 +360,8 @@
           <div class="stat-box"><span>Rekor</span><b id="ovrBest">0</b></div>
         </div>
         <button class="cta" id="retryBtn">Tekrar Oyna</button>
-        <button class="cta-sec" id="overWaBtn" style="margin-bottom:8px;border-color:rgba(37,211,102,0.55);color:#7ef7a8;">💬 WhatsApp’ta Paylaş</button>
+        <button class="cta-sec" id="overWaBtn" style="margin-bottom:8px;border-color:rgba(37,211,102,0.55);color:#7ef7a8;">💬 WhatsApp’ta Meydan Oku</button>
+        <button class="cta-sec" id="overCardBtn" style="margin-bottom:8px;border-color:rgba(245,154,27,0.55);color:#ffd580;">🖼️ PNG Skor Kartı</button>
         <button class="cta-sec" id="overMenuBtn">Etap Seçimi</button>
       </div>
     </div>
@@ -1102,13 +1104,120 @@
   });
   
   function shareWa() {
-    const st = curStage ? curStage.name : "Çamlık";
+    const st = curStage ? curStage.name : "Çamlık Parkuru";
     const stars = "★".repeat(stageStars[stageIdx] || 0);
-    const txt = `VELESBITEAM Pedal Turu — ${st} etabında ${fmtNum(score)} puan yaptım! ${stars} (Rekor: ${fmtNum(bestScore)})\nSen de oyna: https://hasanavci48.github.io/velesbiteam/pedal.html`;
-    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+    const txt = `🚴 VELESBITEAM Pedal Turu — ${st} (${stageIdx + 1}. etap) ${fmtNum(score)} puan yaptım! ${stars} (Rekorum: ${fmtNum(bestScore)}) Geçebilir misin? 👉 https://hasanavci48.github.io/velesbiteam-site/`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank", "noopener,noreferrer");
   }
   document.getElementById("clearWaBtn").addEventListener("click", shareWa);
   document.getElementById("overWaBtn").addEventListener("click", shareWa);
+
+  function shareScoreCard() {
+    const card = document.createElement("canvas");
+    card.width = 720;
+    card.height = 900;
+    const c = card.getContext("2d");
+
+    const bg = c.createLinearGradient(0, 0, 0, 900);
+    bg.addColorStop(0, "#123424");
+    bg.addColorStop(0.55, "#0b2217");
+    bg.addColorStop(1, "#07120c");
+    c.fillStyle = bg;
+    c.fillRect(0, 0, 720, 900);
+
+    c.strokeStyle = "rgba(245, 154, 27, 0.72)";
+    c.lineWidth = 6;
+    c.beginPath();
+    c.roundRect(22, 22, 676, 856, 30);
+    c.stroke();
+
+    if (logoImg.complete && logoImg.naturalWidth > 0) {
+      c.drawImage(logoImg, 270, 56, 180, 180);
+    }
+
+    c.textAlign = "center";
+    c.fillStyle = "#f59a1b";
+    c.font = '900 44px "Trebuchet MS", sans-serif';
+    c.fillText("VELESBITEAM", 360, 286);
+    c.fillStyle = "#f3f7f4";
+    c.font = '800 28px "Trebuchet MS", sans-serif';
+    c.fillText("PEDAL TURU SKOR KARTI", 360, 326);
+
+    const stName = curStage ? curStage.name : "Çamlık Parkuru";
+    const stars = "★".repeat(stageStars[stageIdx] || 0) + "☆".repeat(3 - (stageStars[stageIdx] || 0));
+    c.fillStyle = "rgba(31, 77, 54, 0.85)";
+    c.beginPath();
+    c.roundRect(120, 352, 480, 52, 26);
+    c.fill();
+    c.strokeStyle = "rgba(245, 154, 27, 0.55)";
+    c.lineWidth = 2;
+    c.stroke();
+    c.fillStyle = "#ffd580";
+    c.font = '800 22px "Trebuchet MS", sans-serif';
+    c.fillText(`${stageIdx + 1}. Etap · ${stName}  ${stars}`, 360, 386);
+
+    // Active mascot
+    const mImg = getActiveMascotImg();
+    if (mImg && mImg.complete && mImg.naturalWidth > 0) {
+      const mh = 190, mw = mh * (159 / 220);
+      c.drawImage(mImg, 360 - mw / 2, 422, mw, mh);
+    }
+
+    // Score boxes
+    const boxes = [
+      { label: "SKOR", val: fmtNum(score), x: 64, hl: true },
+      { label: "RUBLE", val: fmtNum(coins), x: 268, hl: false },
+      { label: "REKOR", val: fmtNum(bestScore), x: 472, hl: false }
+    ];
+    for (const bx of boxes) {
+      c.fillStyle = bx.hl ? "rgba(245, 154, 27, 0.2)" : "rgba(255, 255, 255, 0.06)";
+      c.beginPath();
+      c.roundRect(bx.x, 636, 184, 114, 18);
+      c.fill();
+      c.strokeStyle = bx.hl ? "#f59a1b" : "rgba(255,255,255,0.18)";
+      c.lineWidth = 2;
+      c.stroke();
+      c.fillStyle = "rgba(226,238,230,0.75)";
+      c.font = '700 18px "Trebuchet MS", sans-serif';
+      c.fillText(bx.label, bx.x + 92, 672);
+      c.fillStyle = bx.hl ? "#ffd580" : "#ffffff";
+      c.font = '900 34px "Trebuchet MS", sans-serif';
+      c.fillText(bx.val, bx.x + 92, 720);
+    }
+
+    const totalSt = STAGES.reduce((acc, _, i) => acc + (stageStars[i] || 0), 0);
+    c.fillStyle = "#4ade80";
+    c.font = '800 22px "Trebuchet MS", sans-serif';
+    c.fillText(`Toplam Yıldız: ${totalSt}/${STAGES.length * 3} ★`, 360, 792);
+
+    c.fillStyle = "rgba(226,238,230,0.72)";
+    c.font = '700 18px "Trebuchet MS", sans-serif';
+    c.fillText("hasanavci48.github.io/velesbiteam-site", 360, 842);
+
+    card.toBlob(async (blob) => {
+      if (!blob) return;
+      const fname = `velesbiteam-pedal-${score}.png`;
+      const file = new File([blob], fname, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "VELESBITEAM Pedal Turu",
+            text: `🚴 VELESBITEAM Pedal Turu — ${fmtNum(score)} puan! Geçebilir misin? 👉 https://hasanavci48.github.io/velesbiteam-site/`
+          });
+          return;
+        } catch (e) {}
+      }
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fname;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      showToast("Skor kartı kaydedildi!");
+    }, "image/png");
+  }
+  document.getElementById("clearCardBtn").addEventListener("click", shareScoreCard);
+  document.getElementById("overCardBtn").addEventListener("click", shareScoreCard);
 
   document.getElementById("overMenuBtn").addEventListener("click", () => {
     hideAllOv(); mode = "menu"; stopMusicLoop(); document.body.classList.add("in-menu"); renderStageGrid(); startOv.classList.remove("hidden"); resize();
