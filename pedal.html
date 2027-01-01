@@ -1986,12 +1986,21 @@
       ctx.arc(0, -36, 42, 0, Math.PI * 2);
       ctx.fill();
     }
-    // Grounded contact shadow ellipse
+    // Soft subtle ground shadow ONLY when centered over solid ground (never hanging off a block edge!)
     if (player.onGround) {
-      ctx.fillStyle = "rgba(0, 0, 0, 0.32)";
-      ctx.beginPath();
-      ctx.ellipse(0, 1, 20, 4.5, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const groundUnder = solids.some((s) => cx >= s.x + 12 && cx <= s.x + s.w - 12 && Math.abs(s.y - bottomY) <= 4);
+      if (groundUnder) {
+        const sg = ctx.createRadialGradient(0, 0, 2, 0, 0, 18);
+        sg.addColorStop(0, "rgba(0, 0, 0, 0.22)");
+        sg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.save();
+        ctx.scale(1, 0.28);
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     // Upright posture (only subtle wheelie lift when jumping up!)
@@ -2009,10 +2018,10 @@
 
     // Active real VELESBITEAM mascot (exact 159x220 portrait ratio)
     const mImg = getActiveMascotImg();
-    const drawH = player.powered ? 86 : 74;
+    const drawH = player.powered ? 92 : 80;
     const drawW = drawH * (159 / 220);
     if (mImg && mImg.complete && mImg.naturalWidth > 0) {
-      ctx.drawImage(mImg, -drawW / 2, -drawH + 2, drawW, drawH);
+      ctx.drawImage(mImg, -drawW / 2, -drawH, drawW, drawH);
     } else {
       ctx.fillStyle = "#f59a1b";
       ctx.fillRect(-18, -42, 36, 42);
