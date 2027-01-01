@@ -8785,9 +8785,8 @@ function vtBotOpenGame(e,target){
  if(target==='pedal'){window.location.href='./pedal.html';return;}
  if(typeof cmFullClose==='function')try{cmFullClose();}catch(_){}
  if(typeof go==='function')try{go('home');}catch(_){}
- if(typeof vgOpen==='function'){setTimeout(function(){vgOpen();},120);}
- else if(typeof window.vgOpenKask==='function'){window.vgOpenKask();}
- else{window.location.href='./kask.html';}
+ if(typeof openWheelieGame==='function'){setTimeout(function(){openWheelieGame();},120);}
+ else{var _b=document.getElementById('vgFloatHub');if(_b)_b.click();}
 }
 function cmBotGamePush(focus){setTimeout(function(){_vtPushBotMsg({id:Date.now()+3,t:Date.now(),n:'VELESBITEAM Bot',bot:1,kind:'game',focus:focus||'',m:'VELESBITEAM Oyun Merkezi'});},380)}
 function vtBotLeaderHtml(){
