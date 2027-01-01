@@ -825,6 +825,58 @@
     .kit-ring { width: 38px; height: 38px; }
     .kit-row { margin-bottom: 7px; }
   }
+
+  /* Unified VELESBITEAM Fixed Oval Frame + Smooth Inner Scroll */
+  .overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    padding: 10px 12px max(12px, env(safe-area-inset-bottom)) !important;
+    touch-action: none !important;
+    font-family: "Trebuchet MS", Verdana, sans-serif !important;
+  }
+  .overlay.hidden {
+    display: none !important;
+  }
+  .overlay .card {
+    margin: 0 auto !important;
+    width: 100%;
+    max-width: 420px;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    border-radius: 22px !important;
+    border: 1.5px solid rgba(245, 154, 27, 0.44) !important;
+    background: linear-gradient(180deg, rgba(20, 52, 36, 0.97), rgba(7, 18, 12, 0.98)) !important;
+    padding-bottom: 24px !important;
+    font-family: "Trebuchet MS", Verdana, sans-serif !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+  .overlay .card::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  .overlay .card h1, .overlay .card h2 {
+    color: #f59a1b !important;
+    font-family: "Trebuchet MS", Verdana, sans-serif !important;
+  }
+  .overlay .card button {
+    font-family: "Trebuchet MS", Verdana, sans-serif !important;
+  }
+  .cta-btn, .cta {
+    background: linear-gradient(180deg, #ffb444, #f59a1b) !important;
+    color: #161006 !important;
+    border-radius: 14px !important;
+    font-weight: 900 !important;
+  }
 </style>
 </head>
 <body>
