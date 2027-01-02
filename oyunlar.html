@@ -507,7 +507,7 @@ function vgStart(){
  vgResetState();
  VG.run=true;VG.hold=false;vgSyncSnPad();VG.ang=VG.mode==='wheelie'?2:0;
  VG.spd=VG.mode==='sprint'?7.2:(VG.mode==='lane'||VG.mode==='night'||VG.mode==='traffic'?7.4:(VG.mode==='downhill'?6.0:(VG.mode==='ramp'?6.8:6.6)));if(VG.mode==='ramp'){VG.py=28;VG.pvy=0;VG.jumps=0;}if(VG.mode==='snake'){vgSnPlaceFood();}
- VG.roadX=0;VG.nextPick=(VG.mode==='wheelie'?26:32);VG.nextObs=(VG.mode==='lane'||VG.mode==='night'||VG.mode==='traffic')?0.75:1.08;
+ VG.roadX=0;VG.worldX=0;VG.nextPick=(VG.mode==='wheelie'?26:32);VG.nextObs=(VG.mode==='lane'||VG.mode==='night'||VG.mode==='traffic')?0.75:1.08;
  VG.lastT=performance.now();
 VG._combo=0;VG._comboT=0;VG._skids=[];vgPlayBell();
  if(VG.raf)cancelAnimationFrame(VG.raf);
@@ -802,9 +802,10 @@ function vgDrawParallaxSky(ctx,W,H,horizonY,dpr,scroll,drawTrees){
  ctx.fillStyle=sg;ctx.fillRect(0,0,W,horizonY);
  // Sun / Moon glow
  var sx=W*0.78,sy=horizonY*dc.sunY,sr=(dc.c>0.65?12:18)*dpr;
- var sg2=ctx.createRadialGradient(sx,sy,sr*0.2,sx,sy,sr*3.2);
- sg2.addColorStop(0,dc.sunCol);sg2.addColorStop(0.35,dc.c>0.65?'rgba(226,232,240,0.22)':'rgba(253,186,116,0.34)');sg2.addColorStop(1,'rgba(255,255,255,0)');
- ctx.fillStyle=sg2;ctx.beginPath();ctx.arc(sx,sy,sr*3.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=dc.c>0.65?'rgba(226,232,240,0.10)':'rgba(253,186,116,0.14)';
+ ctx.beginPath();ctx.arc(sx,sy,sr*2.9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle=dc.c>0.65?'rgba(226,232,240,0.20)':'rgba(253,186,116,0.26)';
+ ctx.beginPath();ctx.arc(sx,sy,sr*1.75,0,Math.PI*2);ctx.fill();
  ctx.fillStyle=dc.sunCol;ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fill();
  // Twinkling stars as dusk falls
  if(dc.c>0.38){
@@ -869,7 +870,7 @@ function vgDrawSideFx(ctx,W,H,dpr,mode,px,py,groundY,inAir){
  if(VG.run){
   ctx.save();
   ctx.fillStyle='rgba(255,255,255,0.065)';
-  var _rx=(VG.roadX||0)*dpr;
+  var _rx=(VG.worldX||0)*dpr;
   for(var gi=0;gi<18;gi++){
    var gx=W-((((gi*89.3)+_rx*1.05)%(W+20*dpr)));
    var gy=groundY+(8+(gi*17.7)%Math.max(24,H-groundY-12))*dpr;
@@ -1111,7 +1112,7 @@ function vgDrawRearMascot(ctx,bx,by,dpr,rad,night){
  var k=(VG.whBike==='f'||VG.whBike==='tr'||VG.whBike==='bjk'||VG.whBike==='fb')?VG.whBike:'n';
  var wa=VG.wheelAng||0;
  var turbo=(VG.ngSuper>0)||(VG.spd>11.5);
- var cad=turbo?0.34:0.22;
+ var cad=turbo?0.34:0.28;
  var phase=Math.sin(wa*cad);
  var cyc=[k,k+'m1',k+'2',k+'m2'];
  var fi=VG.run?(Math.floor((wa*cad*1.2732395)%4+4)%4):0;
@@ -1285,6 +1286,7 @@ function vgRRect(c,x,y,w,h,r){if(c.roundRect){c.beginPath();c.roundRect(x,y,w,h,
 function vgLoop(ts){
  if(!VG.on||!VG.run)return;
  var dt=Math.min(2.4,(ts-VG.lastT)/16.67);VG.lastT=ts;VG.wheelAng=(VG.wheelAng||0)+(VG.spd||7)*0.045*dt;
+ if(VG.run)VG.worldX=(VG.worldX||0)+(VG.spd||7)*dt;
  if(VG.run&&(VG.mode==='lane'||VG.mode==='night'||VG.mode==='traffic')){var _obs=(VG.mode==='lane'?VG.laneObs:(VG.mode==='night'?VG.ngObs:VG.trObs))||[];for(var _oi=0;_oi<_obs.length;_oi++){var _oo=_obs[_oi];if(_oo&&!_oo._nm&&_oo.z>0.85&&_oo.z<0.95&&_oo.type!=='star'&&_oo.type!=='bat'&&_oo.type!=='drop'&&_oo.type!=='cof'&&_oo.type!=='coin'&&Math.abs((_oo.lane||0)-VG.lane)===1){_oo._nm=true;var _cv=document.getElementById('vgCvs'),_cw=_cv?_cv.width:390,_ch=_cv?_cv.height:700;vgNearMiss(_cw/2+((VG.lane-1)/3)*(_cw*0.72),_ch*0.78,15);}}}
  if(VG.mode==='night'){
   var nMult=VG.ngSuper>0?1.25:1;
@@ -2069,7 +2071,7 @@ function vgDraw(){
   return;
  }
  if(VG.mode==='ramp'){
-  var _rDc=vgDrawParallaxSky(ctx,W,H,H*0.76,dpr,(VG.roadX||0)*dpr,true);
+  var _rDc=vgDrawParallaxSky(ctx,W,H,H*0.76,dpr,(VG.worldX||0)*dpr,true);
   ctx.fillStyle=_rDc.isNight>0.4?'#071019':'#0e281d';ctx.fillRect(0,H*0.76,W,H*0.24);
   night=Math.max(night,_rDc.isNight);
   var baseY=H*0.76;
@@ -2117,7 +2119,7 @@ function vgDraw(){
  }
  // Sky for Wheelie & Sprint
  var isWh=(VG.mode==='wheelie');
- var _wDc=vgDrawParallaxSky(ctx,W,H,H*0.76,dpr,(VG.roadX||0)*dpr,true);
+ var _wDc=vgDrawParallaxSky(ctx,W,H,H*0.76,dpr,(VG.worldX||0)*dpr,true);
  night=Math.max(night,_wDc.isNight);
 
  var roadY=H*0.75-(isWh?VG.slope*14*dpr:0);
@@ -2222,13 +2224,15 @@ function vgDraw(){
  });
  var _sBase=Math.max(0.14,0.46-pyOff*0.0026);
  var _liftF=isWh?Math.max(0.08,1-Math.max(0,VG.ang)/55):1;
- var _rSh=ctx.createRadialGradient(0,0,2*dpr,0,0,20*dpr);
- _rSh.addColorStop(0,'rgba(0,0,0,'+_sBase.toFixed(3)+')');_rSh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.save();ctx.translate(bx,roadY+2*dpr);ctx.scale(1,0.28);ctx.fillStyle=_rSh;ctx.beginPath();ctx.arc(0,0,20*dpr,0,Math.PI*2);ctx.fill();ctx.restore();
  var _fxSh=bx+49*dpr;
- var _fSh=ctx.createRadialGradient(0,0,2*dpr,0,0,19*dpr);
- _fSh.addColorStop(0,'rgba(0,0,0,'+(_sBase*_liftF).toFixed(3)+')');_fSh.addColorStop(1,'rgba(0,0,0,0)');
- ctx.save();ctx.translate(_fxSh,roadY+2*dpr);ctx.scale(1,0.28);ctx.fillStyle=_fSh;ctx.beginPath();ctx.arc(0,0,19*dpr,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.fillStyle='rgba(0,0,0,'+(_sBase*0.42).toFixed(3)+')';
+ ctx.beginPath();ctx.ellipse(bx,roadY+2.5*dpr,20*dpr,5.5*dpr,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,'+(_sBase*0.72).toFixed(3)+')';
+ ctx.beginPath();ctx.ellipse(bx,roadY+2*dpr,12*dpr,3.4*dpr,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,'+(_sBase*0.40*_liftF).toFixed(3)+')';
+ ctx.beginPath();ctx.ellipse(_fxSh,roadY+2.5*dpr,19*dpr,5.2*dpr,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,'+(_sBase*0.70*_liftF).toFixed(3)+')';
+ ctx.beginPath();ctx.ellipse(_fxSh,roadY+2*dpr,11*dpr,3.2*dpr,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='rgba(0,0,0,'+(_sBase*0.28*_liftF).toFixed(3)+')';
  ctx.beginPath();ctx.ellipse(bx+25*dpr,roadY+3*dpr,Math.max(18*dpr,(34-pyOff*0.14)*dpr),4*dpr,0,0,Math.PI*2);ctx.fill();
  vgDrawSideFx(ctx,W,H,dpr,isWh?'wheelie':'sprint',bx,by,roadY,(!isWh&&VG.py>2));
