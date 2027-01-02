@@ -10292,16 +10292,27 @@ function vgToggleFloat(){
 }
 function _vtCurTheme(){
  var r=document.documentElement;
- return{fan:r.getAttribute('data-fan')||'0',theme:r.getAttribute('data-theme')||''};
+ var fan=(r.dataset.fan==='1'||r.getAttribute('data-fan')==='1')?'1':'0';
+ var t=r.dataset.t||r.getAttribute('data-t')||'';
+ try{localStorage.setItem('vt_t',t);}catch(e){}
+ return{fan:fan,t:t,theme:t};
+}
+function _vtThemeBg(th){
+ if(th.fan==='1')return '#160306';
+ if(th.t==='tr')return '#1a0407';
+ if(th.t==='bjk')return '#0a0b0e';
+ if(th.t==='fb')return '#06112e';
+ if(th.t==='cyber')return '#020806';
+ return '#07120d';
 }
 function openWheelieGame(mode){
  var th=_vtCurTheme();
  var qs=[];
  if(mode)qs.push('mode='+encodeURIComponent(mode));
  if(th.fan==='1')qs.push('fan=1');
- if(th.theme)qs.push('theme='+encodeURIComponent(th.theme));
+ if(th.t)qs.push('t='+encodeURIComponent(th.t));
  var url='./oyunlar.html'+(qs.length?'?'+qs.join('&'):'');
- var bg=(th.fan==='1'?'#160306':'#07120d');
+ var bg=_vtThemeBg(th);
  var ov=document.getElementById('vtGameOv');
  if(!ov){
   ov=document.createElement('div');
@@ -10326,7 +10337,7 @@ function openWheelieGame(mode){
   if(!frEl.dataset.vtReady){
    if(frEl.getAttribute('src')!==url)frEl.src=url;
   }else{
-   try{frEl.contentWindow.postMessage({type:'vt_switch_mode',mode:mode||null,fan:th.fan,theme:th.theme},'*');}catch(e){}
+   try{frEl.contentWindow.postMessage({type:'vt_switch_mode',mode:mode||null,fan:th.fan,t:th.t},'*');}catch(e){}
   }
  }
  ov.style.display='flex';
