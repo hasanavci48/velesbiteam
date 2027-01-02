@@ -198,6 +198,30 @@ button.vg-tap-hint .vg-play-dot{background:#0b1a12!important;color:#f59a1b!impor
 .vg-dm-r.ok{color:#4ade80;text-decoration:line-through;opacity:.85}
 .vg-dm-r b{font-weight:800;font-variant-numeric:tabular-nums}
 .vg-head .vg-meta,.vg-stats{min-width:0;overflow:hidden}.vg-head #vgBest,.vg-head .vg-best{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px}
+
+/* Oval cerceve (kask.html & pedal.html uyumlu) + cerceve ici kayma + goz kirpma onleyici */
+#vgOv{
+ inset:10px 10px calc(10px + env(safe-area-inset-bottom,0px)) 10px!important;
+ border-radius:24px!important;
+ border:1.5px solid rgba(57,255,136,0.28)!important;
+ background:linear-gradient(165deg,rgba(16,40,27,0.95),rgba(7,18,12,0.97))!important;
+ box-shadow:0 24px 60px rgba(0,0,0,0.62),inset 0 1px 0 rgba(255,255,255,0.08)!important;
+ justify-content:flex-start!important;
+ overflow-y:auto!important;
+ overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch;
+ overscroll-behavior:contain;
+ padding:16px 14px 20px!important;
+ max-width:420px;
+ margin:0 auto;
+ opacity:1;
+ transition:opacity .16s ease;
+}
+#vgOv.vt-init{opacity:0!important}
+#vgOv::-webkit-scrollbar{width:4px}
+#vgOv::-webkit-scrollbar-thumb{background:rgba(245,154,27,0.45);border-radius:4px}
+#vgOv::-webkit-scrollbar-track{background:transparent}
+#vgOv .vg-ov-mid{padding-bottom:6px}
 </style>
 </head>
 <body>
@@ -254,7 +278,7 @@ button.vg-tap-hint .vg-play-dot{background:#0b1a12!important;color:#f59a1b!impor
  <div class="vg-wrap">
   <canvas id="vgCvs"></canvas>
   <div class="vg-snpad" id="vgSnPad" aria-label="Yön Tuşları"><button type="button" class="sn-u" onpointerdown="event.preventDefault();vgSnSteer(0,-1)" aria-label="Yukarı">▲</button><button type="button" class="sn-l" onpointerdown="event.preventDefault();vgSnSteer(-1,0)" aria-label="Sol">◀</button><button type="button" class="sn-d" onpointerdown="event.preventDefault();vgSnSteer(0,1)" aria-label="Aşağı">▼</button><button type="button" class="sn-r" onpointerdown="event.preventDefault();vgSnSteer(1,0)" aria-label="Sağ">▶</button></div>
-  <div class="vg-ov on" id="vgOv">
+  <div class="vg-ov on vt-init" id="vgOv">
    <img class="vg-ov-logo" data-lg alt="VELESBITEAM">
    <div class="vg-ov-mid">
     <span class="vg-rec" id="vgTag">TEKERLEK OYUNU</span>
@@ -2326,6 +2350,17 @@ function vgDraw(){
   if(m)mode=m;
  }catch(e){}
  openWheelieGame(mode);vgRenderDailyUi();
+ requestAnimationFrame(function(){var o=document.getElementById('vgOv');if(o)o.classList.remove('vt-init');});
+ window.addEventListener('message',function(e){
+  if(!e||!e.data)return;
+  if(e.data.type==='vt_pause_games'){VG.run=false;VG.hold=false;if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null;}}
+  else if(e.data.type==='vt_switch_mode'){
+   var m=e.data.mode;
+   if(m&&m!==VG.mode)openWheelieGame(m);
+   else{var o=document.getElementById('vgOv');if(o)o.classList.add('on');}
+   vgRenderDailyUi();
+  }
+ });
 })();
 </script>
 </body>
