@@ -5351,8 +5351,8 @@ module.exports = QRCode;
 var QRCode=req('./index');window.QRGen=function(text){for(var t=2;t<=12;t++){try{var q=new QRCode(t,2);q.addData(text);q.make();return{n:q.getModuleCount(),d:function(r,c){return q.isDark(r,c)}}}catch(e){}}return null}})();
 </script>
 <script>
-var _SP_TM=setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("off")},650);
-var _SP_PLAYED=false,_SP_CTX=null,_SP_T0=Date.now();
+var _VT_RET=false;try{if(sessionStorage.getItem("vt_return_from_game")==="1"||location.hash==="#home"){_VT_RET=true;sessionStorage.removeItem("vt_return_from_game");}}catch(e){}var _SP_TM=_VT_RET?(function(){var s=document.getElementById("splash");if(s){s.classList.add("off");s.style.display="none";}return null;})():setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("off")},650);
+var _SP_PLAYED=_VT_RET,_SP_CTX=null,_SP_T0=Date.now();
 var APP_SOUNDS={tabs:true,subpages:false,wheel:true,splash:true,fanRoar:true,chatSend:true,chatReact:true,stopwatch:false,chain:false,mascot:true,game:true,floatingRadio:true,floatingIcons:true,edgeTab:true,quickTools:true,biometric:true,auth:true};
 try{var _as=JSON.parse(localStorage.getItem('vapp_snd')||'null');if(_as&&typeof _as==='object'){for(var _ak in _as){if(Object.prototype.hasOwnProperty.call(APP_SOUNDS,_ak))APP_SOUNDS[_ak]=!!_as[_ak];}}}catch(e){}
 function saveAppSounds(){try{localStorage.setItem('vapp_snd',JSON.stringify(APP_SOUNDS))}catch(e){}}
@@ -10291,12 +10291,12 @@ function vgToggleFloat(){
  if(typeof toast==='function')toast(VG_FLOAT_ON?'Yüzen oyun ikonu açıldı.':'Yüzen oyun ikonu gizlendi.');
 }
 function openWheelieGame(mode){
- window.location.href=mode?('./oyunlar.html?mode='+encodeURIComponent(mode)):'./oyunlar.html';
+ try{sessionStorage.setItem('vt_return_from_game','1');}catch(e){}window.location.href=mode?('./oyunlar.html?mode='+encodeURIComponent(mode)):'./oyunlar.html';
 }
 function closeWheelieGame(){}
 function vgOpenKask(){window.location.href='./kask.html';}
 function vgOpenPedal(){window.location.href='./pedal.html';}
-function vgOpenSecretSnake(){window.location.href='./oyunlar.html?mode=snake';}
+function vgOpenSecretSnake(){try{sessionStorage.setItem('vt_return_from_game','1');}catch(e){}window.location.href='./oyunlar.html?mode=snake';}
 (function(){
  var hb=document.getElementById('vgFloatHub'),app=document.getElementById('app');
  if(!hb||!app)return;
