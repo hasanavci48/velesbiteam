@@ -222,11 +222,15 @@ html[data-fan="1"]{
  margin:0 auto;
 }
 
-html[data-t="carbon"] #vgOv{border-color:rgba(148,163,184,0.34)!important;background:linear-gradient(165deg,rgba(24,28,32,0.98),rgba(9,11,13,0.99))!important}
-html[data-t="carbon"] body,html[data-t="carbon"] #vgame{background:#090b0d!important}
-html[data-t="mugla"] #vgOv{border-color:rgba(56,189,248,0.42)!important;background:linear-gradient(165deg,rgba(10,44,64,0.97),rgba(4,18,28,0.98))!important}
-html[data-t="mugla"] body,html[data-t="mugla"] #vgame{background:#04121c!important}
-html[data-t="mugla"] .vg-dm-t{color:#38bdf8!important}
+html[data-t="carbon"] #vgOv{border-color:rgba(212,255,0,0.50)!important;background:linear-gradient(165deg,rgba(24,27,32,0.98),rgba(15,17,20,0.99))!important;box-shadow:0 24px 60px rgba(0,0,0,0.68),0 0 18px rgba(212,255,0,0.10),inset 0 1px 0 rgba(255,255,255,0.08)!important}
+html[data-t="carbon"] #vgOv::-webkit-scrollbar-thumb{background:rgba(212,255,0,0.52)}
+html[data-t="carbon"] .vg-dm-t{color:#d4ff00!important}
+html[data-t="carbon"] body,html[data-t="carbon"] #vgame,html[data-t="carbon"] .vg-stage{background:#0f1114!important}
+
+html[data-t="mugla"] #vgOv{border-color:rgba(217,119,54,0.52)!important;background:linear-gradient(165deg,rgba(27,67,50,0.97),rgba(19,28,22,0.98))!important}
+html[data-t="mugla"] #vgOv::-webkit-scrollbar-thumb{background:rgba(217,119,54,0.62)}
+html[data-t="mugla"] body,html[data-t="mugla"] #vgame,html[data-t="mugla"] .vg-stage{background:#131c16!important}
+html[data-t="mugla"] .vg-dm-t{color:#f29a58!important}
 html[data-t="ice"] #vgOv{border-color:rgba(125,211,252,0.46)!important;background:linear-gradient(165deg,rgba(14,48,72,0.97),rgba(6,22,36,0.98))!important}
 html[data-t="ice"] body,html[data-t="ice"] #vgame{background:#061624!important}
 html[data-t="ice"] .vg-dm-t{color:#7dd3fc!important}
@@ -273,6 +277,41 @@ html[data-t="tr"] body,html[data-t="tr"] #vgame{background:#1a0407!important}
 html[data-t="bjk"] body,html[data-t="bjk"] #vgame{background:#0a0b0e!important}
 html[data-t="fb"] body,html[data-t="fb"] #vgame{background:#06112e!important}
 html[data-t="cyber"] body,html[data-t="cyber"] #vgame{background:#020806!important}
+
+/* Menu acikken arkadaki yesil canvas seritlerini gizle, dis arka plani temayla esle */
+#vgame:has(#vgOv.on) #vgCvs{opacity:0!important}
+html[data-t="dark"] body,html[data-t="dark"] #vgame,html[data-t="dark"] .vg-stage{background:#0b1a12!important}
+html[data-t="ice"] .vg-stage{background:#061624!important}
+html[data-t="cyber"] .vg-stage{background:#020806!important}
+html[data-t="tr"] .vg-stage{background:#1a0407!important}
+html[data-t="bjk"] .vg-stage{background:#0a0b0e!important}
+html[data-t="fb"] .vg-stage{background:#06112e!important}
+html[data-fan="1"] .vg-stage{background:#160306!important}
+
+/* Gunduz (light) tam aydinlik oyun menusu */
+html[data-t="light"] body,html[data-t="light"] #vgame,html[data-t="light"] .vg-stage{background:#e3efe7!important;color:#123222!important}
+html[data-t="light"] #vgame:has(#vgOv.on) .vg-top{background:linear-gradient(180deg,#f5faf6,#e6f2ea)!important;border-bottom:1.5px solid rgba(43,106,72,0.18)!important;color:#123222!important}
+html[data-t="light"] #vgame:has(#vgOv.on) .vg-top .vg-score{color:#1b4332!important}
+html[data-t="light"] #vgame:has(#vgOv.on) .vg-top .vg-best-line{color:#3c614f!important}
+html[data-t="light"] #vgame:has(#vgOv.on) .vg-top button{background:rgba(43,106,72,0.10)!important;border-color:rgba(43,106,72,0.28)!important;color:#123222!important}
+html[data-t="light"] #vgOv{border-color:rgba(43,106,72,0.34)!important;background:linear-gradient(165deg,#f8fbf9,#eaf3ed)!important;box-shadow:0 18px 42px rgba(18,50,34,0.14),inset 0 1px 0 rgba(255,255,255,0.92)!important;color:#123222!important}
+html[data-t="light"] #vgOv::-webkit-scrollbar-thumb{background:rgba(43,106,72,0.38)}
+html[data-t="light"] #vgOvTitle{color:#123222!important;text-shadow:none!important}
+html[data-t="light"] #vgOvDesc{color:#2f5241!important}
+html[data-t="light"] #vgDailyBox{background:#ffffff!important;border:1px solid rgba(43,106,72,0.20)!important;box-shadow:0 4px 12px rgba(18,50,34,0.06)!important}
+html[data-t="light"] .vg-dm-t{color:#b45309!important}
+html[data-t="light"] .vg-dm-r{color:#1f3f30!important}
+html[data-t="light"] .vg-dm-r.ok{color:#15803d!important}
+html[data-t="light"] .vg-bike-lbl,html[data-t="light"] .vg-pick-lbl{color:#3d6250!important}
+html[data-t="light"] .vg-bike-opt b{color:#193d2b!important}
+html[data-t="light"] .vg-bike-opt .vg-bk-ring{background:#e7f2eb!important;border-color:rgba(43,106,72,0.22)!important}
+html[data-t="light"] .vg-bike-opt.on .vg-bk-ring{border-color:#2b6a48!important;box-shadow:0 0 0 3px rgba(43,106,72,0.18),0 6px 16px rgba(43,106,72,0.20)!important}
+html[data-t="light"] .vg-best-pill{background:#e4f0e8!important;border-color:rgba(43,106,72,0.24)!important;color:#123222!important}
+html[data-t="light"] button.vg-tap-hint{background:linear-gradient(135deg,#f59a1b,#d97706)!important;color:#1a1204!important;box-shadow:0 10px 24px rgba(217,119,6,0.30)!important}
+html[data-t="light"] button.vg-tap-hint .vg-play-dot{background:#1a1204!important;color:#f59a1b!important}
+html[data-t="light"] .vg-pick-grid{background:rgba(43,106,72,0.06)!important;border-color:rgba(43,106,72,0.16)!important}
+html[data-t="light"] .vg-pick-grid button{color:#1f4432!important}
+html[data-t="light"] .vg-pick-grid button.on{background:rgba(43,106,72,0.16)!important;color:#0e2e1e!important}
 </style>
 <script id="vtGameThemeBoot">(function(){
  function _sync(){
