@@ -221,6 +221,16 @@ html[data-fan="1"]{
  max-width:420px;
  margin:0 auto;
 }
+
+html[data-t="carbon"] #vgOv{border-color:rgba(148,163,184,0.34)!important;background:linear-gradient(165deg,rgba(24,28,32,0.98),rgba(9,11,13,0.99))!important}
+html[data-t="carbon"] body,html[data-t="carbon"] #vgame{background:#090b0d!important}
+html[data-t="mugla"] #vgOv{border-color:rgba(56,189,248,0.42)!important;background:linear-gradient(165deg,rgba(10,44,64,0.97),rgba(4,18,28,0.98))!important}
+html[data-t="mugla"] body,html[data-t="mugla"] #vgame{background:#04121c!important}
+html[data-t="mugla"] .vg-dm-t{color:#38bdf8!important}
+html[data-t="ice"] #vgOv{border-color:rgba(125,211,252,0.46)!important;background:linear-gradient(165deg,rgba(14,48,72,0.97),rgba(6,22,36,0.98))!important}
+html[data-t="ice"] body,html[data-t="ice"] #vgame{background:#061624!important}
+html[data-t="ice"] .vg-dm-t{color:#7dd3fc!important}
+
 html[data-fan="1"] #vgOv{
  border-color:rgba(253,185,18,0.42)!important;
  background:linear-gradient(165deg,rgba(56,9,17,0.97),rgba(22,3,6,0.98))!important;
@@ -264,6 +274,35 @@ html[data-t="bjk"] body,html[data-t="bjk"] #vgame{background:#0a0b0e!important}
 html[data-t="fb"] body,html[data-t="fb"] #vgame{background:#06112e!important}
 html[data-t="cyber"] body,html[data-t="cyber"] #vgame{background:#020806!important}
 </style>
+<script id="vtGameThemeBoot">(function(){
+ function _sync(){
+  try{
+   var r=document.documentElement;
+   var qp=new URLSearchParams(window.location.search);
+   var pDoc=null;
+   try{if(window.parent&&window.parent!==window)pDoc=window.parent.document.documentElement;}catch(e){}
+   var vfan=(pDoc?pDoc.dataset.fan:null);
+   if(vfan!=='1'&&vfan!=='0'){
+    var lf=localStorage.getItem('vfan');
+    vfan=(qp.get('fan')==='1'||lf==='1'||lf==='true')?'1':'0';
+   }
+   var vt=(pDoc&&pDoc.dataset.t)||qp.get('t')||qp.get('theme')||localStorage.getItem('vt')||'dark';
+   if(vfan==='1'){r.setAttribute('data-fan','1');r.dataset.fan='1';}
+   else{r.removeAttribute('data-fan');r.dataset.fan='0';}
+   r.setAttribute('data-t',vt);r.dataset.t=vt;
+  }catch(e){}
+ }
+ _sync();
+ window._vtSyncGameTheme=_sync;
+ // Live watch parent documentElement if hosted inside index.html iframe (0 changes needed in index.html!)
+ try{
+  if(window.parent&&window.parent!==window&&window.MutationObserver){
+   var pd=window.parent.document.documentElement;
+   new MutationObserver(_sync).observe(pd,{attributes:true,attributeFilter:['data-fan','data-t']});
+  }
+ }catch(e){}
+ window.addEventListener('storage',function(e){if(!e.key||e.key==='vfan'||e.key==='vt')_sync();});
+})();</script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
@@ -2410,9 +2449,9 @@ function vgDraw(){
  }
  window.addEventListener('message',function(e){
   if(!e||!e.data)return;
-  if(e.data.type==='vt_sync_theme'){_vtApplyTheme(e.data.fan,e.data.t||e.data.theme);return;}
+  if(e.data.type==='vt_sync_theme'){if(window._vtSyncGameTheme)window._vtSyncGameTheme();else _vtApplyTheme(e.data.fan,e.data.t||e.data.theme);return;}
   if(e.data.type==='vt_pause_games'){VG.run=false;VG.hold=false;if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null;}}
-  else if(e.data.type==='vt_switch_mode'){
+  else if(e.data.type==='vt_switch_mode'){if(window._vtSyncGameTheme)window._vtSyncGameTheme();
    if('fan' in e.data||'t' in e.data||'theme' in e.data)_vtApplyTheme(e.data.fan,e.data.t||e.data.theme);
    var m=e.data.mode;
    if(m&&m!==VG.mode)openWheelieGame(m);
