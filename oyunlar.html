@@ -209,8 +209,8 @@ html[data-fan="1"]{
 #vgOv{
  inset:10px 10px calc(10px + env(safe-area-inset-bottom,0px)) 10px!important;
  border-radius:24px!important;
- border:1.5px solid color-mix(in srgb,var(--o) 34%,rgba(255,255,255,.16))!important;
- background:linear-gradient(165deg,color-mix(in srgb,var(--ga) 95%,#000),color-mix(in srgb,var(--bg) 97%,#000))!important;
+ border:1.5px solid rgba(57,255,136,0.30)!important;
+ background:linear-gradient(165deg,rgba(16,40,27,0.96),rgba(7,18,12,0.98))!important;
  box-shadow:0 24px 60px rgba(0,0,0,0.62),inset 0 1px 0 rgba(255,255,255,0.08)!important;
  justify-content:flex-start!important;
  overflow-y:auto!important;
@@ -221,8 +221,13 @@ html[data-fan="1"]{
  max-width:420px;
  margin:0 auto;
 }
+html[data-fan="1"] #vgOv{
+ border-color:rgba(253,185,18,0.42)!important;
+ background:linear-gradient(165deg,rgba(56,9,17,0.97),rgba(22,3,6,0.98))!important;
+}
 #vgOv::-webkit-scrollbar{width:4px}
-#vgOv::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--o) 50%,transparent);border-radius:4px}
+#vgOv::-webkit-scrollbar-thumb{background:rgba(245,154,27,0.52);border-radius:4px}
+html[data-fan="1"] #vgOv::-webkit-scrollbar-thumb{background:rgba(253,185,18,0.58)}
 #vgOv::-webkit-scrollbar-track{background:transparent}
 #vgOv .vg-ov-mid{padding-bottom:6px}
 </style>
