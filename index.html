@@ -10291,12 +10291,37 @@ function vgToggleFloat(){
  if(typeof toast==='function')toast(VG_FLOAT_ON?'Yüzen oyun ikonu açıldı.':'Yüzen oyun ikonu gizlendi.');
 }
 function openWheelieGame(mode){
- try{sessionStorage.setItem('vt_return_from_game','1');}catch(e){}window.location.href=mode?('./oyunlar.html?mode='+encodeURIComponent(mode)):'./oyunlar.html';
+ var url=mode?('./oyunlar.html?mode='+encodeURIComponent(mode)):'./oyunlar.html';
+ var ov=document.getElementById('vtGameOv');
+ if(!ov){
+  ov=document.createElement('div');
+  ov.id='vtGameOv';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#07120d;display:flex;flex-direction:column;';
+  var fr=document.createElement('iframe');
+  fr.id='vtGameFrame';
+  fr.setAttribute('allow','autoplay; vibration');
+  fr.style.cssText='border:0;width:100%;height:100%;flex:1;display:block;background:#07120d;';
+  ov.appendChild(fr);
+  document.body.appendChild(ov);
+ }
+ var frEl=document.getElementById('vtGameFrame');
+ if(frEl)frEl.src=url;
+ ov.style.display='flex';
+ document.documentElement.style.overflow='hidden';
 }
-function closeWheelieGame(){}
+function closeWheelieGame(){
+ var ov=document.getElementById('vtGameOv');
+ var fr=document.getElementById('vtGameFrame');
+ if(ov)ov.style.display='none';
+ if(fr)fr.src='about:blank';
+ document.documentElement.style.overflow='';
+}
+window.addEventListener('message',function(e){
+ if(e&&e.data&&e.data.type==='vt_close_games')closeWheelieGame();
+});
 function vgOpenKask(){window.location.href='./kask.html';}
 function vgOpenPedal(){window.location.href='./pedal.html';}
-function vgOpenSecretSnake(){try{sessionStorage.setItem('vt_return_from_game','1');}catch(e){}window.location.href='./oyunlar.html?mode=snake';}
+function vgOpenSecretSnake(){openWheelieGame('snake');}
 (function(){
  var hb=document.getElementById('vgFloatHub'),app=document.getElementById('app');
  if(!hb||!app)return;
