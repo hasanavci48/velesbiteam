@@ -230,6 +230,39 @@ html[data-fan="1"] #vgOv{
 html[data-fan="1"] #vgOv::-webkit-scrollbar-thumb{background:rgba(253,185,18,0.58)}
 #vgOv::-webkit-scrollbar-track{background:transparent}
 #vgOv .vg-ov-mid{padding-bottom:6px}
+
+/* Tum VELESBITEAM temalari (universal rgba — sifir color-mix) */
+html[data-t="tr"] #vgOv{border-color:rgba(227,10,23,0.48)!important;background:linear-gradient(165deg,rgba(62,8,14,0.97),rgba(20,4,7,0.98))!important}
+html[data-t="tr"] #vgOv::-webkit-scrollbar-thumb{background:rgba(227,10,23,0.62)}
+html[data-t="tr"] button.vg-tap-hint{background:linear-gradient(135deg,#e30a17,#a80711)!important;color:#fff!important}
+html[data-t="tr"] button.vg-tap-hint .vg-play-dot{background:#fff!important;color:#e30a17!important}
+html[data-t="tr"] .vg-dm-t{color:#fca5a5!important}
+
+html[data-t="bjk"] #vgOv{border-color:rgba(255,255,255,0.34)!important;background:linear-gradient(165deg,rgba(24,26,30,0.98),rgba(8,9,11,0.99))!important}
+html[data-t="bjk"] #vgOv::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.48)}
+html[data-t="bjk"] button.vg-tap-hint{background:linear-gradient(135deg,#f8fafc,#cbd5e1)!important;color:#0b0f14!important}
+html[data-t="bjk"] button.vg-tap-hint .vg-play-dot{background:#0b0f14!important;color:#f8fafc!important}
+html[data-t="bjk"] .vg-dm-t{color:#e2e8f0!important}
+
+html[data-t="fb"] #vgOv{border-color:rgba(255,214,10,0.46)!important;background:linear-gradient(165deg,rgba(12,32,78,0.97),rgba(5,13,36,0.98))!important}
+html[data-t="fb"] #vgOv::-webkit-scrollbar-thumb{background:rgba(255,214,10,0.60)}
+html[data-t="fb"] button.vg-tap-hint{background:linear-gradient(135deg,#ffd60a,#eab308)!important;color:#0a1e4d!important}
+html[data-t="fb"] button.vg-tap-hint .vg-play-dot{background:#0a1e4d!important;color:#ffd60a!important}
+html[data-t="fb"] .vg-dm-t{color:#fde047!important}
+
+html[data-t="cyber"] #vgOv{border-color:rgba(57,255,136,0.48)!important;background:linear-gradient(165deg,rgba(6,24,18,0.98),rgba(2,8,6,0.99))!important}
+html[data-t="cyber"] #vgOv::-webkit-scrollbar-thumb{background:rgba(57,255,136,0.58)}
+html[data-t="cyber"] .vg-dm-t{color:#39ff88!important}
+
+html[data-fan="1"] #vgOv{border-color:rgba(253,185,18,0.48)!important;background:linear-gradient(165deg,rgba(62,9,18,0.97),rgba(22,3,6,0.98))!important}
+html[data-fan="1"] button.vg-tap-hint{background:linear-gradient(135deg,#fdb912,#d97706)!important;color:#260409!important}
+html[data-fan="1"] button.vg-tap-hint .vg-play-dot{background:#260409!important;color:#fdb912!important}
+html[data-fan="1"] .vg-dm-t{color:#fdb912!important}
+html[data-fan="1"] body,html[data-fan="1"] #vgame{background:#160306!important}
+html[data-t="tr"] body,html[data-t="tr"] #vgame{background:#1a0407!important}
+html[data-t="bjk"] body,html[data-t="bjk"] #vgame{background:#0a0b0e!important}
+html[data-t="fb"] body,html[data-t="fb"] #vgame{background:#06112e!important}
+html[data-t="cyber"] body,html[data-t="cyber"] #vgame{background:#020806!important}
 </style>
 </head>
 <body>
@@ -2359,12 +2392,17 @@ function vgDraw(){
  }catch(e){}
  function _vtApplyTheme(fan,th){
   var r=document.documentElement;
-  if(fan==='1')r.setAttribute('data-fan','1');else r.removeAttribute('data-fan');
-  if(th)r.setAttribute('data-theme',th);else r.removeAttribute('data-theme');
+  if(fan==='1'){r.setAttribute('data-fan','1');r.dataset.fan='1';}
+  else{r.removeAttribute('data-fan');r.dataset.fan='0';}
+  if(th){r.setAttribute('data-t',th);r.dataset.t=th;}
+  else{r.removeAttribute('data-t');delete r.dataset.t;}
  }
  try{
   var _qp=new URLSearchParams(window.location.search);
-  _vtApplyTheme(_qp.get('fan')||(localStorage.getItem('v_fan')==='1'?'1':'0'),_qp.get('theme')||localStorage.getItem('v_theme')||'');
+  var _lf=localStorage.getItem('vfan');
+  var _fan=(_qp.get('fan')==='1'||_lf==='1'||_lf==='true')?'1':'0';
+  var _lt=_qp.get('t')||_qp.get('theme')||localStorage.getItem('vt_t')||'';
+  _vtApplyTheme(_fan,_lt);
  }catch(e){}
  openWheelieGame(mode);vgRenderDailyUi();
  if(window.parent&&window.parent!==window){
@@ -2372,10 +2410,10 @@ function vgDraw(){
  }
  window.addEventListener('message',function(e){
   if(!e||!e.data)return;
-  if(e.data.type==='vt_sync_theme'){_vtApplyTheme(e.data.fan,e.data.theme);return;}
+  if(e.data.type==='vt_sync_theme'){_vtApplyTheme(e.data.fan,e.data.t||e.data.theme);return;}
   if(e.data.type==='vt_pause_games'){VG.run=false;VG.hold=false;if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null;}}
   else if(e.data.type==='vt_switch_mode'){
-   if('fan' in e.data||'theme' in e.data)_vtApplyTheme(e.data.fan,e.data.theme);
+   if('fan' in e.data||'t' in e.data||'theme' in e.data)_vtApplyTheme(e.data.fan,e.data.t||e.data.theme);
    var m=e.data.mode;
    if(m&&m!==VG.mode)openWheelieGame(m);
    else{var o=document.getElementById('vgOv');if(o)o.classList.add('on');}
