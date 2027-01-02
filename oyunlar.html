@@ -192,7 +192,7 @@ button.vg-tap-hint{background:linear-gradient(135deg,#f59a1b,#d97706)!important;
 button.vg-tap-hint .vg-play-dot{background:#0b1a12!important;color:#f59a1b!important}
 .vg-pick-grid{background:rgba(8,18,13,.55);border-radius:16px;border:1px solid rgba(255,255,255,.10);padding:8px 6px 6px!important}
 
-#vgDailyBox{margin:10px auto 4px;max-width:316px;background:rgba(10,22,17,0.72);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px 10px;text-align:left;backdrop-filter:blur(6px)}
+#vgDailyBox{margin:10px auto 4px;max-width:316px;background:rgba(10,22,17,0.72);border:1px solid rgba(255,255,255,0.12);border-radius:12px;padding:8px 10px;text-align:left}
 .vg-dm-t{font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#f59a1b;margin-bottom:5px;text-align:center}
 .vg-dm-r{display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:11.5px;color:rgba(241,245,249,0.88);padding:2.5px 0}.vg-dm-r span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vg-dm-r b{flex-shrink:0;min-width:38px;text-align:right}
 .vg-dm-r.ok{color:#4ade80;text-decoration:line-through;opacity:.85}
@@ -200,11 +200,17 @@ button.vg-tap-hint .vg-play-dot{background:#0b1a12!important;color:#f59a1b!impor
 .vg-head .vg-meta,.vg-stats{min-width:0;overflow:hidden}.vg-head #vgBest,.vg-head .vg-best{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:92px}
 
 /* Oval cerceve (kask.html & pedal.html uyumlu) + cerceve ici kayma + goz kirpma onleyici */
+html[data-fan="1"]{
+ --bg:#160306;--card:#24050a;--surface:#2d070d;
+ --ga:#4a0a14;--gc:#2e050b;--ha:#3b070f;--hd:#1a0306;
+ --o:#fdb912;--ac:#9e0d22;--ac2:#fdb912;
+ --line:rgba(253,185,18,.28);
+}
 #vgOv{
  inset:10px 10px calc(10px + env(safe-area-inset-bottom,0px)) 10px!important;
  border-radius:24px!important;
- border:1.5px solid rgba(57,255,136,0.28)!important;
- background:linear-gradient(165deg,rgba(16,40,27,0.95),rgba(7,18,12,0.97))!important;
+ border:1.5px solid color-mix(in srgb,var(--o) 34%,rgba(255,255,255,.16))!important;
+ background:linear-gradient(165deg,color-mix(in srgb,var(--ga) 95%,#000),color-mix(in srgb,var(--bg) 97%,#000))!important;
  box-shadow:0 24px 60px rgba(0,0,0,0.62),inset 0 1px 0 rgba(255,255,255,0.08)!important;
  justify-content:flex-start!important;
  overflow-y:auto!important;
@@ -214,12 +220,9 @@ button.vg-tap-hint .vg-play-dot{background:#0b1a12!important;color:#f59a1b!impor
  padding:16px 14px 20px!important;
  max-width:420px;
  margin:0 auto;
- opacity:1;
- transition:opacity .16s ease;
 }
-#vgOv.vt-init{opacity:0!important}
 #vgOv::-webkit-scrollbar{width:4px}
-#vgOv::-webkit-scrollbar-thumb{background:rgba(245,154,27,0.45);border-radius:4px}
+#vgOv::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--o) 50%,transparent);border-radius:4px}
 #vgOv::-webkit-scrollbar-track{background:transparent}
 #vgOv .vg-ov-mid{padding-bottom:6px}
 </style>
@@ -278,7 +281,7 @@ button.vg-tap-hint .vg-play-dot{background:#0b1a12!important;color:#f59a1b!impor
  <div class="vg-wrap">
   <canvas id="vgCvs"></canvas>
   <div class="vg-snpad" id="vgSnPad" aria-label="Yön Tuşları"><button type="button" class="sn-u" onpointerdown="event.preventDefault();vgSnSteer(0,-1)" aria-label="Yukarı">▲</button><button type="button" class="sn-l" onpointerdown="event.preventDefault();vgSnSteer(-1,0)" aria-label="Sol">◀</button><button type="button" class="sn-d" onpointerdown="event.preventDefault();vgSnSteer(0,1)" aria-label="Aşağı">▼</button><button type="button" class="sn-r" onpointerdown="event.preventDefault();vgSnSteer(1,0)" aria-label="Sağ">▶</button></div>
-  <div class="vg-ov on vt-init" id="vgOv">
+  <div class="vg-ov on" id="vgOv">
    <img class="vg-ov-logo" data-lg alt="VELESBITEAM">
    <div class="vg-ov-mid">
     <span class="vg-rec" id="vgTag">TEKERLEK OYUNU</span>
@@ -2349,12 +2352,25 @@ function vgDraw(){
   var m=qp.get('mode');
   if(m)mode=m;
  }catch(e){}
+ function _vtApplyTheme(fan,th){
+  var r=document.documentElement;
+  if(fan==='1')r.setAttribute('data-fan','1');else r.removeAttribute('data-fan');
+  if(th)r.setAttribute('data-theme',th);else r.removeAttribute('data-theme');
+ }
+ try{
+  var _qp=new URLSearchParams(window.location.search);
+  _vtApplyTheme(_qp.get('fan')||(localStorage.getItem('v_fan')==='1'?'1':'0'),_qp.get('theme')||localStorage.getItem('v_theme')||'');
+ }catch(e){}
  openWheelieGame(mode);vgRenderDailyUi();
- requestAnimationFrame(function(){var o=document.getElementById('vgOv');if(o)o.classList.remove('vt-init');});
+ if(window.parent&&window.parent!==window){
+  requestAnimationFrame(function(){try{window.parent.postMessage({type:'vt_games_ready'},'*');}catch(e){}});
+ }
  window.addEventListener('message',function(e){
   if(!e||!e.data)return;
+  if(e.data.type==='vt_sync_theme'){_vtApplyTheme(e.data.fan,e.data.theme);return;}
   if(e.data.type==='vt_pause_games'){VG.run=false;VG.hold=false;if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null;}}
   else if(e.data.type==='vt_switch_mode'){
+   if('fan' in e.data||'theme' in e.data)_vtApplyTheme(e.data.fan,e.data.theme);
    var m=e.data.mode;
    if(m&&m!==VG.mode)openWheelieGame(m);
    else{var o=document.getElementById('vgOv');if(o)o.classList.add('on');}
