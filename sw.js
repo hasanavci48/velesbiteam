@@ -1,6 +1,6 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");
 /* VELESBITEAM Service Worker — Çevrimdışı önbellek & bildirim desteği */
-const CACHE_NAME = 'velesbiteam-v1.0.11';
+const CACHE_NAME = 'velesbiteam-v1.0.12';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -36,8 +36,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.endsWith('/kask.html') || url.pathname.endsWith('/pedal.html')) {
-    const cacheKey = url.pathname.endsWith('/pedal.html') ? './pedal.html' : './kask.html';
+  if (url.pathname.endsWith('/kask.html') || url.pathname.endsWith('/pedal.html') ||
+    url.pathname.endsWith('/oyunlar.html')) {
+    const cacheKey = url.pathname.endsWith('/pedal.html') ||
+    url.pathname.endsWith('/oyunlar.html') ? './pedal.html' : './kask.html';
     event.respondWith(
       fetch(event.request)
         .then((res) => {
