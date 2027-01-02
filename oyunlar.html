@@ -24,6 +24,11 @@ window.VBT_MEDIA={"mv_n":"data:image/webp;base64,UklGRt5LAABXRUJQVlA4WAoAAAAQAAA
  --mut:#97b5a3;
  --ac:#1f4d36;
  --ac2:#f59a1b;
+ --o:#f59a1b;
+ --ga:#1b4332;
+ --gc:#132e22;
+ --ha:#1c3a2b;
+ --hd:#1a0306;
  --soft:rgba(255,255,255,.08);
  --soft2:rgba(255,255,255,.14);
  --line:rgba(255,255,255,.12);
@@ -182,6 +187,10 @@ button.vg-tap-hint:active{transform:scale(.95)}
 #vgame{position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;width:100%!important;height:100%!important;z-index:10!important;background:#07120c}
 #vgOv{scrollbar-width:none!important;-ms-overflow-style:none!important}
 #vgOv::-webkit-scrollbar{display:none!important}
+.vg-sig .sig-name{color:#fde68a;background:linear-gradient(90deg,#ffffff,#f59a1b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;letter-spacing:.2px}
+button.vg-tap-hint{background:linear-gradient(135deg,#f59a1b,#d97706)!important;color:#0b1a12!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:0 8px 22px rgba(245,154,27,.38)!important;font-weight:900!important}
+button.vg-tap-hint .vg-play-dot{background:#0b1a12!important;color:#f59a1b!important}
+.vg-pick-grid{background:rgba(8,18,13,.55);border-radius:16px;border:1px solid rgba(255,255,255,.10);padding:8px 6px 6px!important}
 </style>
 </head>
 <body>
@@ -435,7 +444,8 @@ function openWheelieGame(mode){
 function closeWheelieGame(){
  VG.on=false;VG.run=false;VG.hold=false;
  if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null}
- window.location.href='./index.html';
+ try{sessionStorage.setItem('vt_return_from_game','1');}catch(e){}
+ window.location.replace('./index.html#home');
 }
 function vgOpenKask(){
  VG.run=false;VG.hold=false;if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null}
