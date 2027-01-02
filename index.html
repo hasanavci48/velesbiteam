@@ -10300,20 +10300,28 @@ function openWheelieGame(mode){
   var fr=document.createElement('iframe');
   fr.id='vtGameFrame';
   fr.setAttribute('allow','autoplay; vibration');
-  fr.style.cssText='border:0;width:100%;height:100%;flex:1;display:block;background:#07120d;';
+  fr.style.cssText='border:0;width:100%;height:100%;flex:1;display:block;background:#07120d;opacity:0;transition:opacity .18s ease;';
+  fr.addEventListener('load',function(){fr.style.opacity='1';});
   ov.appendChild(fr);
   document.body.appendChild(ov);
  }
  var frEl=document.getElementById('vtGameFrame');
- if(frEl)frEl.src=url;
+ if(frEl){
+  if(!frEl.dataset.vtReady){
+   frEl.dataset.vtReady='1';
+   frEl.src=url;
+  }else{
+   try{frEl.contentWindow.postMessage({type:'vt_switch_mode',mode:mode||null},'*');}catch(e){}
+  }
+ }
  ov.style.display='flex';
  document.documentElement.style.overflow='hidden';
 }
 function closeWheelieGame(){
  var ov=document.getElementById('vtGameOv');
  var fr=document.getElementById('vtGameFrame');
+ if(fr){try{fr.contentWindow.postMessage({type:'vt_pause_games'},'*');}catch(e){}}
  if(ov)ov.style.display='none';
- if(fr)fr.src='about:blank';
  document.documentElement.style.overflow='';
 }
 window.addEventListener('message',function(e){
