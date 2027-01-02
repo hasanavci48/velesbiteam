@@ -487,6 +487,9 @@ function openWheelieGame(mode){
 function closeWheelieGame(){
  VG.on=false;VG.run=false;VG.hold=false;
  if(VG.raf){cancelAnimationFrame(VG.raf);VG.raf=null}
+ if(window.parent&&window.parent!==window){
+  try{window.parent.postMessage({type:'vt_close_games'},'*');return;}catch(e){}
+ }
  try{sessionStorage.setItem('vt_return_from_game','1');}catch(e){}
  window.location.replace('./index.html#home');
 }
@@ -506,7 +509,7 @@ function vgStart(){
  VG.spd=VG.mode==='sprint'?7.2:(VG.mode==='lane'||VG.mode==='night'||VG.mode==='traffic'?7.4:(VG.mode==='downhill'?6.0:(VG.mode==='ramp'?6.8:6.6)));if(VG.mode==='ramp'){VG.py=28;VG.pvy=0;VG.jumps=0;}if(VG.mode==='snake'){vgSnPlaceFood();}
  VG.roadX=0;VG.nextPick=(VG.mode==='wheelie'?26:32);VG.nextObs=(VG.mode==='lane'||VG.mode==='night'||VG.mode==='traffic')?0.75:1.08;
  VG.lastT=performance.now();
- VG._combo=0;VG._comboT=0;vgPlayBell();
+VG._combo=0;VG._comboT=0;VG._skids=[];vgPlayBell();
  if(VG.raf)cancelAnimationFrame(VG.raf);
  VG.raf=requestAnimationFrame(vgLoop);
 }
@@ -628,6 +631,48 @@ function vgJump(){
 /* ==== VELESBITEAM V2 Paket: Gün Döngüsü, Paralaks, Kombo, Günlük Görev, Zil/Fren/Alkış ==== */
 VG._combo=0;VG._comboT=0;VG._lastStunt='';
 VG._dailyKey='vgame_daily_v1';
+VG._imgCache=VG._imgCache||{};
+function vgGetImg(sel){
+ var c=VG._imgCache[sel];if(c)return c;
+ var el=document.querySelector('#velesbit-visual '+sel)||document.querySelector(sel)||document.querySelector('.mv-n');
+ if(el&&el.complete&&el.naturalWidth)VG._imgCache[sel]=el;
+ return el;
+}
+VG._skids=[];
+function vgAddSkid(x,y,len,hot){
+ VG._skids.push({x:x,y:y,len:len||14,life:1,hot:!!hot});
+ if(VG._skids.length>26)VG._skids.shift();
+}
+function vgDrawSkids(ctx,dpr,scrollDx){
+ if(!VG._skids.length)return;
+ ctx.save();ctx.lineCap='round';
+ for(var i=VG._skids.length-1;i>=0;i--){
+  var sk=VG._skids[i];
+  sk.x-=scrollDx*dpr;
+  sk.life-=0.014;
+  if(sk.life<=0||sk.x<-40*dpr){VG._skids.splice(i,1);continue;}
+  ctx.strokeStyle=sk.hot?('rgba(245,154,27,'+(sk.life*0.42).toFixed(3)+')'):('rgba(8,10,9,'+(sk.life*0.52).toFixed(3)+')');
+  ctx.lineWidth=(sk.hot?3.0:2.6)*dpr;
+  ctx.beginPath();ctx.moveTo(sk.x,sk.y);ctx.lineTo(sk.x-sk.len*dpr,sk.y);ctx.stroke();
+ }
+ ctx.restore();
+}
+function vgDrawSpeedo(ctx,W,H,dpr){
+ if(!VG.run||VG.mode==='snake')return;
+ var kmh=Math.round(Math.max(14,Math.min(58,(VG.spd||7)*3.8+(VG.ngSuper>0||VG.dhBoost>0?9:0))));
+ var hot=kmh>=38||VG.ngSuper>0||VG.dhBoost>0;
+ ctx.save();
+ var bw=86*dpr,bh=28*dpr,bx=12*dpr,by=H-bh-14*dpr;
+ ctx.fillStyle='rgba(8,18,13,0.72)';
+ vgRRect(ctx,bx,by,bw,bh,14*dpr);ctx.fill();
+ ctx.strokeStyle=hot?'rgba(245,154,27,0.85)':'rgba(255,255,255,0.22)';
+ ctx.lineWidth=1.5*dpr;ctx.stroke();
+ ctx.fillStyle=hot?'#fde047':'#f8fafc';
+ ctx.font='900 '+(12.5*dpr)+'px "Trebuchet MS",system-ui,sans-serif';
+ ctx.textAlign='center';
+ ctx.fillText(kmh+' km/s',bx+bw/2,by+18*dpr);
+ ctx.restore();
+}
 function vgTodayKey(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function vgLoadDaily(){
  var tk=vgTodayKey(),def={d:tk,near:0,stunt:0,bestRun:0,cNear:false,cStunt:false,cBest:false};
@@ -820,6 +865,18 @@ function vgDrawComboBadge(ctx,W,dpr){
 VG._dust=[];VG._pops=[];VG._shT=0;VG._shA=0;VG._lastNear=0;VG._wasAir=false;VG._sq=0;VG._lastRmCombo=0;
 function vgDrawSideFx(ctx,W,H,dpr,mode,px,py,groundY,inAir){
  var wa=VG.wheelAng||0,sp=Math.min(1.6,Math.max(0.35,(VG.spd||7)/11));
+ // Subtle flowing asphalt grains synced with roadX so speed feels silky smooth
+ if(VG.run){
+  ctx.save();
+  ctx.fillStyle='rgba(255,255,255,0.065)';
+  var _rx=(VG.roadX||0)*dpr;
+  for(var gi=0;gi<18;gi++){
+   var gx=W-((((gi*89.3)+_rx*1.05)%(W+20*dpr)));
+   var gy=groundY+(8+(gi*17.7)%Math.max(24,H-groundY-12))*dpr;
+   ctx.fillRect(gx,gy,(5+(gi%3)*4)*dpr,1.5*dpr);
+  }
+  ctx.restore();
+ }
  // Horizontal wind speed streaks behind rider
  if(VG.run){
   ctx.save();ctx.lineCap='round';
@@ -838,6 +895,7 @@ function vgDrawSideFx(ctx,W,H,dpr,mode,px,py,groundY,inAir){
  if(VG._wasAir&&!inAir&&VG.run){
   VG._sq=1.0;
   vgSpawnDust(px+16*dpr,groundY+2*dpr,1,7);
+  vgAddSkid(px+8*dpr,groundY+2.5*dpr,22,false);
   vgPlayTireLand();
   if(mode==='ramp'&&VG.rmCombo>(VG._lastRmCombo||0)){
    VG._lastRmCombo=VG.rmCombo;
@@ -851,9 +909,11 @@ function vgDrawSideFx(ctx,W,H,dpr,mode,px,py,groundY,inAir){
  VG._wasAir=inAir;
  if(VG._sq>0.01)VG._sq*=0.78;else VG._sq=0;
  // Golden balance sparks in Tek Teker sweet spot
- if(mode==='wheelie'&&VG.run&&VG.ang>=32&&VG.ang<=60&&Math.random()<0.45){
+ if(mode==='wheelie'&&VG.run&&VG.ang>=32&&VG.ang<=60){if(Math.random()<0.35)vgAddSkid(px+2*dpr,groundY+2.5*dpr,16,true);if(Math.random()<0.45){
   VG._dust.push({x:px+(Math.random()-0.5)*8*dpr,y:groundY-2*dpr,vx:-(2.4+Math.random()*2.2),vy:-(0.5+Math.random()*1.4),r:(1.6+Math.random()*2.2)*dpr,life:0.9,hot:true});
- }
+ }}
+ vgDrawSkids(ctx,dpr,(VG.spd||7)*0.45);
+ vgDrawSpeedo(ctx,W,H,dpr);
  // Render dust / sparks
  if(VG._dust.length){
   ctx.save();
@@ -959,6 +1019,7 @@ function vgDrawJuiceOverlay(ctx,W,H,dpr,mode){
   }
   ctx.restore();
  }
+ vgDrawSpeedo(ctx,W,H,dpr);
  // Tire dust puffs
  if(VG._dust.length){
   ctx.save();
@@ -1050,14 +1111,11 @@ function vgDrawRearMascot(ctx,bx,by,dpr,rad,night){
  var k=(VG.whBike==='f'||VG.whBike==='tr'||VG.whBike==='bjk'||VG.whBike==='fb')?VG.whBike:'n';
  var wa=VG.wheelAng||0;
  var turbo=(VG.ngSuper>0)||(VG.spd>11.5);
- var cad=turbo?0.68:0.42;
+ var cad=turbo?0.34:0.22;
  var phase=Math.sin(wa*cad);
- var rImg;
  var cyc=[k,k+'m1',k+'2',k+'m2'];
  var fi=VG.run?(Math.floor((wa*cad*1.2732395)%4+4)%4):0;
- rImg=document.querySelector('#velesbit-visual .mr-'+cyc[fi])
-     ||document.querySelector('#velesbit-visual .mr-'+k)
-     ||document.querySelector('#velesbit-visual .mr-n');
+ var rImg=vgGetImg('.mr-'+cyc[fi])||vgGetImg('.mr-'+k)||vgGetImg('.mr-n');
  var lean=Math.max(-0.45,Math.min(0.45,rad||0));
  var sway=(VG.run?phase*(turbo?0.025:0.017):0);
  ctx.save();
@@ -1154,19 +1212,22 @@ function vgDrawWheelFx(ctx,cx,cy,rx,ry,ang,dpr){
 function vgDrawMascot(ctx,bx,by,dpr,rad,mh,night){
  var mSel;
  var _bk=VG.whBike||'n';
- var _wa=VG.wheelAng||0,_cad=(VG.spd>11.5?0.68:0.42);
+ var _wa=VG.wheelAng||0,_cad=(VG.spd>11.5?0.34:0.22);
  var _tk=(_bk==='f'||_bk==='tr'||_bk==='bjk'||_bk==='fb')?_bk:'n';
  var _cyc=[_tk,_tk+'m1',_tk+'2',_tk+'m2'];
  var _fi=VG.run?(Math.floor((_wa*_cad*1.2732395)%4+4)%4):0;
  mSel='.mv-'+_cyc[_fi];
- var mImg=document.querySelector('#velesbit-visual '+mSel)||document.querySelector(mSel)||document.querySelector('.mv-n');
+ var mImg=vgGetImg(mSel)||vgGetImg('.mv-'+_tk)||vgGetImg('.mv-n');
  ctx.save();
- ctx.translate(bx,by);
- var baseTilt=0.065*Math.max(0,1-Math.abs(rad)*4);
+ var _bob=(VG.run&&VG.py<=2&&Math.abs(rad)<0.08)?Math.sin(_wa*_cad*2)*1.05*dpr:0;
+ ctx.translate(bx,by+_bob);
+ // Exact measured tire-to-tire leveling angle: -5.62 deg (-0.0980 rad) so BOTH tires sit flat!
+ var baseTilt=-0.0980;
  ctx.rotate(rad+baseTilt);
  if(mImg&&mImg.complete&&mImg.naturalWidth){
   var mw=mh*(mImg.naturalWidth/mImg.naturalHeight);
-  var pivX=mw*0.24,pivY=mh*0.946;
+  // Exact measured rear tire bottom contact patch
+  var pivX=mw*0.183,pivY=mh*0.957;
   if(night>0.28){
    var hg=ctx.createLinearGradient(mw*0.65-pivX,mh*0.44-pivY,mw*1.5-pivX,mh*0.58-pivY);
    hg.addColorStop(0,'rgba(255,244,179,'+(0.42*night)+')');
@@ -1187,7 +1248,7 @@ function vgDrawMascot(ctx,bx,by,dpr,rad,mh,night){
     ctx.scale(1,ry/rx);
     ctx.rotate(ang);
     ctx.lineCap='round';
-    ctx.strokeStyle='rgba(255,255,255,0.42)';
+    ctx.strokeStyle='rgba(255,255,255,0.34)';
     ctx.lineWidth=1.5*dpr;
     for(var si=0;si<3;si++){
      var a=si*(Math.PI*2/3);
@@ -1682,6 +1743,7 @@ function vgLoop(ts){
 function vgDraw(){
  var c=document.getElementById('vgCvs');if(!c)return;
  var ctx=c.getContext('2d'),W=c.width,H=c.height,dpr=Math.min(2,window.devicePixelRatio||1);
+ ctx.setTransform(1,0,0,1,0,0);
  if(VG._shT>0&&(VG.mode==='night'||VG.mode==='traffic'||VG.mode==='lane'||VG.mode==='downhill'||VG.mode==='ramp'||VG.mode==='sprint')){VG._shT--;var _sa=VG._shA*(VG._shT/10)*dpr;ctx.save();ctx.translate((Math.random()-0.5)*_sa*2,(Math.random()-0.5)*_sa*1.4);VG._didSh=true;}else VG._didSh=false;
  var night=Math.min(1,(VG.mode==='wheelie'?VG.dist/220:VG.score/420));
  if(VG.mode==='night'){
@@ -2007,7 +2069,7 @@ function vgDraw(){
   return;
  }
  if(VG.mode==='ramp'){
-  var _rDc=vgDrawParallaxSky(ctx,W,H,H*0.76,dpr,(VG.roadX||VG.wheelAng*10)*dpr,true);
+  var _rDc=vgDrawParallaxSky(ctx,W,H,H*0.76,dpr,(VG.roadX||0)*dpr,true);
   ctx.fillStyle=_rDc.isNight>0.4?'#071019':'#0e281d';ctx.fillRect(0,H*0.76,W,H*0.24);
   night=Math.max(night,_rDc.isNight);
   var baseY=H*0.76;
@@ -2055,7 +2117,7 @@ function vgDraw(){
  }
  // Sky for Wheelie & Sprint
  var isWh=(VG.mode==='wheelie');
- var _wDc=vgDrawParallaxSky(ctx,W,H,H*0.76,dpr,(VG.roadX||VG.dist*18)*dpr,true);
+ var _wDc=vgDrawParallaxSky(ctx,W,H,H*0.76,dpr,(VG.roadX||0)*dpr,true);
  night=Math.max(night,_wDc.isNight);
 
  var roadY=H*0.75-(isWh?VG.slope*14*dpr:0);
@@ -2158,9 +2220,17 @@ function vgDraw(){
   ctx.fillStyle=sp.hot?'rgba(250,204,21,'+sp.life+')':'rgba(245,154,27,'+sp.life+')';
   ctx.beginPath();ctx.arc(bx+sp.x*dpr,roadY-2*dpr+sp.y*dpr,(sp.hot?3.2:2.4)*dpr,0,Math.PI*2);ctx.fill();
  });
- var shW=Math.max(22*dpr,(46-pyOff*0.2)*dpr);
- ctx.fillStyle='rgba(0,0,0,'+Math.max(0.12,0.38-pyOff*0.002)+')';
- ctx.beginPath();ctx.ellipse(bx+18*dpr,roadY+4*dpr,shW,6*dpr,0,0,Math.PI*2);ctx.fill();
+ var _sBase=Math.max(0.14,0.46-pyOff*0.0026);
+ var _liftF=isWh?Math.max(0.08,1-Math.max(0,VG.ang)/55):1;
+ var _rSh=ctx.createRadialGradient(0,0,2*dpr,0,0,20*dpr);
+ _rSh.addColorStop(0,'rgba(0,0,0,'+_sBase.toFixed(3)+')');_rSh.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.save();ctx.translate(bx,roadY+2*dpr);ctx.scale(1,0.28);ctx.fillStyle=_rSh;ctx.beginPath();ctx.arc(0,0,20*dpr,0,Math.PI*2);ctx.fill();ctx.restore();
+ var _fxSh=bx+49*dpr;
+ var _fSh=ctx.createRadialGradient(0,0,2*dpr,0,0,19*dpr);
+ _fSh.addColorStop(0,'rgba(0,0,0,'+(_sBase*_liftF).toFixed(3)+')');_fSh.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.save();ctx.translate(_fxSh,roadY+2*dpr);ctx.scale(1,0.28);ctx.fillStyle=_fSh;ctx.beginPath();ctx.arc(0,0,19*dpr,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.fillStyle='rgba(0,0,0,'+(_sBase*0.28*_liftF).toFixed(3)+')';
+ ctx.beginPath();ctx.ellipse(bx+25*dpr,roadY+3*dpr,Math.max(18*dpr,(34-pyOff*0.14)*dpr),4*dpr,0,0,Math.PI*2);ctx.fill();
  vgDrawSideFx(ctx,W,H,dpr,isWh?'wheelie':'sprint',bx,by,roadY,(!isWh&&VG.py>2));
  ctx.save();ctx.translate(bx,by+1*dpr);ctx.scale(1+VG._sq*0.06,1-VG._sq*0.07);
  vgDrawMascot(ctx,0,0,dpr,rad,116*dpr,night);
